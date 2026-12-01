@@ -26,6 +26,20 @@ describe("parseInlineMarkdown", () => {
     ]);
   });
 
+  it("![説明](場所) を、画像にする(zip の中のファイルの名前でもよい)", () => {
+    expect(parseInlineMarkdown("![ロゴ](images/logo.png)")).toEqual([
+      { kind: "image", src: "images/logo.png", alt: "ロゴ" },
+    ]);
+    expect(parseInlineMarkdown("![a](https://example.com/a.png)")).toMatchObject([{ kind: "image" }]);
+  });
+
+  it("javascript: や data: の画像は、説明の文字だけにする", () => {
+    expect(parseInlineMarkdown("![悪](javascript:alert(1))")).not.toContainEqual(
+      expect.objectContaining({ kind: "image" }),
+    );
+    expect(parseInlineMarkdown("![悪](data:text/html,x)")).toEqual([{ kind: "text", text: "悪" }]);
+  });
+
   it("javascript: のリンクは、文字だけにする", () => {
     expect(parseInlineMarkdown("[a](javascript:alert(1))")).not.toContainEqual(
       expect.objectContaining({ kind: "link" }),

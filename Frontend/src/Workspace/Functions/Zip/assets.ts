@@ -41,6 +41,21 @@ export const findAssetUrl = (assetUrls: Record<string, string>, reference: strin
   return matchedPath ? assetUrls[matchedPath] : undefined;
 };
 
+// ?file= で指定された名前の md を、zip の中から探す(指定がなければ、最初に表示する md)
+export const findZipMarkdown = (
+  markdowns: Record<string, string>,
+  mainMarkdown: string | null,
+  requested: string | null,
+): string | null => {
+  if (requested === null) return mainMarkdown ? markdowns[mainMarkdown] : null;
+
+  const path = Object.keys(markdowns).find(
+    (candidate) => candidate === requested || candidate.split("/").pop() === requested,
+  );
+
+  return path ? markdowns[path] : null;
+};
+
 const MAIN_MARKDOWN_NAMES = ["index.md", "main.md", "introduction.md"];
 
 // zip の中で、最初に表示する md を決める(index.md、main.md、Introduction.md の順。なければ、名前の順の先頭)
