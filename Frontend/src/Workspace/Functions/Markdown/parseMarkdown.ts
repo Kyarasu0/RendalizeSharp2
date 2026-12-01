@@ -1,4 +1,4 @@
-import type { Page, PageLayout, ParsedMarkdown, Region } from "../../../Core/Types";
+import type { Page, PageLayout, ParsedMarkdown, Props, Region } from "../../../Core/Types";
 import { parseArguments } from "./parseArguments";
 
 const PAGE_SEPARATOR = "===";
@@ -8,6 +8,7 @@ const CODE_FENCE = "```";
 const META_LINE = /^[A-Za-z][\w-]*:\s*\S/;
 const TITLE_LINE = /^#\+\s+(.+)$/;
 const LAYOUT_LINE = /^\\Layout\((.*)\)\s*$/;
+const PAGE_LINE = /^\\Page\((.*)\)\s*$/;
 const CARD_LINE = /^\\([A-Z][A-Za-z0-9]*)(?:\((.*)\))?\s*$/;
 
 // コードブロックの外にある区切り行で、行を分ける
@@ -77,17 +78,21 @@ const parseLayout = (argumentsText: string): PageLayout | null => {
 const parsePage = (lines: string[]): Page => {
   let title: string | null = null;
   let layout: PageLayout | null = null;
+  let options: Props = {};
   const restLines: string[] = [];
 
   for (const line of lines) {
     const trimmed = line.trim();
     const titleMatch = trimmed.match(TITLE_LINE);
     const layoutMatch = trimmed.match(LAYOUT_LINE);
+    const pageMatch = trimmed.match(PAGE_LINE);
 
     if (title === null && titleMatch) {
       title = titleMatch[1].trim();
     } else if (layout === null && layoutMatch) {
       layout = parseLayout(layoutMatch[1]);
+    } else if (pageMatch) {
+      options = { ...options, ...parseArguments(pageMatch[1]).named };
     } else {
       restLines.push(line);
     }
@@ -95,7 +100,7 @@ const parsePage = (lines: string[]): Page => {
 
   const regions = splitBySeparator(restLines, REGION_SEPARATOR).map(parseRegion);
 
-  return { title, layout, regions };
+  return { title, layout, options, regions };
 };
 
 // md を、meta とページに分ける

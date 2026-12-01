@@ -21,6 +21,8 @@ export interface Region {
 export interface Page {
   title: string | null;
   layout: PageLayout | null;
+  // ページごとの設定(\Page(title=hidden) など)
+  options: Props;
   regions: Region[];
 }
 
