@@ -1,0 +1,10 @@
+.lineTitle {
+    /* 余白設定 */
+    margin: 0 0 var(--space-medium);
+
+    /* 文字設定 */
+    font-family: var(--font-title);
+    font-size: var(--font-size-title);
+    font-weight: 700;
+    line-height: 1.3;
+}

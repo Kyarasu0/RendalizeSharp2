@@ -1,0 +1,8 @@
+.paragraph {
+    /* 余白設定 */
+    margin: 0 0 var(--space-small);
+
+    /* 文字設定 */
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
