@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { applySlideCommand, resolveSlideKey } from "./moveSlide";
+import { parseAspectRatio } from "./parseAspectRatio";
+
+describe("parseAspectRatio", () => {
+  it("16:9 や 4:3 を読む", () => {
+    expect(parseAspectRatio("16:9")).toEqual({ width: 16, height: 9 });
+    expect(parseAspectRatio(" 4 : 3 ")).toEqual({ width: 4, height: 3 });
+  });
+
+  it("書き方が違うとき、書いていないときは、16:9 にする", () => {
+    expect(parseAspectRatio("wide")).toEqual({ width: 16, height: 9 });
+    expect(parseAspectRatio(undefined)).toEqual({ width: 16, height: 9 });
+    expect(parseAspectRatio("0:9")).toEqual({ width: 16, height: 9 });
+  });
+});
+
+describe("resolveSlideKey", () => {
+  it("次へ進むキー、前へ戻るキーを、操作にする", () => {
+    expect(resolveSlideKey("ArrowRight")).toEqual({ kind: "move", delta: 1 });
+    expect(resolveSlideKey(" ")).toEqual({ kind: "move", delta: 1 });
+    expect(resolveSlideKey("ArrowLeft")).toEqual({ kind: "move", delta: -1 });
+  });
+
+  it("Home と End で、最初と最後に飛ぶ", () => {
+    expect(resolveSlideKey("Home")).toEqual({ kind: "jump", to: "first" });
+    expect(resolveSlideKey("End")).toEqual({ kind: "jump", to: "last" });
+  });
+
+  it("関係のないキーは、null にする", () => {
+    expect(resolveSlideKey("a")).toBeNull();
+  });
+});
+
+describe("applySlideCommand", () => {
+  it("ページを進める、戻す", () => {
+    expect(applySlideCommand(1, { kind: "move", delta: 1 }, 5)).toBe(2);
+    expect(applySlideCommand(1, { kind: "move", delta: -1 }, 5)).toBe(0);
+  });
+
+  it("最初と最後の外には出ない", () => {
+    expect(applySlideCommand(0, { kind: "move", delta: -1 }, 5)).toBe(0);
+    expect(applySlideCommand(4, { kind: "move", delta: 1 }, 5)).toBe(4);
+  });
+
+  it("最初と最後に飛ぶ", () => {
+    expect(applySlideCommand(2, { kind: "jump", to: "first" }, 5)).toBe(0);
+    expect(applySlideCommand(2, { kind: "jump", to: "last" }, 5)).toBe(4);
+  });
+
+  it("ページが0のときも、0 を返す", () => {
+    expect(applySlideCommand(0, { kind: "move", delta: 1 }, 0)).toBe(0);
+  });
+});
