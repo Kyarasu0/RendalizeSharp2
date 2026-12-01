@@ -1,4 +1,4 @@
-setting: Standard
+setting: Cyber
 serviceName: Rendalize
 ===
 #+ Rendalize
