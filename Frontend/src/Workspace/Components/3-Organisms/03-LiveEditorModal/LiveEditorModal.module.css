@@ -1,0 +1,209 @@
+.panel,
+.peekingPanel {
+    /* 大きさ設定 */
+    width: min(46vw, 40rem);
+
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface);
+
+    /* 要素配置設定 */
+    display: flex;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    flex-direction: column;
+
+    /* 文字設定 */
+    color: var(--color-text);
+
+    /* 装飾設定 */
+    border-left: 1px solid var(--color-border);
+
+    /* アニメーション設定 */
+    transition: opacity 0.2s;
+}
+
+.panel {
+    /* 装飾設定 */
+    opacity: 1;
+}
+
+.peekingPanel {
+    /* 装飾設定 */
+    opacity: 0.06;
+    pointer-events: none;
+}
+
+.header {
+    /* 要素配置設定 */
+    display: flex;
+    flex: 0 0 auto;
+
+    /* 配置基準設定 */
+    align-items: center;
+    justify-content: space-between;
+
+    /* 余白設定 */
+    padding: var(--space-small);
+    gap: var(--space-small);
+
+    /* 装飾設定 */
+    border-bottom: 1px solid var(--color-border);
+}
+
+.tabs {
+    /* 要素配置設定 */
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+
+    /* 余白設定 */
+    gap: 0.25rem;
+
+    /* 装飾設定 */
+    overflow-x: auto;
+}
+
+.tab,
+.activeTab {
+    /* バックグラウンド設定 */
+    background: none;
+
+    /* 余白設定 */
+    padding: 0.35rem 0.8rem;
+
+    /* 文字設定 */
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: var(--font-size-small);
+    white-space: nowrap;
+
+    /* 装飾設定 */
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.activeTab {
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface-muted);
+
+    /* 文字設定 */
+    color: var(--color-text);
+    font-weight: 700;
+
+    /* 装飾設定 */
+    border-color: var(--color-border);
+}
+
+.actions {
+    /* 要素配置設定 */
+    display: flex;
+    flex: 0 0 auto;
+}
+
+.iconButton {
+    /* 大きさ設定 */
+    width: 2.25rem;
+    height: 2.25rem;
+
+    /* バックグラウンド設定 */
+    background: none;
+
+    /* 要素配置設定 */
+    display: flex;
+
+    /* 配置基準設定 */
+    align-items: center;
+    justify-content: center;
+
+    /* 文字設定 */
+    color: var(--color-text);
+
+    /* 装飾設定 */
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.iconButton:hover {
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface-muted);
+}
+
+.editor {
+    /* 大きさ設定 */
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.error {
+    /* 大きさ設定 */
+    flex: 0 0 auto;
+
+    /* バックグラウンド設定 */
+    background-color: var(--color-red);
+
+    /* 余白設定 */
+    margin: 0;
+    padding: var(--space-small) var(--space-medium);
+
+    /* 文字設定 */
+    font-size: var(--font-size-small);
+}
+
+.eyeButton {
+    /* 大きさ設定 */
+    width: 2.75rem;
+    height: 2.75rem;
+
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface);
+
+    /* 要素配置設定 */
+    display: flex;
+    position: fixed;
+    top: var(--space-medium);
+    right: calc(min(46vw, 40rem) + var(--space-small));
+    z-index: 31;
+
+    /* 配置基準設定 */
+    align-items: center;
+    justify-content: center;
+
+    /* 文字設定 */
+    color: var(--color-text);
+
+    /* 装飾設定 */
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: none;
+}
+
+/* 幅が狭いときは、画面の下から出るシートにする */
+@media (max-width: 768px) {
+    .panel,
+    .peekingPanel {
+        /* 大きさ設定 */
+        width: 100%;
+        height: 55vh;
+
+        /* 要素配置設定 */
+        top: auto;
+        left: 0;
+
+        /* 装飾設定 */
+        border-top: 1px solid var(--color-border);
+        border-left: none;
+    }
+
+    .eyeButton {
+        /* 要素配置設定 */
+        top: auto;
+        right: var(--space-medium);
+        bottom: calc(55vh + var(--space-small));
+    }
+}
