@@ -45,6 +45,29 @@ Render と Socialize を合わせた名前です。資料づくりを、もっ�
 - `---` で、ページの中を領域に分けます
 - `\Layout(columns, 30%, 70%)` で、領域の比率を決めます
 ===
+#+ リストとアイコン
+\Layout(columns, 50%, 50%)
+\NormalCard
+## 記号で選べるリスト
+- `- ` は、チェックつきのリストです
+- 同じ記号が続く行は、1つにまとめます
+
+* `* ` は、点つきのリストです
+* 点の色は、パレットの色になります
+
++ `+ ` は、アイコンつきのリストです
++ アイコンは、Setting の表で変えられます
+
+> `> ` は、矢印つきのリストです
+---
+\NormalCard
+## 文中のアイコン
+:Rocket: は、`:Rocket:` と書きます。:Sparkles: :Heart: :Star: も、同じです。
+
+\ColorIcon(icon=Lightbulb, color=yellow){ひらめき} や \ColorIcon(icon=Check, color=green){完了} のように、色つきの箱にもできます。
+
+名前が違うと(:NoSuchIcon:)、書いた文字のまま出ます。
+===
 #+ はじめかた
 \NormalCard(align=center)
 # さあ、書いてみよう

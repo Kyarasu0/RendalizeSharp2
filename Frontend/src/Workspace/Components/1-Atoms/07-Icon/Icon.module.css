@@ -1,0 +1,8 @@
+.icon {
+    /* 大きさ設定 */
+    width: 1.2em;
+    height: 1.2em;
+
+    /* 配置基準設定 */
+    vertical-align: -0.2em;
+}

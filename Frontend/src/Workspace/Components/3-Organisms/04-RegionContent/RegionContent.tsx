@@ -13,6 +13,10 @@ interface Props {
 
 const warnedNames = new Set<string>();
 
+// ノードの中の文字だけを、つなげる
+const toPlainText = (nodes: ContentNode[]): string =>
+  nodes.map((node) => (node.kind === "text" ? node.text : toPlainText(node.children))).join("");
+
 const renderNodes = (nodes: ContentNode[]): ReactNode[] =>
   nodes.map((node, index) => renderNode(node, index));
 
@@ -41,7 +45,12 @@ const renderNode = (node: ContentNode, index: number): ReactNode => {
   ));
 
   return (
-    <ContentComponent key={index} props={node.props} items={items ?? null}>
+    <ContentComponent
+      key={index}
+      props={node.props}
+      text={toPlainText(node.children)}
+      items={items ?? null}
+    >
       {renderNodes(node.children)}
     </ContentComponent>
   );

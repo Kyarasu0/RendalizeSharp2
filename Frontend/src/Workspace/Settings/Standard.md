@@ -27,11 +27,14 @@
 | serviceName | Rendalize |
 
 ## line
-| 記号 | コンポーネント | まとめる |
-|---|---|---|
-| `# ` | LineTitle | |
-| `## ` | SubTitle | |
-| `- ` | CheckList | ○ |
+| 記号 | コンポーネント | まとめる | 引数 |
+|---|---|---|---|
+| `# ` | LineTitle | | |
+| `## ` | SubTitle | | |
+| `- ` | CheckList | ○ | |
+| `* ` | BulletList | ○ | |
+| `+ ` | IconList | ○ | icon=Sparkles |
+| `> ` | IconList | ○ | icon=ArrowRight, color=accent |
 
 ## wrap
 | 開始 | 終了 | コンポーネント | 引数 |
@@ -39,3 +42,4 @@
 | `==` | `==` | Marker | color=yellow |
 | `!!` | `!!` | Marker | color=red |
 | `<<` | `>>` | Marker | color=blue |
+| `:` | `:` | Icon | |

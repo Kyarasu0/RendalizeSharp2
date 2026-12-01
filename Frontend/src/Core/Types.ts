@@ -54,6 +54,8 @@ export interface LineRule {
   marker: string;
   component: string;
   group: boolean;
+  // 記号ごとに決める引数(icon=Rocket など)
+  props: Props;
 }
 
 export interface WrapRule {
