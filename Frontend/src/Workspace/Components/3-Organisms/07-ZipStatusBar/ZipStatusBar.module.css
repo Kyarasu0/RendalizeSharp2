@@ -66,3 +66,50 @@
     border-radius: 999px;
     cursor: pointer;
 }
+
+.warningIcon {
+    /* 大きさ設定 */
+    width: 1.2em;
+    height: 1.2em;
+    flex: 0 0 auto;
+
+    /* 文字設定 */
+    color: var(--color-accent);
+}
+
+.buttonIcon {
+    /* 大きさ設定 */
+    width: 1.1em;
+    height: 1.1em;
+}
+
+.primaryButton {
+    /* バックグラウンド設定 */
+    background-color: var(--color-primary);
+
+    /* 要素配置設定 */
+    display: inline-flex;
+
+    /* 配置基準設定 */
+    align-items: center;
+
+    /* 余白設定 */
+    padding: 0.3em 1em;
+    gap: 0.4em;
+
+    /* 文字設定 */
+    color: var(--color-surface);
+    font: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+
+    /* 装飾設定 */
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.fileInput {
+    /* 要素配置設定 */
+    display: none;
+}

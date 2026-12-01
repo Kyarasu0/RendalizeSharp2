@@ -72,6 +72,25 @@ describe("フォントパレットの files", () => {
   });
 });
 
+describe("パレット(1行で書く形)", () => {
+  it("名前: 値 を、パレットにする(値が # で始まっても、カンマがあってもよい)", () => {
+    const palette = parsePalette("# ColorPalette: Mine\n\nbackground: #fbfbfd\nbody: system-ui, \"Noto Sans JP\", sans-serif");
+
+    expect(palette).toEqual({ background: "#fbfbfd", body: 'system-ui, "Noto Sans JP", sans-serif' });
+  });
+
+  it("フォント名: ファイル を、files から読む(パレットの値にはしない)", () => {
+    const text = "# FontPalette: Mine\nbody: Mine, sans-serif\n\n## files\nMine: Mine.otf";
+
+    expect(parsePalette(text)).toEqual({ body: "Mine, sans-serif" });
+    expect(parseFontFaces(text)).toEqual([{ family: "Mine", file: "Mine.otf" }]);
+  });
+
+  it("書き方が違う行は、行番号つきのエラーにする", () => {
+    expect(() => parsePalette("# ColorPalette: Mine\nこれは何か")).toThrow("2 行目");
+  });
+});
+
 describe("resolveColor", () => {
   const colorPalette = { red: "#e5484d" };
 

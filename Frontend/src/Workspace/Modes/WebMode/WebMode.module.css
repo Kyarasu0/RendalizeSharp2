@@ -11,7 +11,7 @@
 .pages {
     /* 大きさ設定 */
     width: 100%;
-    max-width: 64rem;
+    max-width: 75rem;
 
     /* 要素配置設定 */
     display: flex;
@@ -19,6 +19,6 @@
 
     /* 余白設定 */
     margin: 0 auto;
-    padding: var(--space-large);
-    gap: calc(var(--space-large) * 2);
+    padding: var(--space-medium) var(--space-medium) 5rem;
+    gap: var(--space-medium);
 }

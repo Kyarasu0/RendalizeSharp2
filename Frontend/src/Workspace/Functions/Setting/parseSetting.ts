@@ -1,7 +1,8 @@
 import type { LineRule, Setting, WrapRule } from "../../../Core/Types";
 import { parseArguments } from "../Markdown/parseArguments";
+import { parseComponentSpec, splitEntry } from "../Markdown/parseEntries";
 import { parseTables } from "../Markdown/parseTables";
-import type { TableRow } from "../Markdown/parseTables";
+import type { EntryLine, TableRow } from "../Markdown/parseTables";
 import { isEnabled } from "./isEnabled";
 
 const DEFAULT_SETTING_NAME = "Setting";
@@ -22,13 +23,20 @@ const assertCellCount = (row: TableRow, minimum: number, columns: string) => {
   }
 };
 
-// 「項目 | 値」の表を、オブジェクトにする
-const toKeyValue = (rows: TableRow[] = []): Record<string, string> => {
+// 「項目 | 値」の表と、「項目: 値」の行を、オブジェクトにする
+const toKeyValue = (rows: TableRow[] = [], entries: EntryLine[] = []): Record<string, string> => {
   const result: Record<string, string> = {};
 
   for (const row of rows) {
     assertCellCount(row, 2, "項目と値");
     result[row.cells[0]] = row.cells[1];
+  }
+
+  for (const entry of entries) {
+    const parsed = splitEntry(entry.text);
+    if (!parsed) throw new SettingParseError(entry.line, "「項目: 値」の形で書いてください");
+
+    result[parsed.key] = parsed.value;
   }
 
   return result;
@@ -53,6 +61,49 @@ const toLineRules = (rows: TableRow[] = []): LineRule[] =>
     };
   });
 
+// 「#: LineTitle」「-: CheckList(group)」の行を、行頭型の記号にする
+const entriesToLineRules = (entries: EntryLine[] = []): LineRule[] =>
+  entries.map((entry) => {
+    const parsed = splitEntry(entry.text);
+    if (!parsed) throw new SettingParseError(entry.line, "「記号: コンポーネント」の形で書いてください");
+
+    const spec = parseComponentSpec(parsed.value);
+    if (!spec) {
+      throw new SettingParseError(entry.line, `「${parsed.value}」は、コンポーネントの名前(と引数)として読めません`);
+    }
+
+    const unknownFlag = spec.flags.find((flag) => flag !== "group");
+    if (unknownFlag) {
+      throw new SettingParseError(entry.line, `「${unknownFlag}」は分かりません。名前だけで書けるのは group です(引数は icon=Sparkles のように書きます)`);
+    }
+
+    return {
+      marker: withTrailingSpace(parsed.key),
+      component: spec.name,
+      group: spec.flags.includes("group"),
+      props: spec.props,
+    };
+  });
+
+// 「==,==: Marker(color=yellow)」の行を、挟み型の記号にする(開始と終了は、カンマで分ける。1つだけなら、同じ記号で挟む)
+const entriesToWrapRules = (entries: EntryLine[] = []): WrapRule[] =>
+  entries.map((entry) => {
+    const parsed = splitEntry(entry.text);
+    if (!parsed) throw new SettingParseError(entry.line, "「開始,終了: コンポーネント」の形で書いてください");
+
+    const commaIndex = parsed.key.indexOf(",");
+    const open = (commaIndex >= 0 ? parsed.key.slice(0, commaIndex) : parsed.key).trim();
+    const close = (commaIndex >= 0 ? parsed.key.slice(commaIndex + 1) : parsed.key).trim();
+    if (open === "" || close === "") throw new SettingParseError(entry.line, "開始記号と終了記号が必要です");
+
+    const spec = parseComponentSpec(parsed.value);
+    if (!spec) {
+      throw new SettingParseError(entry.line, `「${parsed.value}」は、コンポーネントの名前(と引数)として読めません`);
+    }
+
+    return { open, close, component: spec.name, props: spec.props };
+  });
+
 const toWrapRules = (rows: TableRow[] = []): WrapRule[] =>
   rows.map((row) => {
     assertCellCount(row, 3, "開始と終了とコンポーネント");
@@ -71,15 +122,15 @@ const toWrapRules = (rows: TableRow[] = []): WrapRule[] =>
 
 // md の Setting を読んで、設定にする
 export const parseSetting = (markdown: string): Setting => {
-  const { title, sections } = parseTables(markdown);
+  const { title, sections, entries } = parseTables(markdown);
 
   return {
     name: title?.replace(/^Setting:\s*/, "") ?? DEFAULT_SETTING_NAME,
-    theme: toKeyValue(sections.theme),
-    slide: toKeyValue(sections.slide),
-    page: toKeyValue(sections.page),
-    keys: toKeyValue(sections.keys),
-    lineRules: toLineRules(sections.line),
-    wrapRules: toWrapRules(sections.wrap),
+    theme: toKeyValue(sections.theme, entries.theme),
+    slide: toKeyValue(sections.slide, entries.slide),
+    page: toKeyValue(sections.page, entries.page),
+    keys: toKeyValue(sections.keys, entries.keys),
+    lineRules: [...toLineRules(sections.line), ...entriesToLineRules(entries.line)],
+    wrapRules: [...toWrapRules(sections.wrap), ...entriesToWrapRules(entries.wrap)],
   };
 };

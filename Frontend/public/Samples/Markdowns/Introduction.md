@@ -12,9 +12,10 @@ md を書くだけで、スライドにも Web ページにもなります。
 このページ自体も、Rendalize で書いた md です。
 ---
 ## このページの読み方
-- 上のメニューから、見たい章へ飛べます(Web モード)
+- 右上の3本線のボタンから、見たい章へ飛べます(Web モード)
 - 右上の鉛筆を押すと、==いま見ている md== がそのまま開きます
-- スライドで見るには、アドレスの最後に `?mode=slide` を付けます
+- Web モードは、スライドを縦に並べたものです。スライドで見るには、アドレスの最後に `?mode=slide` を付けます
+- 左下の「zip をアップロード」から、自分の資料を表示できます
 - スライドは、矢印キーやスペースで進みます
 ===
 #+ Rendalize とは
@@ -23,7 +24,7 @@ md を書くだけで、スライドにも Web ページにもなります。
 Render と Socialize を合わせた名前です。書いた資料を、きれいに描いて、みんなに共有するための道具です。
 
 * 1つの md から、スライドと Web ページの両方を作れます
-* 見た目は、設定の表で、あとから丸ごと変えられます
+* 見た目は、設定ファイルで、あとから丸ごと変えられます
 * 自分の部品を足して、md から呼べます
 ---
 ## こんな悩みに
@@ -141,7 +142,7 @@ serviceName: My Service
 
 ==マーカー== と !!注意!! と <<青>>
 
-マーカーの色は、Setting の表で決まっています。自分で足すこともできます。
+マーカーの色は、Setting で決まっています。自分で足すこともできます。
 ===
 #+ 記号の一覧
 \Layout(columns, 50%, 50%)
@@ -159,7 +160,7 @@ serviceName: My Service
 * `<<文字>>` 青のマーカー
 * `:Rocket:` アイコン
 
-これらは、==Setting の表==で決まっています。表を書き換えると、記号も、変わる部品も、自分で決められます(あとの章)。
+これらは、==Setting==で決まっています。Setting の行を書き換えると、記号も、変わる部品も、自分で決められます(あとの章)。
 ===
 #+ リストの種類
 \Layout(columns, 50%, 50%)
@@ -390,7 +391,7 @@ JSON は、`name`、`summary`、`role`、`startDate`、`memberCount`、`icon`、
 #+ Setting とは
 \Layout(columns, 50%, 50%)
 ## 見た目と動きの設定
-Setting は、==使うものを選ぶ表==です。背景、色、フォント、カーソル、記号、キーを、md の表で書きます。
+Setting は、==使うものを選ぶ設定ファイル==です。背景、色、フォント、カーソル、記号、キーを、md に1行ずつ書きます。
 
 md の先頭の `setting: 名前` で、どの Setting を使うかを決めます。書かなければ、Standard です。
 ---
@@ -398,15 +399,19 @@ md の先頭の `setting: 名前` で、どの Setting を使うかを決めま�
 # Setting: Standard
 
 ## theme
-| 項目 | 使うもの |
-|---|---|
-| background | WhiteGrid |
-| colorPalette | Standard |
-| title | NormalTitle |
-| cursor | TapRipple, Laser |
+background: WhiteGrid
+colorPalette: Standard
+title: NormalTitle
+cursor: TapRipple, Laser
+
+## slide
+aspectRatio: 16:9
+pageNumber: on
 ```
+
+`項目: 値` の形で、1行に1つ書きます。
 ===
-#+ Setting の表(1)
+#+ Setting の項目
 \Layout(columns, 50%, 50%)
 ## theme:使う部品
 * `background` 背景(WhiteGrid、Aurora、ImageBackground)
@@ -430,39 +435,43 @@ md の先頭の `setting: 名前` で、どの Setting を使うかを決めま�
 \Layout(columns, 50%, 50%)
 ```md
 ## line
-| 記号 | コンポーネント | まとめる | 引数 |
-|---|---|---|---|
-| `? ` | IconList | ○ | icon=Lightbulb |
+?: IconList(group, icon=Lightbulb)
 
 ## wrap
-| 開始 | 終了 | コンポーネント | 引数 |
-|---|---|---|---|
-| `%%` | `%%` | Marker | color=green |
+%%,%%: Marker(color=green)
+<<,>>: Marker(color=blue)
+:,:: Icon
 ```
 ---
-## 表を書くだけ
-* `line` は、==行の先頭==の記号です。「まとめる」が ○ なら、続く行を1つのリストにします
-* `wrap` は、文字を==挟む==記号です。開始と終了は、別々に決められます(`<<` と `>>`)
-* 「コンポーネント」は、呼ばれる部品の名前です
-* 「引数」は、その記号のときの引数です
+## 記号: 部品(引数)
+* `line` は、==行の先頭==の記号です。`記号: 部品(引数)` と書きます。`group` を付けると、続く行を1つのリストにします
+* `wrap` は、文字を==挟む==記号です。`開始,終了: 部品(引数)` と書きます。開始と終了は、別々に決められます(`<<,>>`)。同じ記号で挟むなら、1つだけでも書けます(`%%: Marker`)
+* 記号の中に `:` を含んでもよく、`: `(コロンと空白)の最初のものが、区切りになります
 
-表の中に `|` を書きたいときは、`\|` と書きます。
+従来の表(`| 記号 | 部品 | ... |`)の形でも書けます。同じ Setting の中で、混ぜても大丈夫です。
 ===
 #+ パレット
 \Layout(columns, 50%, 50%)
 ```md
 # ColorPalette: Mine
 
-| 名前 | 値 |
-|---|---|
-| background | #fbfbfd |
-| primary | #4f6bed |
-| accent | #ff7a59 |
+background: #fbfbfd
+primary: #4f6bed
+accent: #ff7a59
+```
+
+```md
+# FontPalette: Mine
+
+body: MyFont, system-ui, sans-serif
+
+## files
+MyFont: MyFont.otf
 ```
 ---
 ## 色、フォント、文字サイズ
-* ==色パレット==: `background`、`surface`、`text`、`primary` などの名前と、色の表
-* ==フォントパレット==: `body`、`title`、`mono` の名前と、フォントの表。`## files` の表で、フォントのファイルも読み込めます
+* ==色パレット==: `background`、`surface`、`text`、`primary` などの名前と、色
+* ==フォントパレット==: `body`、`title`、`mono` の名前と、フォント。`## files` に `フォント名: ファイル` と書くと、フォントのファイルも読み込めます
 * ==文字サイズパレット==: `body` や `title` などの名前と、`rem` の大きさ
 
 文字の大きさは、画面に合わせて変わるように、`rem` で書きます。
@@ -515,11 +524,9 @@ Laser、Glow、Sparkle は、マウス専用です。タッチの画面では、
 ---
 ```md
 ## keys
-| キー | Effect |
-|---|---|
-| 1 | DrumRoll > Confetti |
-| 2 | Confetti(count=300) |
-| 4 | OverlayImage(src=star.svg, x=50%, y=45%, width=25%) |
+1: DrumRoll > Confetti
+2: Confetti(count=300)
+4: OverlayImage(src=star.svg, x=50%, y=45%, width=25%)
 ```
 ===
 #+ 効果の書き方
@@ -655,7 +662,7 @@ md
  ↓ parseMarkdown
 ページ、領域、題名
  ↓ Setting を読む
-使う部品と、記号の表
+使う部品と、記号の設定
  ↓ Pipeline
 行頭の記号、挟む記号、\名前(引数){本文}
  ↓ Registry
@@ -667,15 +674,15 @@ Web / スライド / PDF / PPTX
 ## Pipeline と Registry
 * **Pipeline**: md の記号を見つけて、部品の呼び出しに変える処理です。行頭の記号、挟む記号、`\名前(引数){本文}` を、順に見ます
 * **Registry**: 部品の名前から、部品を引く一覧です。部品を足すと、ここに登録されます
-* **Setting**: Pipeline の記号の表と、使う部品を、md の表で持ちます
+* **Setting**: Pipeline の記号と、使う部品を、md の行で持ちます
 
-だから、記号も部品も、コードを書き換えずに、表と部品の追加だけで変えられます。
+だから、記号も部品も、コードを書き換えずに、設定と部品の追加だけで変えられます。
 ===
 #+ 旧 Rendalize との違い
 \Layout(columns, 50%, 50%)
 ## 変わったこと
-* Setting とパレットは、ts ではなく、==md の表==で書きます
-* 記号の割り当ては、関数を書かずに、表に書きます
+* Setting とパレットは、ts ではなく、==md の行==(`項目: 値`)で書きます
+* 記号の割り当ては、関数を書かずに、`記号: 部品` と1行書きます
 * zip で、自分の資料と部品を、丸ごと持ち込めます
 * ブラウザの中で、md と Setting を直せます
 * 効果とキー、PDF と PPTX の書き出し、カーソルの選択が加わりました
@@ -696,7 +703,7 @@ Web / スライド / PDF / PPTX
 ---
 ## 直し方
 * エディタの下に出る理由を読みます
-* 書き間違えた表の行番号が、出ます
+* 書き間違えた行の番号が、出ます
 * ブラウザの開発者ツールのコンソールにも、警告が出ます
 * うまくいかなくなったら、zip の「クリア」で、元に戻します
 * エディタの「元に戻す」で、直す前に戻せます

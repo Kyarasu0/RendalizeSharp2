@@ -20,6 +20,7 @@ import { exportPptx } from "../../Functions/Export/exportPptx";
 import { isClickableTarget, isTypingTarget } from "../../Functions/Interaction/isTypingTarget";
 import { useViewportSize } from "../../Functions/Interaction/useViewportSize";
 import { applySlideCommand, resolveSlideKey } from "../../Functions/Slide/moveSlide";
+import { SLIDE_DESIGN_WIDTH } from "../../Functions/Slide/slideSize";
 import { isPortraitNarrow } from "../../Functions/Slide/isPortraitNarrow";
 import { selectCursorOptions } from "../../Functions/Slide/cursors";
 import { parseAspectRatio } from "../../Functions/Slide/parseAspectRatio";
@@ -36,8 +37,6 @@ interface Props {
   altPalette: { isActive: boolean; toggle: () => void } | null;
 }
 
-// 固定キャンバスの幅(この大きさで組んで、画面に合わせて拡大縮小する)
-const SLIDE_DESIGN_WIDTH = 960;
 const DEFAULT_PAGE_NUMBER_SIZE = "small";
 
 // スライドモード(1ページずつ、固定キャンバスを画面に合わせて表示する)

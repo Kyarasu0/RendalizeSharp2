@@ -1,0 +1,26 @@
+.frame {
+    /* 大きさ設定 */
+    width: 100%;
+
+    /* 要素配置設定 */
+    position: relative;
+    overflow: hidden;
+
+    /* 余白設定 */
+    scroll-margin-top: 5rem;
+}
+
+.canvas {
+    /* 要素配置設定 */
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    /* 文字設定 */
+    font-family: var(--font-body);
+    font-size: var(--font-size-body);
+
+    /* アニメーション設定 */
+    transform: scale(var(--scale));
+    transform-origin: 0 0;
+}

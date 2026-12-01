@@ -1,6 +1,7 @@
 .header {
     /* 大きさ設定 */
     width: 100%;
+    min-height: 4rem;
 
     /* バックグラウンド設定 */
     background-color: var(--color-surface);
@@ -16,7 +17,7 @@
     justify-content: space-between;
 
     /* 余白設定 */
-    padding: var(--space-small) var(--space-large);
+    padding: var(--space-medium) var(--space-large);
 
     /* 装飾設定 */
     border-bottom: 1px solid var(--color-border);
@@ -24,101 +25,103 @@
 
 .serviceName {
     /* 大きさ設定 */
-    flex: 0 0 auto;
-
-    /* 余白設定 */
-    margin-right: var(--space-large);
+    flex: 0 1 auto;
+    min-width: 0;
 
     /* 文字設定 */
-    white-space: nowrap;
     color: var(--color-text);
     font-family: var(--font-title);
     font-size: var(--font-size-large);
     font-weight: 700;
     text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.menu,
-.menuOpen {
+.menuButton {
     /* 大きさ設定 */
-    min-width: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 auto;
+
+    /* バックグラウンド設定 */
+    background: none;
 
     /* 要素配置設定 */
     display: flex;
 
-    /* 余白設定 */
-    gap: var(--space-medium);
-
-    /* 装飾設定 */
-    overflow-x: auto;
-    scrollbar-width: thin;
-}
-
-.link {
-    /* 大きさ設定 */
-    flex: 0 0 auto;
-
-    /* 文字設定 */
-    white-space: nowrap;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-small);
-    text-decoration: none;
-
-    /* アニメーション設定 */
-    transition: color 0.2s;
-}
-
-.link:hover {
-    /* 文字設定 */
-    color: var(--color-primary);
-}
-
-.menuButton {
-    /* 要素配置設定 */
-    display: none;
-
-    /* 余白設定 */
-    padding: var(--space-small);
+    /* 配置基準設定 */
+    align-items: center;
+    justify-content: center;
 
     /* 文字設定 */
     color: var(--color-text);
 
     /* 装飾設定 */
-    background: none;
     border: none;
+    border-radius: 50%;
     cursor: pointer;
 }
 
-/* 幅が狭いときは、メニューをハンバーガーにする */
-@media (max-width: 768px) {
-    .menuButton {
-        /* 要素配置設定 */
-        display: block;
-    }
+.menuButton:hover {
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface-muted);
+}
 
-    .menu {
-        /* 要素配置設定 */
-        display: none;
-    }
+.menuButton svg {
+    /* 大きさ設定 */
+    width: 1.5rem;
+    height: 1.5rem;
+}
 
-    .menuOpen {
-        /* バックグラウンド設定 */
-        background-color: var(--color-surface);
+/* 章の一覧(縦に並べて、多いときはスクロールする) */
+.menu {
+    /* 大きさ設定 */
+    width: min(22rem, 100%);
+    max-height: 70vh;
 
-        /* 要素配置設定 */
-        position: absolute;
-        top: 100%;
-        right: 0;
-        left: 0;
-        flex-direction: column;
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface);
 
-        /* 余白設定 */
-        padding: var(--space-medium) var(--space-large);
+    /* 要素配置設定 */
+    display: flex;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    flex-direction: column;
 
-        /* 装飾設定 */
-        max-height: 70vh;
-        border-bottom: 1px solid var(--color-border);
-        overflow-x: hidden;
-        overflow-y: auto;
-    }
+    /* 余白設定 */
+    padding: var(--space-small);
+
+    /* 装飾設定 */
+    border: 1px solid var(--color-border);
+    border-top: none;
+    border-radius: 0 0 var(--radius-medium) var(--radius-medium);
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.18);
+    overflow-y: auto;
+}
+
+.link {
+    /* 余白設定 */
+    padding: 0.6rem var(--space-medium);
+
+    /* 文字設定 */
+    color: var(--color-text);
+    font-size: var(--font-size-small);
+    text-decoration: none;
+
+    /* 装飾設定 */
+    border-radius: 0.5rem;
+
+    /* アニメーション設定 */
+    transition: background-color 0.2s;
+}
+
+.link:hover {
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface-muted);
+
+    /* 文字設定 */
+    color: var(--color-primary);
 }

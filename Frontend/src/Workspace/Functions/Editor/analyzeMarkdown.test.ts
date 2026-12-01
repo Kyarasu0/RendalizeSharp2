@@ -67,4 +67,22 @@ describe("analyzeMarkdown", () => {
 
     expect(infos.map((info) => info.kind)).toEqual(["normal", "normal"]);
   });
+
+  it("Setting では、「項目: 値」の項目と、部品の名前と引数に色を付ける", () => {
+    const infos = analyzeMarkdown("cursor: TapRipple, Laser\n-: CheckList(group, icon=Star)\n==,==: Marker(color=yellow)", {
+      shouldSplitPages: false,
+    });
+
+    expect(infos[0].tokens).toContainEqual({ from: 0, to: 7, type: "metaKey" });
+    expect(infos[1].tokens).toContainEqual({ from: 0, to: 2, type: "metaKey" });
+    expect(infos[1].tokens).toContainEqual({ from: 3, to: 12, type: "call" });
+    expect(infos[1].tokens).toContainEqual({ from: 12, to: 30, type: "args" });
+    expect(infos[2].tokens).toContainEqual({ from: 0, to: 6, type: "metaKey" });
+  });
+
+  it("md(ページに分ける)では、この色付けはしない", () => {
+    const infos = analyzeMarkdown("===\n普通の文章: です", { shouldSplitPages: true });
+
+    expect(infos[1].tokens.filter((token) => token.type === "call")).toEqual([]);
+  });
 });

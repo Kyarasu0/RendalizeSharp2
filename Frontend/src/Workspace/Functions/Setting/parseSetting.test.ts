@@ -97,3 +97,77 @@ describe("parseSetting", () => {
     expect(() => parseSetting(broken)).toThrow("4 行目");
   });
 });
+
+describe("parseSetting(1行で書く形)", () => {
+  const entryText = [
+    "# Setting: Mine",
+    "",
+    "## theme",
+    "background: WhiteGrid",
+    "cursor: TapRipple, Laser",
+    "",
+    "## slide",
+    "aspectRatio: 16:9",
+    "",
+    "## line",
+    "#: LineTitle",
+    "##: SubTitle",
+    "-: CheckList(group)",
+    "+: IconList(group, icon=Sparkles)",
+    "",
+    "## wrap",
+    "==,==: Marker(color=yellow)",
+    "<<,>>: Marker(color=blue)",
+    ":,:: Icon",
+    "%%: Marker(color=green)",
+    "",
+    "## keys",
+    "1: DrumRoll > Confetti",
+    "4: OverlayImage(src=a.svg, x=50%)",
+  ].join("\n");
+
+  it("項目: 値 を、項目と値にする(値の中に : があってもよい)", () => {
+    const setting = parseSetting(entryText);
+
+    expect(setting.name).toBe("Mine");
+    expect(setting.theme).toEqual({ background: "WhiteGrid", cursor: "TapRipple, Laser" });
+    expect(setting.slide).toEqual({ aspectRatio: "16:9" });
+    expect(setting.keys).toEqual({ "1": "DrumRoll > Confetti", "4": "OverlayImage(src=a.svg, x=50%)" });
+  });
+
+  it("記号: コンポーネント(引数) を、行頭型の記号にする(group は、まとめる印)", () => {
+    const { lineRules } = parseSetting(entryText);
+
+    expect(lineRules).toEqual([
+      { marker: "# ", component: "LineTitle", group: false, props: {} },
+      { marker: "## ", component: "SubTitle", group: false, props: {} },
+      { marker: "- ", component: "CheckList", group: true, props: {} },
+      { marker: "+ ", component: "IconList", group: true, props: { icon: "Sparkles" } },
+    ]);
+  });
+
+  it("開始,終了: コンポーネント(引数) を、挟み型の記号にする(1つだけなら、同じ記号で挟む)", () => {
+    const { wrapRules } = parseSetting(entryText);
+
+    expect(wrapRules).toEqual([
+      { open: "==", close: "==", component: "Marker", props: { color: "yellow" } },
+      { open: "<<", close: ">>", component: "Marker", props: { color: "blue" } },
+      { open: ":", close: ":", component: "Icon", props: {} },
+      { open: "%%", close: "%%", component: "Marker", props: { color: "green" } },
+    ]);
+  });
+
+  it("表と、1行で書く形を、混ぜて書ける", () => {
+    const mixed = "## wrap\n| 開始 | 終了 | コンポーネント | 引数 |\n|---|---|---|---|\n| `==` | `==` | Marker | |\n\n<<,>>: Marker";
+
+    expect(parseSetting(mixed).wrapRules.map((rule) => rule.open)).toEqual(["==", "<<"]);
+  });
+
+  it("書き方が違う行は、行番号つきのエラーにする", () => {
+    expect(() => parseSetting("## theme\n背景はこれ")).toThrow("2 行目");
+    expect(() => parseSetting("## line\n-: ???")).toThrow("2 行目");
+    expect(() => parseSetting("## line\n-: CheckList(group, bold)")).toThrow("bold");
+    expect(() => parseSetting("## wrap\n,==: Marker")).toThrow("開始記号と終了記号");
+  });
+});
+
