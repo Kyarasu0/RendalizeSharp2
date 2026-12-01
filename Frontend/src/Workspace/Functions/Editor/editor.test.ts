@@ -26,6 +26,18 @@ describe("editStorage", () => {
     expect(loadEdit(markdownEditKey("Introduction.md"), storage)).toBeNull();
   });
 
+  it("中身が空の編集は、保存せず、保存済みのものも編集として読まない(白紙で復元されないため)", () => {
+    const storage = createFakeStorage();
+
+    saveEdit(markdownEditKey("a.md"), "# 編集", storage);
+    saveEdit(markdownEditKey("a.md"), "  \n ", storage);
+    expect(loadEdit(markdownEditKey("a.md"), storage)).toBeNull();
+
+    // すでに空の文字が保存されていても、読まない
+    storage.entries.set("rendalize:edit:md:b.md", "");
+    expect(loadEdit(markdownEditKey("b.md"), storage)).toBeNull();
+  });
+
   it("md と Setting の編集は、別のキーで保存する", () => {
     const storage = createFakeStorage();
 

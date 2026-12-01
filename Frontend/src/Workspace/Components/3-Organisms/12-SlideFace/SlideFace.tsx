@@ -13,15 +13,17 @@ interface Props {
   pageCount: number;
   // PageView の id
   id: string;
+  // ページ番号を出さないか(Web モードは、出さない)
+  shouldHidePageNumber?: boolean;
 }
 
 const DEFAULT_PAGE_NUMBER_SIZE = "small";
 
 // スライド1枚の、背景を除いた中身(ページ本体と、ページ番号)。
 // 1枚に収まらないときは、縮めて収める。親が、スライドの大きさの枠を用意する
-export const SlideFace = ({ page, index, pageCount, id }: Props) => {
+export const SlideFace = ({ page, index, pageCount, id, shouldHidePageNumber = false }: Props) => {
   const { setting } = useTheme();
-  const shouldShowNumber = shouldShowPageNumber(setting.slide, index);
+  const shouldShowNumber = !shouldHidePageNumber && shouldShowPageNumber(setting.slide, index);
 
   return (
     <>

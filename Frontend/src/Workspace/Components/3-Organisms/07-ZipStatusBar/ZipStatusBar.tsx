@@ -30,7 +30,7 @@ export const ZipStatusBar = () => {
 
   if (!bundle) {
     return (
-      <div className={styles.statusBar} data-print="hide">
+      <div className={styles.bareBar} data-print="hide">
         <ZipUploadButton />
 
         {zip.message && <span className={styles.errors}>{zip.message}</span>}

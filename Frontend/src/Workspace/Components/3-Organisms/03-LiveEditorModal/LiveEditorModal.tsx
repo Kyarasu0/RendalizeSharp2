@@ -93,7 +93,7 @@ export const LiveEditorModal = ({
       return (
         <CodeEditor
           ref={editorRef}
-          key="markdown"
+          key={`markdown:${markdownLabel}`}
           label="md"
           language="markdown"
           initialValue={markdown.text}

@@ -37,9 +37,21 @@ const editorTheme = EditorView.theme({
     backgroundColor: "var(--color-surface-muted)",
     border: "none",
   },
+  // 左の余白(行番号の周りと、本文の左に、空白を空ける)
+  ".cm-lineNumbers .cm-gutterElement": { padding: "0 0.75rem 0 1rem" },
+  ".cm-line": { padding: "0 0.5rem 0 1.1rem" },
   ".cm-activeLine": { backgroundColor: "var(--color-surface-muted)" },
   ".cm-activeLineGutter": { backgroundColor: "var(--color-surface-muted)" },
   "&.cm-focused": { outline: "none" },
+  // 点滅する、文字入力の位置の縦棒(CodeMirror が自分で描くので、色を決めないと黒になり、暗い背景では見えない)
+  ".cm-cursor, .cm-dropCursor": {
+    borderLeft: "2px solid var(--color-primary)",
+    marginLeft: "-1px",
+  },
+  // 選んでいる文字の背景
+  "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground": {
+    backgroundColor: "color-mix(in srgb, var(--color-primary) 30%, transparent)",
+  },
 });
 
 // CodeMirror で、md や TSX を編集する

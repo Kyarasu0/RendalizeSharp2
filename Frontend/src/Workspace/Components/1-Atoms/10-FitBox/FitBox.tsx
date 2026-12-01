@@ -26,7 +26,8 @@ export const FitBox = ({ children, resetKey }: Props) => {
       inner.style.transform = `scale(${scale})`;
     };
 
-    // 中身の一番下が、枠の高さの何倍の位置にあるか(1 を超えたら、はみ出している)。
+    // 中身の高さが、枠の中(余白を除いた高さ)の何倍か(1 を超えたら、はみ出している)。
+    // 上にも下にも、はみ出しを見る(中央寄せだと、上にもはみ出す)。
     // 見る枠は、ページ全体と、data-fit-bounds を付けた枠(カードなど)。
     // 領域の枠(container-type)は、はみ出しを親に伝えないので、中の要素を1つずつ見る
     const measureOverflowRatio = (): number => {
@@ -35,15 +36,24 @@ export const FitBox = ({ children, resetKey }: Props) => {
 
       for (const bounds of boundsList) {
         const box = bounds.getBoundingClientRect();
-        if (box.height === 0) continue;
+        const style = getComputedStyle(bounds);
+        const scaleY = bounds.offsetHeight > 0 ? box.height / bounds.offsetHeight : 1;
+        const padding = (parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)) * scaleY;
+        const availableHeight = box.height - padding;
+        if (availableHeight <= 0) continue;
 
-        let bottom = box.bottom;
+        let top = Infinity;
+        let bottom = -Infinity;
         bounds.querySelectorAll("*").forEach((element) => {
           const rect = element.getBoundingClientRect();
-          if (rect.height > 0 && rect.bottom > bottom) bottom = rect.bottom;
-        });
+          if (rect.height <= 0) return;
 
-        ratio = Math.max(ratio, (bottom - box.top) / box.height);
+          top = Math.min(top, rect.top);
+          bottom = Math.max(bottom, rect.bottom);
+        });
+        if (bottom < top) continue;
+
+        ratio = Math.max(ratio, (bottom - top) / availableHeight);
       }
 
       return ratio;
