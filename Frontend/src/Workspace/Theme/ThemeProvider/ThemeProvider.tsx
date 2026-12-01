@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { ThemeContext } from "../../../Core/Contexts/ThemeContext";
+import { useOptionalZip } from "../../../Core/Contexts/ZipContext";
 import type { Theme } from "../../../Core/Contexts/ThemeContext";
 import { ColorPalettesRegistry } from "../../../Core/Registries/ColorPalettesRegistry";
 import {
@@ -11,6 +12,7 @@ import {
 import { FontSizePalettesRegistry } from "../../../Core/Registries/FontSizePalettesRegistry";
 import type { Palette, Setting } from "../../../Core/Types";
 import { toFontFaceCss } from "../../Functions/Palette/parseFontFaces";
+import { findAssetUrl } from "../../Functions/Zip/assets";
 import { COLOR_VARIABLE_PREFIX } from "../../Functions/Palette/resolveColor";
 import { toCssVariables } from "../../Functions/Palette/toCssVariables";
 import styles from "./ThemeProvider.module.css";
@@ -35,18 +37,26 @@ const pickPalette = (
 };
 
 export const ThemeProvider = ({ setting, children }: Props) => {
+  // zip のパレットは、組み込みのパレットと同じ名前なら、zip のものを使う
+  const zipBundle = useOptionalZip()?.bundle ?? null;
+
+  const palettes = useMemo(
+    () => ({
+      color: { ...ColorPalettesRegistry, ...zipBundle?.colorPalettes },
+      font: { ...FontPalettesRegistry, ...zipBundle?.fontPalettes },
+      fontSize: { ...FontSizePalettesRegistry, ...zipBundle?.fontSizePalettes },
+    }),
+    [zipBundle],
+  );
+
   const theme = useMemo<Theme>(
     () => ({
       setting,
-      colorPalette: pickPalette(ColorPalettesRegistry, setting.theme.colorPalette, "colorPalette"),
-      fontPalette: pickPalette(FontPalettesRegistry, setting.theme.fontPalette, "fontPalette"),
-      fontSizePalette: pickPalette(
-        FontSizePalettesRegistry,
-        setting.theme.fontSizePalette,
-        "fontSizePalette",
-      ),
+      colorPalette: pickPalette(palettes.color, setting.theme.colorPalette, "colorPalette"),
+      fontPalette: pickPalette(palettes.font, setting.theme.fontPalette, "fontPalette"),
+      fontSizePalette: pickPalette(palettes.fontSize, setting.theme.fontSizePalette, "fontSizePalette"),
     }),
-    [setting],
+    [setting, palettes],
   );
 
   // パレットを、CSS 変数にして、部品へ渡す
@@ -63,15 +73,16 @@ export const ThemeProvider = ({ setting, children }: Props) => {
   // 選んだフォントパレットの、フォントファイルを読み込む(@font-face)
   const fontFaceCss = useMemo(() => {
     const fontPaletteName =
-      setting.theme.fontPalette in FontPalettesRegistry
-        ? setting.theme.fontPalette
-        : FALLBACK_PALETTE_NAME;
+      setting.theme.fontPalette in palettes.font ? setting.theme.fontPalette : FALLBACK_PALETTE_NAME;
+    const faces = zipBundle?.fontFaces[fontPaletteName] ?? FontFacesRegistry[fontPaletteName] ?? [];
 
+    // フォントファイルは、zip の中を先に探して、なければ組み込みのものを使う
     return toFontFaceCss(
-      FontFacesRegistry[fontPaletteName] ?? [],
-      (file) => FontFileUrlsRegistry[file],
+      faces,
+      (file) =>
+        (zipBundle ? findAssetUrl(zipBundle.assetUrls, file) : undefined) ?? FontFileUrlsRegistry[file],
     );
-  }, [setting]);
+  }, [setting, palettes, zipBundle]);
 
   return (
     <ThemeContext.Provider value={theme}>
