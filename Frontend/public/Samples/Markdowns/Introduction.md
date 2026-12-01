@@ -68,6 +68,20 @@ Render と Socialize を合わせた名前です。資料づくりを、もっ�
 
 名前が違うと(:NoSuchIcon:)、書いた文字のまま出ます。
 ===
+#+ 自分の資料を表示する
+\Layout(columns, 50%, 50%)
+\NormalCard
+## zip で、自分の資料を使う
+md、Setting、パレット、画像、フォント、自分の部品(TSX)を、1つの zip にまとめられます。
+
+- zip は、この端末のブラウザに保存されます
+- リロードしても残り、クリアで元に戻せます
+- コードを含む zip は、読み込む前に確認します
+---
+\ZipUploadPanel
+## zip をアップロード
+アップロードすると、zip の中の md が表示されます。
+===
 #+ はじめかた
 \NormalCard(align=center)
 # さあ、書いてみよう
