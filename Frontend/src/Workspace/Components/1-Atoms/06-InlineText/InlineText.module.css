@@ -1,0 +1,19 @@
+.code {
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface-muted);
+
+    /* 余白設定 */
+    padding: 0.1em 0.4em;
+
+    /* 文字設定 */
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+
+    /* 装飾設定 */
+    border-radius: 0.3em;
+}
+
+.link {
+    /* 文字設定 */
+    color: var(--color-primary);
+}
