@@ -1,0 +1,78 @@
+.stack {
+    /* 要素配置設定 */
+    display: flex;
+    flex-direction: column;
+
+    /* 配置基準設定 */
+    align-items: flex-start;
+
+    /* 余白設定 */
+    margin: 0 0 var(--space-small);
+    padding-bottom: 1rem;
+    gap: 1.25rem;
+}
+
+.bubble {
+    /* 大きさ設定 */
+    max-width: 80%;
+
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface-muted);
+
+    /* 要素配置設定 */
+    position: relative;
+
+    /* 余白設定 */
+    padding: var(--space-small) var(--space-medium);
+
+    /* 文字設定 */
+    line-height: 1.7;
+
+    /* 装飾設定 */
+    border: 1px solid var(--color-border);
+    border-radius: 1.25rem;
+
+    /* アニメーション設定 */
+    animation: jump 1.6s ease-in-out infinite;
+}
+
+/* 吹き出しのしっぽ */
+.bubble::after {
+    /* 大きさ設定 */
+    width: 0.8rem;
+    height: 0.8rem;
+
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface-muted);
+    content: "";
+
+    /* 要素配置設定 */
+    position: absolute;
+    bottom: -0.4rem;
+    left: 1.2rem;
+
+    /* 装飾設定 */
+    border-right: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    transform: rotate(45deg);
+}
+
+@keyframes jump {
+    0%,
+    60%,
+    100% {
+        transform: translateY(0);
+    }
+
+    30% {
+        transform: translateY(-0.5rem);
+    }
+}
+
+/* 動きを減らす設定のときは、跳ねない */
+@media (prefers-reduced-motion: reduce) {
+    .bubble {
+        /* アニメーション設定 */
+        animation: none;
+    }
+}

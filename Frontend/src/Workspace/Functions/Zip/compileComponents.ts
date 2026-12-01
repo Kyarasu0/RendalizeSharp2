@@ -1,4 +1,3 @@
-import { transform } from "sucrase";
 import type { ContentComponent } from "../../../Core/ComponentTypes";
 
 // zip の部品が import してよいもの(名前 → 中身)
@@ -31,11 +30,13 @@ const joinPath = (fromPath: string, request: string): string => {
 const toMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 // zip の中の TSX(と TS、JS)を、ブラウザで変換して動かし、export した部品を取り出す
-export const compileComponents = (
+// (変換のライブラリ sucrase は大きいので、zip にコードがあるときだけ、読み込む)
+export const compileComponents = async (
   codeFiles: Record<string, string>,
   styleFiles: Record<string, string>,
   host: ModuleHost,
-): CompiledComponents => {
+): Promise<CompiledComponents> => {
+  const { transform } = await import("sucrase");
   const moduleCache = new Map<string, Record<string, unknown>>();
   const importedStyles = new Set<string>();
   const errors: string[] = [];

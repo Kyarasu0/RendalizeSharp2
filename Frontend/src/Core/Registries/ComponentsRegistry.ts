@@ -7,8 +7,12 @@ import { Icon } from "../../Workspace/Components/1-Atoms/07-Icon/Icon";
 import { CheckList } from "../../Workspace/Components/2-Molecules/01-CheckList/CheckList";
 import { IconList } from "../../Workspace/Components/2-Molecules/02-IconList/IconList";
 import { BulletList } from "../../Workspace/Components/2-Molecules/03-BulletList/BulletList";
+import { JumpChatStack } from "../../Workspace/Components/2-Molecules/08-JumpChatStack/JumpChatStack";
+import { Stack } from "../../Workspace/Components/2-Molecules/07-Stack/Stack";
 import { ColorIcon } from "../../Workspace/Components/2-Molecules/04-ColorIcon/ColorIcon";
 import { NormalCard } from "../../Workspace/Components/3-Organisms/01-NormalCard/NormalCard";
+import { ProjectsList } from "../../Workspace/Components/3-Organisms/11-ProjectsList/ProjectsList";
+import { Timeline } from "../../Workspace/Components/3-Organisms/10-Timeline/Timeline";
 import { ZipUploadPanel } from "../../Workspace/Components/3-Organisms/02-ZipUploadPanel/ZipUploadPanel";
 
 // md から呼べるコンポーネント(名前 → 部品)
@@ -22,6 +26,10 @@ const builtInComponents: Record<string, ContentComponent> = {
   IconList,
   BulletList,
   ColorIcon,
+  Stack,
+  JumpChatStack,
+  Timeline,
+  ProjectsList,
   NormalCard,
   ZipUploadPanel,
 };

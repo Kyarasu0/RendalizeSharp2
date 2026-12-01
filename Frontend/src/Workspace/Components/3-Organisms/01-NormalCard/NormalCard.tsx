@@ -18,7 +18,8 @@ export const NormalCard = ({ props, children }: ContentComponentProps) => {
   } as CSSProperties;
 
   return (
-    <section className={styles.card} style={cardStyle}>
+    // data-fit-bounds: 中身がこの枠からはみ出したら、ページ全体を縮める目印(FitBox が見る)
+    <section className={styles.card} style={cardStyle} data-fit-bounds="">
       {children}
     </section>
   );

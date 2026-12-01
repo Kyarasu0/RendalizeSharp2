@@ -16,6 +16,8 @@ export type ContentComponent = ComponentType<ContentComponentProps>;
 // レイアウト(領域を並べる)
 export interface LayoutProps {
   ratios: number[];
+  // \Layout(名前, ...) の、名前のあとに書いたもの(grid の列の数など)
+  args: string[];
   regions: ReactNode[];
 }
 
@@ -41,8 +43,12 @@ export interface HeaderProps {
 
 export type HeaderComponent = ComponentType<HeaderProps>;
 
-// 背景
-export type BackgroundComponent = ComponentType;
+// 背景(Setting に ImageBackground(src=a.png) のように書いた引数を受け取る)
+export interface BackgroundProps {
+  props: Props;
+}
+
+export type BackgroundComponent = ComponentType<BackgroundProps>;
 
 // ページの切り替えの動き(trigger が変わると、動く)
 export interface TransitionProps {
@@ -69,6 +75,13 @@ export interface RemoteProps {
   onExportPdf: () => void;
   onExportPptx: () => void;
   isExporting: boolean;
+  // カーソルの選択。cursorOptions は選べる名前の一覧(空なら、選ぶ部品を出さない)、cursorName はいま使っている名前(なしは null)
+  cursorOptions: string[];
+  cursorName: string | null;
+  onSelectCursor: (name: string | null) => void;
+  // 明暗の切り替え(切り替え先のパレットがないときは null)
+  onToggleAltPalette: (() => void) | null;
+  isAltPalette: boolean;
   currentIndex: number;
   pageCount: number;
 }

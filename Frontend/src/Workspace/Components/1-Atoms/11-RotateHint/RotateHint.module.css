@@ -1,0 +1,62 @@
+.hint {
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface);
+
+    /* 要素配置設定 */
+    display: flex;
+    position: fixed;
+    bottom: var(--space-medium);
+    left: var(--space-medium);
+    right: var(--space-medium);
+    z-index: 20;
+
+    /* 配置基準設定 */
+    align-items: center;
+
+    /* 余白設定 */
+    padding: var(--space-small) var(--space-medium);
+    gap: var(--space-small);
+
+    /* 文字設定 */
+    color: var(--color-text);
+    font-size: var(--font-size-small);
+
+    /* 装飾設定 */
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+}
+
+.icon {
+    /* 大きさ設定 */
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: 0 0 auto;
+
+    /* 文字設定 */
+    color: var(--color-primary);
+}
+
+.close {
+    /* 大きさ設定 */
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
+
+    /* バックグラウンド設定 */
+    background: none;
+
+    /* 要素配置設定 */
+    display: flex;
+    margin-left: auto;
+
+    /* 配置基準設定 */
+    align-items: center;
+    justify-content: center;
+
+    /* 文字設定 */
+    color: var(--color-text-muted);
+
+    /* 装飾設定 */
+    border: none;
+    cursor: pointer;
+}

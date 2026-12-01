@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseArguments } from "./parseArguments";
 import { parseMarkdown } from "./parseMarkdown";
+import { parseSpec, parseSpecOrName, SpecError } from "./parseSpec";
 
 describe("parseArguments", () => {
   it("位置引数と名前つきの引数を分ける", () => {
@@ -39,8 +40,23 @@ describe("parseMarkdown", () => {
     const result = parseMarkdown("#+ はじめに\n\\Layout(columns, 30%, 70%)\n本文");
     const page = result.pages[0];
     expect(page.title).toBe("はじめに");
-    expect(page.layout).toEqual({ name: "columns", ratios: ["30%", "70%"] });
+    expect(page.layout).toEqual({ name: "columns", ratios: ["30%", "70%"], options: {} });
     expect(page.regions[0].content).toBe("本文");
+  });
+
+  it("\\Page(title=hidden) で、ページごとの設定を読む", () => {
+    const page = parseMarkdown("\\Page(title=hidden)\n本文").pages[0];
+    expect(page.options).toEqual({ title: "hidden" });
+    expect(page.regions[0].content).toBe("本文");
+  });
+
+  it("\\Layout の名前つきの引数(title=hidden)を読む", () => {
+    const layout = parseMarkdown("\\Layout(columns, 30%, 70%, title=hidden)\n本文").pages[0].layout;
+    expect(layout).toEqual({ name: "columns", ratios: ["30%", "70%"], options: { title: "hidden" } });
+  });
+
+  it("\\Page がなければ、設定は空にする", () => {
+    expect(parseMarkdown("本文").pages[0].options).toEqual({});
   });
 
   it("--- で領域を分ける", () => {
@@ -76,5 +92,23 @@ describe("parseMarkdown", () => {
 
   it("空のページは捨てる", () => {
     expect(parseMarkdown("# A\n===\n\n===\n# B").pages).toHaveLength(2);
+  });
+});
+
+describe("parseSpec", () => {
+  it("名前だけ、名前と引数のどちらも読む", () => {
+    expect(parseSpec("Aurora")).toEqual({ name: "Aurora", props: {} });
+    expect(parseSpec("ImageBackground(src=a.png, dim=40%)")).toEqual({
+      name: "ImageBackground",
+      props: { src: "a.png", dim: "40%" },
+    });
+  });
+
+  it("読めない書き方は、エラーにする", () => {
+    expect(() => parseSpec("1abc")).toThrow(SpecError);
+  });
+
+  it("parseSpecOrName は、読めないとき、書いたままの文字を名前にする", () => {
+    expect(parseSpecOrName("???")).toEqual({ name: "???", props: {} });
   });
 });

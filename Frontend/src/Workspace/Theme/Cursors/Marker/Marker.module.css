@@ -1,0 +1,16 @@
+.canvas {
+    /* 大きさ設定 */
+    width: 100%;
+    height: 100%;
+
+    /* 要素配置設定 */
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+
+    /* 装飾設定 */
+    pointer-events: none;
+
+    /* アニメーション設定 */
+    transition: opacity 0.7s;
+}

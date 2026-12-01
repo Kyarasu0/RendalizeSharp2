@@ -1,0 +1,119 @@
+// エディタで、md の色分けと、ページごとのブロック表示に使う、行の読み取り。
+// md を作る処理(parseMarkdown)とは別に、「見た目の目印」だけを、行ごとに拾う。
+
+export type TokenType =
+  | "heading" // # 見出し
+  | "call" // \NormalCard、\Layout
+  | "args" // (columns, 30%, 70%)
+  | "brace" // { }
+  | "listMarker" // - * + > 1.
+  | "wrap" // == !! << >> :Icon:
+  | "code" // `コード` と、コードブロックの中
+  | "escape" // \# のような、記号をそのまま出す書き方
+  | "image" // ![](a.png)
+  | "pipe" // 表の |
+  | "metaKey"; // title: のような、先頭の設定
+
+export interface Token {
+  from: number;
+  to: number;
+  type: TokenType;
+}
+
+export type LineKind = "normal" | "pageBreak" | "regionBreak" | "fence";
+
+export interface LineInfo {
+  kind: LineKind;
+  // この行が、何ページ目か(最初の === より前は 0。=== の行は、その行から始まるページ)
+  page: number;
+  tokens: Token[];
+}
+
+export interface AnalyzeOptions {
+  // === で、ページに区切るか(Setting では、使わない)
+  shouldSplitPages: boolean;
+}
+
+const PAGE_BREAK = /^===+\s*$/;
+const REGION_BREAK = /^---+\s*$/;
+const FENCE = /^\s*```/;
+const HEADING = /^(#{1,6})\s/;
+const LIST_MARKER = /^(\s*)([-*+>]|\d+\.)\s/;
+const META_KEY = /^([A-Za-z][A-Za-z0-9_-]*)\s*:/;
+
+// 1つずつ、先頭から順に当てる(上にあるものが優先)
+const INLINE_PATTERN =
+  /(`[^`]*`)|(\\[^A-Za-z0-9\s])|(\\[A-Za-z][A-Za-z0-9]*)(\([^)]*\))?|(!\[[^\]]*\]\([^)]*\))|([{}])|(==|!!|<<|>>)|(:[A-Za-z][A-Za-z0-9]*:)|(\|)/g;
+
+const scanInline = (line: string): Token[] => {
+  const tokens: Token[] = [];
+
+  for (const match of line.matchAll(INLINE_PATTERN)) {
+    const from = match.index;
+    const [whole, code, escape, callName, callArgs, image, brace, wrap, icon, pipe] = match;
+
+    if (code) tokens.push({ from, to: from + whole.length, type: "code" });
+    else if (escape) tokens.push({ from, to: from + whole.length, type: "escape" });
+    else if (callName) {
+      tokens.push({ from, to: from + callName.length, type: "call" });
+      if (callArgs) tokens.push({ from: from + callName.length, to: from + whole.length, type: "args" });
+    } else if (image) tokens.push({ from, to: from + whole.length, type: "image" });
+    else if (brace) tokens.push({ from, to: from + 1, type: "brace" });
+    else if (wrap || icon) tokens.push({ from, to: from + whole.length, type: "wrap" });
+    else if (pipe) tokens.push({ from, to: from + 1, type: "pipe" });
+  }
+
+  return tokens;
+};
+
+// 文書を、行ごとに読む
+export const analyzeMarkdown = (text: string, options: AnalyzeOptions): LineInfo[] => {
+  const lines = text.split("\n");
+  const infos: LineInfo[] = [];
+  let page = 0;
+  let isInFence = false;
+
+  for (const line of lines) {
+    if (FENCE.test(line)) {
+      isInFence = !isInFence;
+      infos.push({ kind: "fence", page, tokens: [{ from: 0, to: line.length, type: "code" }] });
+      continue;
+    }
+
+    if (isInFence) {
+      infos.push({ kind: "normal", page, tokens: [{ from: 0, to: line.length, type: "code" }] });
+      continue;
+    }
+
+    if (options.shouldSplitPages && PAGE_BREAK.test(line)) {
+      page += 1;
+      infos.push({ kind: "pageBreak", page, tokens: [] });
+      continue;
+    }
+
+    if (options.shouldSplitPages && REGION_BREAK.test(line)) {
+      infos.push({ kind: "regionBreak", page, tokens: [] });
+      continue;
+    }
+
+    const tokens: Token[] = [];
+
+    const headingMatch = line.match(HEADING);
+    const markerMatch = line.match(LIST_MARKER);
+    const metaMatch = options.shouldSplitPages && page === 0 ? line.match(META_KEY) : null;
+
+    if (headingMatch) {
+      tokens.push({ from: 0, to: line.length, type: "heading" });
+    } else if (markerMatch) {
+      const from = markerMatch[1].length;
+      tokens.push({ from, to: from + markerMatch[2].length, type: "listMarker" });
+    } else if (metaMatch) {
+      tokens.push({ from: 0, to: metaMatch[1].length + 1, type: "metaKey" });
+    }
+
+    tokens.push(...scanInline(line));
+    infos.push({ kind: "normal", page, tokens });
+  }
+
+  return infos;
+};

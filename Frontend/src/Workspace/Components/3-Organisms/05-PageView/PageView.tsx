@@ -12,15 +12,15 @@ import styles from "./PageView.module.css";
 interface Props {
   page: Page;
   id: string;
-  // スライドモードでは、Title がなくても、Title の場所を確保する
-  shouldReserveTitleSpace?: boolean;
+  // スライドモードで、ページ番号を出すときは、下に、ページ番号の場所を空ける
+  shouldReserveFooterSpace?: boolean;
 }
 
 const FALLBACK_LAYOUT_NAME = "columns";
 const FALLBACK_CARD_NAME = "NormalCard";
 
 // md の1ページを、Title、Layout、領域のカードで描く
-export const PageView = ({ page, id, shouldReserveTitleSpace = false }: Props) => {
+export const PageView = ({ page, id, shouldReserveFooterSpace = false }: Props) => {
   const { setting } = useTheme();
   const registry = useContentComponents();
   const regionCount = page.regions.length;
@@ -31,8 +31,11 @@ export const PageView = ({ page, id, shouldReserveTitleSpace = false }: Props) =
   const TitleComponent = TitlesRegistry[setting.theme.title];
 
   // 領域の比率を整える。使えないときは、警告を出して、等分にする
+  const isGrid = layoutName === "grid";
+
   const { ratios, warning } = useMemo(() => {
-    const resolved = resolveRatios(page.layout?.ratios ?? [], regionCount);
+    // grid は、比率ではなく、列の数を書く(\Layout(grid, 3))
+    const resolved = resolveRatios(isGrid ? [] : (page.layout?.ratios ?? []), regionCount);
     const isUnknownLayout = layoutName !== undefined && !(layoutName in LayoutsRegistry);
 
     return {
@@ -41,7 +44,7 @@ export const PageView = ({ page, id, shouldReserveTitleSpace = false }: Props) =
         ? `Layout「${layoutName}」は登録されていません。${FALLBACK_LAYOUT_NAME} を使います`
         : resolved.warning,
     };
-  }, [page.layout, regionCount, layoutName]);
+  }, [page.layout, regionCount, layoutName, isGrid]);
 
   useEffect(() => {
     if (warning) console.warn(`${id}: ${warning}`);
@@ -61,23 +64,28 @@ export const PageView = ({ page, id, shouldReserveTitleSpace = false }: Props) =
     );
   });
 
-  const hasTitleBand = page.title !== null || shouldReserveTitleSpace;
+  // Title があるページだけ、上に Title の場所を空ける。
+  // \Layout(..., title=hidden) か \Page(title=hidden) と書くと、Title があっても出さない
+  const isTitleHidden = page.layout?.options.title === "hidden" || page.options.title === "hidden";
+  const hasTitleBand = page.title !== null && !isTitleHidden;
 
   return (
     <section id={id} className={styles.page}>
       {hasTitleBand && (
-        <div className={shouldReserveTitleSpace ? styles.reservedTitleBand : styles.titleBand}>
+        <div className={styles.titleBand}>
           {page.title !== null && TitleComponent && <TitleComponent>{page.title}</TitleComponent>}
         </div>
       )}
 
       <div className={styles.body}>
         {LayoutComponent && regionCount > 1 ? (
-          <LayoutComponent ratios={ratios} regions={regions} />
+          <LayoutComponent ratios={ratios} args={page.layout?.ratios ?? []} regions={regions} />
         ) : (
           regions
         )}
       </div>
+
+      {shouldReserveFooterSpace && <div className={styles.footerBand} />}
     </section>
   );
 };
