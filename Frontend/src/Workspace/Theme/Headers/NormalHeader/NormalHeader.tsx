@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, Pencil, X } from "lucide-react";
 import type { HeaderProps } from "../../../../Core/ComponentTypes";
-import { ZipUploadButton } from "../../../Components/1-Atoms/13-ZipUploadButton/ZipUploadButton";
+import { ZipHeaderControls } from "../../../Components/2-Molecules/09-ZipHeaderControls/ZipHeaderControls";
 import { useViewportSize } from "../../../Functions/Interaction/useViewportSize";
 import styles from "./NormalHeader.module.css";
 
 const NARROW_WIDTH_PX = 600;
 
-// Web モードの上部(左にサービス名、右に zip のボタンと3本線のボタン。3本線を押すと、章の一覧が開く。一覧は、スクロールで見られる)
-export const NormalHeader = ({ serviceName, sections }: HeaderProps) => {
+// Web モードの上部(左にサービス名、右に zip の操作、エディタ、3本線のボタン。3本線を押すと、章の一覧が開く。一覧は、スクロールで見られる)
+export const NormalHeader = ({ serviceName, sections, onOpenEditor }: HeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   // 狭い画面では、zip のボタンを、アイコンだけにする
@@ -41,12 +41,16 @@ export const NormalHeader = ({ serviceName, sections }: HeaderProps) => {
       </a>
 
       <div className={styles.actions}>
-        <ZipUploadButton isCompact={isNarrow} />
+        <ZipHeaderControls isCompact={isNarrow} />
+
+        <button type="button" className={styles.iconButton} aria-label="エディタを開く" onClick={onOpenEditor}>
+          <Pencil aria-hidden="true" />
+        </button>
 
         {sections.length > 0 && (
           <button
             type="button"
-            className={styles.menuButton}
+            className={styles.iconButton}
             aria-label="章の一覧"
             aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen((isOpen) => !isOpen)}

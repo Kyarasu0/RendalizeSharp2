@@ -39,6 +39,8 @@ export interface HeaderSection {
 export interface HeaderProps {
   serviceName: string;
   sections: HeaderSection[];
+  // エディタを開く(ヘッダーのボタンから)
+  onOpenEditor: () => void;
 }
 
 export type HeaderComponent = ComponentType<HeaderProps>;

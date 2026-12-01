@@ -1,0 +1,67 @@
+.chip {
+    /* 要素配置設定 */
+    display: inline-flex;
+
+    /* 配置基準設定 */
+    align-items: center;
+
+    /* 余白設定 */
+    padding: 0.2em 0.4em 0.2em 0.8em;
+    gap: 0.4em;
+
+    /* 文字設定 */
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+
+    /* 装飾設定 */
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+}
+
+.icon {
+    /* 大きさ設定 */
+    width: 1.1em;
+    height: 1.1em;
+    flex: 0 0 auto;
+
+    /* 文字設定 */
+    color: var(--color-primary);
+}
+
+.fileName {
+    /* 大きさ設定 */
+    max-width: 10rem;
+
+    /* 文字設定 */
+    color: var(--color-text);
+    font-weight: 700;
+    white-space: nowrap;
+
+    /* 装飾設定 */
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.errors {
+    /* 文字設定 */
+    color: var(--color-accent);
+    white-space: nowrap;
+}
+
+.clearButton {
+    /* バックグラウンド設定 */
+    background: none;
+
+    /* 余白設定 */
+    padding: 0.15em 0.7em;
+
+    /* 文字設定 */
+    color: var(--color-text);
+    font: inherit;
+    white-space: nowrap;
+
+    /* 装飾設定 */
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    cursor: pointer;
+}

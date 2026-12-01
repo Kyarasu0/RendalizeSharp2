@@ -53,7 +53,7 @@
     gap: var(--space-small);
 }
 
-.menuButton {
+.iconButton {
     /* 大きさ設定 */
     width: 2.75rem;
     height: 2.75rem;
@@ -78,12 +78,12 @@
     cursor: pointer;
 }
 
-.menuButton:hover {
+.iconButton:hover {
     /* バックグラウンド設定 */
     background-color: var(--color-surface-muted);
 }
 
-.menuButton svg {
+.iconButton svg {
     /* 大きさ設定 */
     width: 1.5rem;
     height: 1.5rem;
