@@ -1,0 +1,80 @@
+import { useEffect, useMemo } from "react";
+import { useTheme } from "../../../../Core/Contexts/ThemeContext";
+import { ComponentsRegistry } from "../../../../Core/Registries/ComponentsRegistry";
+import { LayoutsRegistry } from "../../../../Core/Registries/LayoutsRegistry";
+import { TitlesRegistry } from "../../../../Core/Registries/TitlesRegistry";
+import type { Page } from "../../../../Core/Types";
+import { resolveRatios } from "../../../Functions/Layout/resolveRatios";
+import { RegionContent } from "../04-RegionContent/RegionContent";
+import styles from "./PageView.module.css";
+
+interface Props {
+  page: Page;
+  id: string;
+  // スライドモードでは、Title がなくても、Title の場所を確保する
+  shouldReserveTitleSpace?: boolean;
+}
+
+const FALLBACK_LAYOUT_NAME = "columns";
+const FALLBACK_CARD_NAME = "NormalCard";
+
+// md の1ページを、Title、Layout、領域のカードで描く
+export const PageView = ({ page, id, shouldReserveTitleSpace = false }: Props) => {
+  const { setting } = useTheme();
+  const regionCount = page.regions.length;
+  const layoutName = page.layout?.name ?? (regionCount > 1 ? setting.page.defaultLayout : undefined);
+  const LayoutComponent = layoutName
+    ? (LayoutsRegistry[layoutName] ?? LayoutsRegistry[FALLBACK_LAYOUT_NAME])
+    : null;
+  const TitleComponent = TitlesRegistry[setting.theme.title];
+
+  // 領域の比率を整える。使えないときは、警告を出して、等分にする
+  const { ratios, warning } = useMemo(() => {
+    const resolved = resolveRatios(page.layout?.ratios ?? [], regionCount);
+    const isUnknownLayout = layoutName !== undefined && !(layoutName in LayoutsRegistry);
+
+    return {
+      ratios: resolved.ratios,
+      warning: isUnknownLayout
+        ? `Layout「${layoutName}」は登録されていません。${FALLBACK_LAYOUT_NAME} を使います`
+        : resolved.warning,
+    };
+  }, [page.layout, regionCount, layoutName]);
+
+  useEffect(() => {
+    if (warning) console.warn(`${id}: ${warning}`);
+  }, [warning, id]);
+
+  // 領域ごとに、カードで内容をまとめる
+  const regions = page.regions.map((region, index) => {
+    const CardComponent =
+      ComponentsRegistry[region.cardName ?? setting.page.defaultCard ?? FALLBACK_CARD_NAME] ??
+      ComponentsRegistry[FALLBACK_CARD_NAME];
+
+    return (
+      <CardComponent key={index} props={region.cardProps} items={null}>
+        <RegionContent content={region.content} />
+      </CardComponent>
+    );
+  });
+
+  const hasTitleBand = page.title !== null || shouldReserveTitleSpace;
+
+  return (
+    <section id={id} className={styles.page}>
+      {hasTitleBand && (
+        <div className={shouldReserveTitleSpace ? styles.reservedTitleBand : styles.titleBand}>
+          {page.title !== null && TitleComponent && <TitleComponent>{page.title}</TitleComponent>}
+        </div>
+      )}
+
+      <div className={styles.body}>
+        {LayoutComponent && regionCount > 1 ? (
+          <LayoutComponent ratios={ratios} regions={regions} />
+        ) : (
+          regions
+        )}
+      </div>
+    </section>
+  );
+};
