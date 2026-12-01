@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parseFontFaces, toFontFaceCss } from "./parseFontFaces";
 import { parsePalette, PaletteParseError } from "./parsePalette";
 import { resolveColor } from "./resolveColor";
 import { resolvePaletteValue } from "./resolvePaletteValue";
@@ -23,6 +24,51 @@ describe("parsePalette", () => {
 
   it("列が足りないときは、エラーにする", () => {
     expect(() => parsePalette("| 名前 |\n|---|\n| red |")).toThrow(PaletteParseError);
+  });
+});
+
+describe("フォントパレットの files", () => {
+  const FONT_PALETTE = `# FontPalette: Sample
+
+| 名前 | 値 |
+|---|---|
+| body | Sample, sans-serif |
+
+## files
+| フォント名 | ファイル |
+|---|---|
+| Sample | sample.ttf |
+`;
+
+  it("files の表は、パレットの値にしない", () => {
+    expect(parsePalette(FONT_PALETTE)).toEqual({ body: "Sample, sans-serif" });
+  });
+
+  it("files の表から、フォント名とファイルを読む", () => {
+    expect(parseFontFaces(FONT_PALETTE)).toEqual([{ family: "Sample", file: "sample.ttf" }]);
+  });
+
+  it("files の列が足りないときは、行番号つきのエラーにする", () => {
+    expect(() => parseFontFaces("## files\n| フォント名 |\n|---|\n| Sample |")).toThrow(PaletteParseError);
+  });
+
+  it("@font-face の CSS を作る(場所が分からないフォントは、読み飛ばす)", () => {
+    const css = toFontFaceCss(
+      [
+        { family: "Sample", file: "sample.ttf" },
+        { family: "Missing", file: "missing.ttf" },
+      ],
+      (file) => (file === "sample.ttf" ? "/fonts/sample.ttf" : undefined),
+    );
+
+    expect(css).toBe(
+      '@font-face { font-family: "Sample"; src: url("/fonts/sample.ttf"); font-display: swap; }',
+    );
+  });
+
+  it("CSS を壊す文字は、取り除く", () => {
+    const css = toFontFaceCss([{ family: 'A"}; body{', file: "a.ttf" }], () => "/a.ttf");
+    expect(css).not.toContain("}; body");
   });
 });
 

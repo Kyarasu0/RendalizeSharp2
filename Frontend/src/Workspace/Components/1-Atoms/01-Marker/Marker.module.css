@@ -1,6 +1,9 @@
 .marker {
     /* バックグラウンド設定 */
-    background: linear-gradient(transparent 55%, var(--marker-color) 55%);
+    background: linear-gradient(
+        transparent 55%,
+        color-mix(in srgb, var(--marker-color) 65%, transparent) 55%
+    );
 
     /* 余白設定 */
     padding: 0 0.15em;
