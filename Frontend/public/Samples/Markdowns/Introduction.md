@@ -11,29 +11,28 @@ md を書くだけで、スライドにも Web ページにもなります。
 
 このページ自体も、Rendalize で書いた md です。
 ---
-## このページの読み方
-- 右上の3本線のボタンから、見たい章へ飛べます(Web モード)
-- ヘッダーの鉛筆を押すと、==いま見ている md== がそのまま開きます
-- Web モードは、スライドを縦に並べたものです。スライドで見るには、アドレスの最後に `?mode=slide` を付けます
-- ヘッダーの「zip をアップロード」から、自分の資料を表示できます(スライドモードでは、左下)
-- スライドは、矢印キーやスペースで進みます
-===
-#+ Rendalize とは
-\Layout(columns, 50%, 50%)
 ## 名前の由来
 Render と Socialize を合わせた名前です。書いた資料を、きれいに描いて、みんなに共有するための道具です。
 
-* 1つの md から、スライドと Web ページの両方を作れます
-* 見た目は、設定ファイルで、あとから丸ごと変えられます
-* 自分の部品を足して、md から呼べます
----
+* Render: md を、スライドや Web ページとして、きれいに描きます
+* Socialize: 描いたものを、公開ページ、PDF、PPTX で、みんなと共有します
+===
+#+ Rendalize とは
+\Layout(columns, 50%, 50%)
 ## こんな悩みに
 - ハッカソンの成果を、スライドと Web で共有したい
 - README、発表資料、ポートフォリオを、別々に作りたくない
 - スライドソフトで、見た目をそろえる作業に疲れた
 - 資料に、動き(紙吹雪、音)や、自分の部品を入れたい
+---
+## Rendalize でできること
+* 1つの md から、スライドと Web ページの両方を作れます
+* 見た目は、設定ファイルで、あとから丸ごと変えられます
+* 自分の部品を足して、md から呼べます
+* 動き(紙吹雪、ドラムロール、音)と、書き出し(PDF、PPTX)もあります
+* ブラウザの中で、md を直しながら、結果を見られます
 ===
-#+ 全体の流れ
+#+ Rendalize の使い方 / 全体の流れ
 \Layout(columns, 25%, 25%, 25%, 25%)
 \NormalCard(align=center)
 ## 1 書く
@@ -51,25 +50,154 @@ Setting で、背景、色、フォント、カーソルなどの見た目を選
 ## 4 出す
 Web ページ、スライド、PDF、PPTX として出します。
 ===
-#+ 3つの使い方
-\Layout(columns, 33.3%, 33.3%, 33.4%)
-## ブラウザで開く
-公開しているページで、md を開きます。アドレスに `?file=Sample.md` のように書くと、別の md を開けます。
-
-まずは、試すだけならこれです。
----
-## zip を使う
+#+ Rendalize の使い方 / 2つの使い方
+\Layout(columns, 50%, 50%)
+## zip をアップロードして使う
 自分の md、画像、Setting、部品を、zip に入れてアップロードします。
 
-インストールは要りません。ブラウザに保存されます。
+インストールは要りません。:Pencil: のエディタで、その場で直すこともできます。
 ---
 ## clone して使う
 リポジトリを clone して、自分の部品を `Extensions/` に置きます。
 
 自分のサービスに、組み込みたいときの使い方です。
 ===
-#+ 最初の1ページ
+#+ Rendalize の使い方 / zip をアップロードして使う
+\Layout(columns, 33.3%, 33.3%, 33.4%)
+## 手順
+* ヘッダーの「zip をアップロード」を押します(スライドモードでは、左下のボタンです)
+* zip を選びます。zip の作り方は、あとの章にあります
+* コードの入った zip のときは、「読み込む」を押して、確認します
+* zip の中の md が、そのまま表示されます
+---
+## 知っておくこと
+* zip は、この端末のブラウザに保存されます。リロードしても残ります
+* 「クリア」を押すと、元の状態に戻せます
+* 資料を選ぶには、URL の終わりに `?file=名前.md` を付けます
+* 同じ zip を使い回して、md だけ差し替えられます
+---
+## エディタも使えます
+* :Pencil: で、zip の中の md と Setting を、その場で直せます
+* :ImagePlus: や貼り付けで、画像を zip に足せます
+* :Download: で、直した zip を受け取れます
+
+使い方は、あとの「エディタ」のページにあります。
+===
+#+ Rendalize の使い方 / 各モードの見方
 \Layout(columns, 50%, 50%)
+## スライドモード
+URL の終わりに `?mode=slide` を足すと、1ページずつ表示します。
+
+* 次へ: 右矢印、下矢印、スペース、PageDown
+* 前へ: 左矢印、上矢印、PageUp
+* 最初と最後: Home、End
+* 右上にカーソルを近づけると、リモコンが出ます
+---
+## Web モード
+何も足さないと、スライドを縦に並べて表示します。見た目は、スライドモードと同じです。
+
+* 右の ==3本線== で、章の一覧が開きます
+* ==鉛筆== でエディタ、==zip== の操作も、ヘッダーにあります
+* ページ番号は出ません
+* 題名のないページだけのときは、「ページ 1」のように、番号で並びます
+===
+#+ Rendalize のギミック / キーで効果を出す
+\Layout(columns, 50%, 50%)
+## キーを押してみてください
++ `1` : ドラムロール、そのあとに紙吹雪
++ `2` : 紙吹雪
++ `3` : ドラムロールだけ
++ `4` : 星の画像を、少しの間だけ出す
+---
+```md
+## keys
+1: DrumRoll > Confetti
+2: Confetti(count=300)
+4: OverlayImage(src=star.svg, x=50%, y=45%, width=25%)
+```
+
+キーと効果の割り当ては、Setting の `keys` に書きます。
+===
+#+ Rendalize のギミック / 効果の種類と書き方
+\Layout(columns, 50%, 50%)
+## 4種類
+* `Confetti` 紙吹雪(`count`、`spread`、`x`、`y`)
+* `DrumRoll` ドラムロール(`duration`)。音は、ブラウザで作ります
+* `OverlayImage` 画像を、少しの間だけ出す(`src`、`x`、`y`、`width`、`duration`)
+* `Sound` 音のファイルを鳴らす(`src`、`volume`)
+---
+## つなぐ書き方
+* `A > B` 順に実行します。A が終わってから、B です
+* `A + B` 同時に実行します
+* `Confetti + Sound(src=a.mp3)` のように、組み合わせられます
+
+矢印キーやスペースは、ページ送りに使うので、割り当てられません。文字を入力している場所では、効果は出ません。
+===
+#+ Rendalize のギミック / カーソル
+\Layout(columns, 50%, 50%)
+## 5種類
+* `TapRipple`: 押した場所に、波紋が広がります
+* `Laser`: 赤い点が、カーソルについてきます
+* `Glow`: カーソルの周りが、ふんわり光ります
+* `Sparkle`: 動くと、きらきらが出ます
+* `Marker`: 押しながら動かすと、線が引けます
+---
+## 選び方
+```md
+## theme
+cursor: TapRipple, Laser, Marker
+```
+
+Setting の `cursor` に、選べるものを、カンマで区切って書きます。スライドモードのリモコンの :MousePointer2: で、いま使うものを選びます。
+
+`Laser`、`Glow`、`Sparkle` は、マウス専用です。タッチの画面では、選べません。
+===
+#+ Rendalize のギミック / 明るさの切り替え
+\Layout(columns, 50%, 50%)
+## 切り替え方
+スライドモードのリモコンの :Sun: :Moon: を押すと、明るい色と暗い色が、切り替わります。
+
+* 切り替え先は、Setting の `altColorPalette` で決まります
+* この資料の Setting(`Cyber`)は、暗い色で、切り替え先は `Standard` です
+* どの md でも、使っている Setting に `altColorPalette` があれば、同じように切り替わります
+---
+```md
+## theme
+colorPalette: Cyber
+altColorPalette: Standard
+```
+
+Web モードには、このボタンはありません。切り替えたいときは、md の先頭の `setting:` で、Setting を選び直します。
+===
+#+ Rendalize のギミック / PDF と PPTX にする
+\Layout(columns, 50%, 50%)
+## PDF
+リモコンの :FileText: を押すと、印刷の画面が開きます。送り先を「PDF に保存」にしてください。
+
+1スライドが、1ページになります。文字は、選べる形のまま残ります。
+---
+## PPTX
+リモコンの :Presentation: を押すと、ダウンロードが始まります。
+
+スライドは、画像として貼られます。そのため、PowerPoint では編集できません。アニメーションと音も、入りません。
+===
+#+ Rendalize のギミック / エディタで直す
+\Layout(columns, 50%, 50%)
+## ボタン
+* :Pencil: エディタを開く。直すと、すぐ反映されます
+* :Eye: 押している間だけ、エディタが透明になります
+* :ImagePlus: 使える画像を選んで入れます
+* :Download: 直した結果を、zip で受け取ります
+* :RotateCcw: 直す前に戻します
+---
+## そのほか
+* 画像を貼り付けると、zip に入って、場所が入ります
+* 記号は色分けされ、`===` ごとにページがブロックで見えます
+* 直した内容は、ブラウザに自動保存されます
+* 書き間違えると、画面の下に理由が出ます
+===
+#+ md の書き方 / 最初の1ページ
+\Layout(columns, 45%, 55%)
 ```md
 setting: Standard
 ===
@@ -77,42 +205,21 @@ setting: Standard
 # こんにちは
 - 書くだけで
 - スライドになります
+---
+右の領域です
 ```
 ---
 ## 1行ずつの意味
-* `setting: Standard` は、見た目の設定(Setting)の名前です
-* `===` は、ページの区切りです
-* `#+ はじめまして` は、ページの題名(Title)です
-* `# こんにちは` は、大きな見出しです
-* `- 書くだけで` は、チェックつきのリストです
+* `setting: Standard` 見た目の設定(Setting)の名前。`===` より前に書きます
+* `===` ページの区切り
+* `#+ はじめまして` ページの題名(Title)
+* `# こんにちは` 大きな見出し
+* `- 書くだけで` チェックつきのリスト
+* `---` ページの中を、領域に分ける区切り
 
-これだけで、1ページのスライドになります。
+`# ` や `- ` などの行頭の記号は、Setting の `line`(Pipeline)で、自分で決められます(あとの章)。`#+`、`===`、`---` は、ページの形を決める記号なので、決まっています。
 ===
-#+ md の形
-\Layout(columns, 50%, 50%)
-```md
-setting: Standard
-serviceName: My Service
-===
-#+ 1ページ目
-\Layout(columns, 40%, 60%)
-左の領域
----
-右の領域
-===
-#+ 2ページ目
-このページは、領域が1つです
-```
----
-## 4つの区切り
-* ==先頭の `key: value`== は、ページの外の設定です。最初の `===` までの間に書きます
-* `===` だけの行で、==ページ==を区切ります
-* `---` だけの行で、ページの中を==領域==に分けます
-* `#+ 題名` で、ページの題名を付けます
-
-先頭の設定には、`setting`(使う Setting)と、`serviceName`(Web モードのヘッダーの名前)が使えます。
-===
-#+ 見出しと文章
+#+ md の書き方 / 文章の書き方
 \Layout(columns, 50%, 50%)
 ```md
 # 大きな見出し
@@ -120,9 +227,11 @@ serviceName: My Service
 ふつうの文章は、そのまま書きます。
 改行は、そのまま改行になります。
 - リストの途中でも\n改行できます
+**太字**、*斜体*、~~取り消し~~
+`コード`、[リンク](https://example.com)
+==マーカー== と !!注意!! と <<青>>
 ```
 ---
-## 結果
 # 大きな見出し
 ## 小さな見出し
 ふつうの文章は、そのまま書きます。
@@ -130,28 +239,15 @@ serviceName: My Service
 
 - リストの途中でも\n改行できます
 
-`\n` と書くと、その場で改行します。行をまたげないリストの項目や、見出しの途中で使います。
-===
-#+ 文中の装飾
-\Layout(columns, 50%, 50%)
-```md
-**太字**、*斜体*、~~取り消し~~
-`コード`、[リンク](https://example.com)
-==マーカー== と !!注意!! と <<青>>
-```
----
-## 結果
 **太字**、*斜体*、~~取り消し~~
 
 `コード`、[リンク](https://example.com)
 
 ==マーカー== と !!注意!! と <<青>>
-
-マーカーの色は、Setting で決まっています。自分で足すこともできます。
 ===
-#+ 記号の一覧
-\Layout(columns, 50%, 50%)
-## 行頭の記号(標準の Setting)
+#+ md の書き方 / 記号
+\Layout(columns, 33.3%, 33.3%, 33.4%)
+## 行頭の記号
 * `# ` 大きな見出し
 * `## ` 小さな見出し
 * `- ` チェックつきのリスト
@@ -159,61 +255,21 @@ serviceName: My Service
 * `+ ` アイコンつきのリスト
 * `> ` 矢印つきのリスト
 ---
-## 挟む記号(標準の Setting)
+## 挟む記号
 * `==文字==` 黄色のマーカー
 * `!!文字!!` 赤のマーカー
 * `<<文字>>` 青のマーカー
 * `:Rocket:` アイコン
 
-これらは、==Setting==で決まっています。Setting の行を書き換えると、記号も、変わる部品も、自分で決められます(あとの章)。
-===
-#+ リストの種類
-\Layout(columns, 50%, 50%)
-```md
-- チェックつき
-- 同じ記号が続くと、1つにまとまる
-
-* 点つき
-* 点の色は、パレットの色
-
-+ アイコンつき
-+ アイコンは、Setting で変えられる
-
-> 矢印つき
-> 矢印の色も、変えられる
-```
+標準の Setting の記号です。
 ---
-- チェックつき
-- 同じ記号が続くと、1つにまとまる
-
-* 点つき
-* 点の色は、パレットの色
-
-+ アイコンつき
-+ アイコンは、Setting で変えられる
-
-> 矢印つき
-> 矢印の色も、変えられる
+## そのまま書く
+* `\` 記号の前に置くと、ただの文字になります(`\#`、`\==`)
+* `\\` バックスラッシュ1個
+* `` ` `` で囲むと、中は変換されません
+* 3つのバッククォートで、複数行を、そのまま載せられます
 ===
-#+ アイコン
-\Layout(columns, 50%, 50%)
-## 文中のアイコン
-:Rocket: は、`:Rocket:` と書きます。:Sparkles: :Heart: :Star: :Zap: も、同じです。
-
-アイコンは、lucide のものを使います。名前は、公式の一覧にある英語の名前です。
-
-名前が違うと(:NoSuchIcon:)、書いたままの文字が出ます。
----
-## 色つきの箱
-```md
-\ColorIcon(icon=Lightbulb, color=yellow){ひらめき}
-\ColorIcon(icon=Check, color=green){完了}
-```
-\ColorIcon(icon=Lightbulb, color=yellow){ひらめき} と \ColorIcon(icon=Check, color=green){完了} と \ColorIcon(icon=Rocket, color=blue){出発}
-
-アイコンと文字を、色のついた箱に入れます。
-===
-#+ 部品を呼ぶ書き方
+#+ md の書き方 / 部品を呼ぶ書き方
 \Layout(columns, 50%, 50%)
 ```md
 \Marker(color=red){赤いマーカー}
@@ -232,22 +288,250 @@ serviceName: My Service
 
 名前が登録されていないと、画面に「未登録のコンポーネント」と出ます。
 ===
-#+ 記号をそのまま書く
+#+ md の書き方 / 色と画像
 \Layout(columns, 50%, 50%)
-## 3つの方法
-* **バックスラッシュ**: 記号の前に `\` を置くと、ただの文字になります。`\#` や `\==` と書きます
-* **バッククォート**: `` ` `` で囲むと、中は変換されません。コードを書くときに使います
-* **コードブロック**: 3つのバッククォートで囲むと、複数行をそのまま載せられます
-* **`\\`**: バックスラッシュ1個になります。`\\n` と書くと、改行ではなく、`\n` という文字になります
+## 色
+```md
+\Marker(color=blue){名前で指定}
+\Marker(color=#FF8800){カラーコードで指定}
+```
+
+* `primary` 主役の色、`accent` 目立たせる色
+* `red` `blue` `yellow` `green` マーカーなどの色
+* `surface` `surface-muted` カードの色
+* `text` `text-muted` 文字の色、`border` 枠の色
+
+`#` で始めると、書いた色がそのまま使われます。
 ---
-## この資料の書き方
-この資料も、同じ方法で書いています。
+## 画像
+```md
+![星](Samples/Images/star.svg)
+![zip の画像](images/photo.png)
+```
 
-たとえば、`\Layout(columns, 50%, 50%)` は、バッククォートで囲んでいるので、本物の Layout としては読まれません。
+![星](Samples/Images/star.svg)
 
-コードブロックの中の `===` や `---` も、ページや領域の区切りにはなりません。
+公開している画像は場所をそのまま、zip の画像は zip の中の場所を書きます。:ImagePlus: で、選んで入れられます。
 ===
-#+ Layout で並べる
+#+ コンポーネントについて / 種類の一覧
+\Layout(columns, 33.3%, 33.3%, 33.4%)
+## 文章の部品
+* `Paragraph` ふつうの文章
+* `LineTitle` 大きな見出し(`# `)
+* `SubTitle` 小さな見出し(`## `)
+* `Title` ページの題名(`#+ 題名`)
+* `Marker` 文字のマーカー
+* `Icon` 文中のアイコン
+* `ColorIcon` 色つきの箱
+* `LineBreak` 改行(`\n`)
+* `CodeBlock` コードブロック
+---
+## リストの部品
+* `CheckList` チェックつき(`- `)
+* `BulletList` 点つき(`* `)
+* `IconList` アイコンつき(`+ `、`> `)
+
+## 枠の部品
+* `NormalCard` 領域の枠
+---
+## データの部品
+* `Stack` 小さなカードの積み重ね
+* `JumpChatStack` 跳ねる吹き出し
+* `Timeline` JSON から描く年表
+* `ProjectsList` JSON から描く作品の一覧
+
+名前で呼べるものです。次のページから、1つずつ、使い方を書きます。
+===
+#+ コンポーネントについて / カテゴリ
+\Layout(columns, 33.3%, 33.3%, 33.4%)
+## md から呼ぶ部品
+文章、リスト、枠、データの部品です。md の中に、記号か `\名前` で書きます。
+
+前のページの一覧のものです。
+---
+## Setting で選ぶ部品
+* ==Layout== 領域の並べ方(`columns`、`rows`、`grid`)
+* ==Background== 背景
+* ==Title== ページの題名(`#+`)
+* ==Header== Web モードの上部
+* ==Remote== スライドモードの操作盤
+* ==Transition== ページの切り替え
+---
+## 動きの部品
+* ==Cursor== カーソル
+* ==Effect== キーで出す効果
+
+「ギミック」の章で、使い方を説明しています。
+===
+#+ コンポーネントについて / 文章の部品
+\Layout(columns, 33.3%, 33.3%, 33.4%)
+## 見出し
+```md
+# 大きな見出し
+## 小さな見出し
+```
+
+`# ` は LineTitle、`## ` は SubTitle です。記号のあとに空白が要ります。
+---
+## 文章と改行
+```md
+そのまま文章になります。
+行の途中で\n改行もできます。
+```
+
+`Paragraph` が文章を、`LineBreak`(`\n`)が改行を受け持ちます。
+---
+## CodeBlock
+3つのバッククォートで囲んだ、複数行です。
+
+```md
+# 見出しではない
+===
+```
+
+言語名と、コピーのボタンが付きます。
+===
+#+ コンポーネントについて / 文字の部品
+\Layout(columns, 33.3%, 33.3%, 33.4%)
+## Marker
+```md
+==黄色== !!赤!! <<青>>
+\Marker(color=green){緑}
+```
+
+==黄色== !!赤!! <<青>> \Marker(color=green){緑}
+
+`color` は、パレットの名前か `#色` です。
+---
+## Icon
+```md
+:Rocket: :Sparkles: :Star:
+:NoSuchIcon:
+```
+
+:Rocket: :Sparkles: :Star:
+
+:NoSuchIcon:
+
+名前は lucide のアイコンの名前です。違うと、書いたままの文字が出ます。
+---
+## ColorIcon
+```md
+\ColorIcon(icon=Check, color=green){完了}
+```
+
+\ColorIcon(icon=Lightbulb, color=yellow){ひらめき} \ColorIcon(icon=Check, color=green){完了}
+
+`icon` はアイコンの名前、`color` は箱の色です。
+===
+#+ コンポーネントについて / リスト
+\Layout(columns, 33.3%, 33.3%, 33.4%)
+## CheckList
+```md
+- チェックつき
+- 続くと1つに
+```
+
+- チェックつき
+- 続くと1つに
+
+`- ` で始まる行です。
+---
+## BulletList
+```md
+* 点つき
+* 点の色はパレット
+```
+
+* 点つき
+* 点の色はパレット
+
+`* ` で始まる行です。
+---
+## IconList
+```md
++ アイコンつき
+> 矢印つき
+```
+
++ アイコンつき
+
+> 矢印つき
+
+`icon` と `color` は、Setting の `line` で決まっています。
+===
+#+ コンポーネントについて / NormalCard
+\Layout(columns, 33.3%, 33.3%, 33.4%)
+\NormalCard(align=left)
+## 左揃え
+```md
+\NormalCard(align=left)
+```
+
+領域の先頭に何も書かなければ、Setting の `defaultCard`(標準は NormalCard)になります。
+---
+\NormalCard(align=center, background=surface-muted)
+## 中央揃え
+```md
+\NormalCard(align=center, background=surface-muted)
+```
+
+`background` で、カードの色を決めます。
+---
+\NormalCard(align=right)
+## 右揃え
+```md
+\NormalCard(align=right)
+```
+
+引数は、`align`、`background`、`color` です。
+===
+#+ コンポーネントについて / Stack と JumpChatStack
+\Layout(columns, 50%, 50%)
+## Stack
+```md
+\Stack{一つ目 ::: 二つ目 ::: 三つ目}
+```
+
+\Stack{一つ目 ::: 二つ目 ::: ==三つ目==}
+
+`:::` で区切ると、小さなカードが積み重なります。
+---
+## JumpChatStack
+```md
+\JumpChatStack{こんにちは ::: 跳ねる吹き出しです}
+```
+
+\JumpChatStack{こんにちは ::: 跳ねる吹き出しです}
+
+順番に跳ねます。動きを減らす設定では、跳ねません。
+===
+#+ コンポーネントについて / Timeline
+\Layout(columns, 50%, 50%)
+```md
+\Timeline(json=Samples/Data/history.json, rows=5, end=Coming soon...)
+```
+
+```json
+[
+  { "year": "2025/2", "label": "作り始める", "color": "blue" },
+  { "year": "2025/8", "label": "公開する", "color": "#ff7a59" }
+]
+```
+---
+\Timeline(json=Samples/Data/history.json, rows=5, end=Coming soon...)
+===
+#+ コンポーネントについて / ProjectsList
+\Layout(rows, 30%, 70%)
+```md
+\ProjectsList(json=Samples/Data/projects.json, columns=3)
+```
+
+JSON は、`name`、`summary`、`role`、`startDate`、`memberCount`、`icon`、`color` を並べた配列です。`icon` は画像の場所、`color` は帯の色です。
+---
+\ProjectsList(json=Samples/Data/projects.json, columns=3)
+===
+#+ コンポーネントについて / Layout
 \Layout(columns, 50%, 50%)
 ```md
 \Layout(columns, 30%, 70%)
@@ -279,14 +563,14 @@ serviceName: My Service
 
 比率は、合計が 100% になるように書きます。合わないときは、等分にして、コンソールに警告を出します。
 
-`\Layout` を書かなくても、領域が2つ以上あれば、Setting の `defaultLayout`(標準は columns)で並びます。幅が狭い画面では、1列になります。
+`\Layout` を書かなくても、領域が2つ以上あれば、Setting の `defaultLayout`(標準は columns)で並びます。
 ===
-#+ Title の出し方
+#+ コンポーネントについて / Title
 \Layout(columns, 50%, 50%)
 ## 自動で決まります
 `#+ 題名` があるページだけ、上に Title の場所ができます。題名のないページでは、場所を取りません。
 
-ページの下には、ページ番号の場所を空けます。Layout は、その間の真ん中に並びます。
+ページの下には、ページ番号の場所を空けます(スライドモード)。
 ---
 ## 出したくないとき
 ```md
@@ -299,102 +583,34 @@ serviceName: My Service
 
 全面を使いたいページで、Title の場所をなくせます。
 ===
-#+ カード
-\Layout(columns, 33.3%, 33.3%, 33.4%)
-\NormalCard(align=center, background=surface-muted)
-## 左の領域
-```md
-\NormalCard(align=center, background=surface-muted)
-```
----
-\NormalCard(align=right)
-## 真ん中
-```md
-\NormalCard(align=right)
-```
----
-## 右の領域
-領域の先頭に何も書かなければ、Setting の `defaultCard`(標準は NormalCard)になります。
-===
-#+ 色の使い方
-\Layout(columns, 50%, 50%)
-## パレットの名前
-* `primary` 主役の色
-* `accent` 目立たせる色
-* `red` `blue` `yellow` `green` マーカーなどの色
-* `surface` `surface-muted` カードの色
-* `text` `text-muted` 文字の色
-* `border` 枠の色
-
-名前で呼ぶと、パレットを入れ替えたときに、色も一緒に変わります。
----
-## 色の指定
-\ColorIcon(icon=Circle, color=red){red} \ColorIcon(icon=Circle, color=blue){blue} \ColorIcon(icon=Circle, color=yellow){yellow} \ColorIcon(icon=Circle, color=green){green}
-
-```md
-\Marker(color=blue){名前で指定}
-\Marker(color=#FF8800){カラーコードで指定}
-```
-
-`#` で始めると、書いた色がそのまま使われます。
-===
-#+ 画像
+#+ コンポーネントについて / Background
 \Layout(columns, 50%, 50%)
 ```md
-![星](Samples/Images/star.svg)
-![zip の画像](images/photo.png)
+## theme
+background: WhiteGrid
+background: Aurora
+background: ImageBackground(src=a.png, dim=0.4)
 ```
-
-* 公開している画像は、場所をそのまま書きます
-* zip に入れた画像は、zip の中の場所を書きます
-* エディタの画像ボタンで、使える画像から選べます
 ---
-## 結果
-![星](Samples/Images/star.svg)
+## 背景の種類
+* `WhiteGrid` 方眼紙のような背景です。線の色は、パレットの `border` です
+* `Aurora` ゆっくり動く、オーロラのような背景です。色は、パレットの色が混ざります
+* `ImageBackground` 画像を背景にします。`src` は画像の場所、`dim` は、文字が読めるように、画像に重ねる色の濃さです
 
-画像は、領域の幅に合わせて、小さくなります。
-
-画像は、`![説明](場所)` の形で書きます。説明は、画像が出ないときの代わりの文字になります。
+背景は、Setting の `theme` の `background` に、1つだけ書きます。この資料は、`Aurora` を使っています。
 ===
-#+ データを読む:年表
+#+ コンポーネントについて / Header・Remote・Transition
 \Layout(columns, 50%, 50%)
-```md
-\Timeline(json=Samples/Data/history.json, rows=5, end=Coming soon...)
-```
-
-```json
-[
-  { "year": "2025/2", "label": "作り始める", "color": "blue" },
-  { "year": "2025/8", "label": "公開する", "color": "#ff7a59" }
-]
-```
+## Header と Remote
+* ==NormalHeader== Web モードの上部です。サービス名、zip、エディタ、3本線のメニューが並びます
+* ==NormalRemote== スライドモードの右上の操作盤です。カーソルを近づけると、出ます
 ---
-\Timeline(json=Samples/Data/history.json, rows=5, end=Coming soon...)
-===
-#+ データを読む:作品の一覧
-\Layout(rows, 30%, 70%)
-```md
-\ProjectsList(json=Samples/Data/projects.json, columns=3)
-```
+## Transition
+* ==Fade== ページが変わるときに、ふわっと表示します
 
-JSON は、`name`、`summary`、`role`、`startDate`、`memberCount`、`icon`、`color` を並べた配列です。`icon` は画像の場所、`color` は帯の色です。
----
-\ProjectsList(json=Samples/Data/projects.json, columns=3)
+これらは、Setting の `theme` の、`header`、`remote`、`transition` で選びます。自分で作った部品を、足して選ぶこともできます。
 ===
-#+ 積み重ねるカード
-\Layout(columns, 50%, 50%)
-```md
-\Stack{一つ目 ::: 二つ目 ::: 三つ目}
-\JumpChatStack{こんにちは ::: 跳ねる吹き出しです}
-```
-
-`:::` で区切ると、小さなカードや吹き出しが、積み重なります。
----
-\Stack{一つ目 ::: 二つ目 ::: ==三つ目==}
-
-\JumpChatStack{こんにちは ::: 跳ねる吹き出しです ::: 動きを減らす設定の人には、跳ねません}
-===
-#+ Setting とは
+#+ Setting とパレット / Setting とは
 \Layout(columns, 50%, 50%)
 ## 見た目と動きの設定
 Setting は、==使うものを選ぶ設定ファイル==です。背景、色、フォント、カーソル、記号、キーを、md に1行ずつ書きます。
@@ -417,27 +633,32 @@ pageNumber: on
 
 `項目: 値` の形で、1行に1つ書きます。
 ===
-#+ Setting の項目
-\Layout(columns, 50%, 50%)
-## theme:使う部品
-* `background` 背景(WhiteGrid、Aurora、ImageBackground)
-* `colorPalette` `fontPalette` `fontSizePalette` パレットの名前
-* `title` `header` `remote` `transition` 部品の名前
-* `cursor` 選べるカーソル(カンマ区切り)
+#+ Setting とパレット / Setting の項目
+\Layout(columns, 33.3%, 33.3%, 33.4%)
+## theme の見た目
+* `background` 背景(`ImageBackground(src=a.png, dim=0.4)` のように、引数も書けます)
+* `colorPalette` 色パレットの名前
+* `fontPalette` フォントパレットの名前
+* `fontSizePalette` 文字サイズパレットの名前
 * `altColorPalette` 明暗の切り替え先の色パレット
-
-背景に引数を渡せます。`ImageBackground(src=a.png, dim=0.4)`
+---
+## theme の部品
+* `title` Title の部品
+* `header` Header の部品
+* `remote` Remote の部品
+* `transition` Transition の部品
+* `cursor` 選べるカーソル。カンマで区切って書きます
 ---
 ## slide と page
-* `aspectRatio` スライドの縦横比(`16:9`、`4:3`)
+* `aspectRatio` スライドの縦横比(`16:9`)
 * `pageNumber` ページ番号(`on` か `off`)
 * `pageNumberSize` ページ番号の大きさ
-* `pageNumberOnFirstPage` `off` で、先頭ページだけ番号を出さない
+* `pageNumberOnFirstPage` `off` で、先頭だけ番号なし
 * `defaultCard` 領域の標準のカード
-* `defaultLayout` 領域が複数のときの標準の並べ方
+* `defaultLayout` 領域の標準の並べ方
 * `serviceName` Web モードのヘッダーの名前
 ===
-#+ 自分の記号を作る
+#+ Setting とパレット / 自分の記号を作る
 \Layout(columns, 50%, 50%)
 ```md
 ## line
@@ -450,13 +671,16 @@ pageNumber: on
 ```
 ---
 ## 記号: 部品(引数)
-* `line` は、==行の先頭==の記号です。`記号: 部品(引数)` と書きます。`group` を付けると、続く行を1つのリストにします
-* `wrap` は、文字を==挟む==記号です。`開始,終了: 部品(引数)` と書きます。開始と終了は、別々に決められます(`<<,>>`)。同じ記号で挟むなら、1つだけでも書けます(`%%: Marker`)
+* `line` 行の先頭の記号。`記号: 部品(引数)` と書きます
+* `group` を付けると、続く行を1つのリストにします
+* `wrap` 文字を挟む記号。`開始,終了: 部品(引数)` と書きます
+* 開始と終了は、別々に決められます(`<<,>>`)
+* 同じ記号で挟むなら、1つだけでも書けます(`%%: Marker`)
 * 記号の中に `:` を含んでもよく、`: `(コロンと空白)の最初のものが、区切りになります
 
-従来の表(`| 記号 | 部品 | ... |`)の形でも書けます。同じ Setting の中で、混ぜても大丈夫です。
+従来の表(`| 記号 | 部品 | ... |`)の形でも書けます。
 ===
-#+ パレット
+#+ Setting とパレット / パレット
 \Layout(columns, 50%, 50%)
 ```md
 # ColorPalette: Mine
@@ -475,113 +699,14 @@ body: MyFont, system-ui, sans-serif
 MyFont: MyFont.otf
 ```
 ---
-## 色、フォント、文字サイズ
-* ==色パレット==: `background`、`surface`、`text`、`primary` などの名前と、色
-* ==フォントパレット==: `body`、`title`、`mono` の名前と、フォント。`## files` に `フォント名: ファイル` と書くと、フォントのファイルも読み込めます
-* ==文字サイズパレット==: `body` や `title` などの名前と、`rem` の大きさ
+## 3種類のパレット
+* ==色パレット== `background`、`surface`、`text`、`primary` などの名前と、色
+* ==フォントパレット== `body`、`title`、`mono` の名前と、フォント
+* ==文字サイズパレット== `body` や `title` などの名前と、`rem` の大きさ
 
-文字の大きさは、画面に合わせて変わるように、`rem` で書きます。
+フォントのファイルは、`## files` に `フォント名: ファイル` と書きます。文字の大きさは、画面に合わせて変わるように、`rem` で書きます。
 ===
-#+ スライドモード
-\Layout(columns, 50%, 50%)
-## 操作
-* 次へ: 右矢印、下矢印、スペース、PageDown
-* 前へ: 左矢印、上矢印、PageUp
-* 最初と最後: Home、End
-* 右上にカーソルを近づけると、リモコンが出ます
-
-スライドは、縦横比を保ったまま、画面に合わせて拡大縮小します。
----
-## 1枚に収める
-中身が1枚に収まらないときは、全体を自動で縮めて、収めます。
-
-ページ番号は、右下に出ます。出す、出さない、大きさは、Setting で決めます。
-
-スマホを縦に持つと小さくなるので、横向きにする案内を出します。
-===
-#+ リモコン
-\Layout(columns, 50%, 50%)
-## ボタン
-* ページ送りと、いまのページ
-* カーソルを選ぶメニュー
-* 明るさ(色)の切り替え
-* エディタを開く(鉛筆)
-* PDF にする
-* PPTX にする
----
-## カーソル
-カーソルは、一覧から選びます。
-
-* TapRipple: 押した場所に波紋が広がります
-* Laser: 赤い点が、カーソルについてきます
-* Glow: カーソルの周りが、ふんわり光ります
-* Sparkle: 動くと、きらきらが出ます
-* Marker: 押しながら動かすと、線が引けます
-
-Laser、Glow、Sparkle は、マウス専用です。タッチの画面では、選べません。
-===
-#+ キーで効果を出す
-\Layout(columns, 50%, 50%)
-## キーを押してみてください
-+ `1` : ドラムロール、そのあとに紙吹雪
-+ `2` : 紙吹雪
-+ `3` : ドラムロールだけ
-+ `4` : 星の画像を、少しの間だけ出す
----
-```md
-## keys
-1: DrumRoll > Confetti
-2: Confetti(count=300)
-4: OverlayImage(src=star.svg, x=50%, y=45%, width=25%)
-```
-===
-#+ 効果の書き方
-\Layout(columns, 50%, 50%)
-## つなぐ書き方
-* `A > B` 順に実行します。A が終わってから、B です
-* `A + B` 同時に実行します
-* `Confetti + Sound(src=a.mp3)` のように、組み合わせられます
-
-矢印キーやスペースは、ページ送りに使うので、割り当てられません。文字を入力している場所では、効果は出ません。
----
-## 使える効果
-* `Confetti` 紙吹雪(`count`、`spread`、`x`、`y`)
-* `DrumRoll` ドラムロール(`duration`)。音は、ブラウザで作ります
-* `OverlayImage` 画像を、少しの間だけ出す(`src`、`x`、`y`、`width`、`duration`)
-* `Sound` 音のファイルを鳴らす(`src`、`volume`)
-===
-#+ PDF と PPTX
-\Layout(columns, 50%, 50%)
-## PDF
-リモコンの PDF ボタンを押すと、印刷の画面が開きます。送り先を「PDF に保存」にしてください。
-
-1スライドが、1ページになります。文字は、選べる形のまま残ります。
----
-## PPTX
-リモコンの PPTX ボタンを押すと、ダウンロードが始まります。
-
-スライドは、画像として貼られます。そのため、PowerPoint では編集できません。アニメーションと音も、入りません。
-
-作っている間は、ボタンが押せなくなります。
-===
-#+ エディタ
-\Layout(columns, 50%, 50%)
-## 画面で直せます
-鉛筆のボタンで、エディタが開きます。直すと、すぐに画面へ反映されます。
-
-* md と Setting を、そのまま直せます
-* 記号は、色分けされます
-* `===` ごとに、ページがブロックで見えます。`===` を消すと、ブロックがつながります
-* 書き間違えると、画面の下に理由が出ます
----
-## 便利な機能
-* **目のボタン**: 押している間だけ、エディタが透明になって、スライドが見えます
-* **画像ボタン**: zip の画像と、最初からある画像を、一覧から選べます。選ぶと、カーソルの位置に入ります
-* **貼り付け**: コピーした画像を貼ると、zip に入って、場所が入ります
-* **自動保存**: 直したものは、ブラウザに残ります
-* **ダウンロード**: 直した結果を、zip で受け取れます
-===
-#+ zip の作り方
+#+ zip と部品 / zip の作り方
 \Layout(columns, 50%, 50%)
 ```text
 my-slides.zip
@@ -599,25 +724,14 @@ my-slides.zip
 ## 中身は、自動で分けられます
 * 先頭の見出しが `# Setting: 名前` なら、Setting になります
 * `# ColorPalette:`、`# FontPalette:`、`# FontSizePalette:` も、同じです
-* ほかの md は、表示する資料です。最初に開くのは、`index.md`、`main.md`、`Introduction.md` の順で探した md です
+* ほかの md は、資料です。最初に開くのは、`index.md`、`main.md`、`Introduction.md` の順で探した md です
 * 画像、音、フォント、JSON は、そのまま使えます
 * `.tsx` は、自分の部品になります
+
+コードの入った zip は、読み込む前に確認が出ます。==知らない人の zip は、開かない==でください。
 ===
-#+ zip を使うとき
+#+ zip と部品 / 自分の部品を作る
 \Layout(columns, 50%, 50%)
-## アップロードしたあと
-* zip は、この端末のブラウザに保存されます。リロードしても残ります
-* 下の帯の「クリア」で、元の状態に戻せます
-* 資料を選ぶには、`?file=名前.md` を付けます
-* 同じ zip を使い回して、md だけ差し替えられます
----
-## 安全のために
-* コード(`.tsx`)が入った zip は、読み込む前に確認が出ます。==知らない人の zip は、開かない==でください
-* 部品が1つ壊れても、全体は止まりません。壊れた場所に、エラーが出ます
-* zip の大きさと、ファイルの数には、上限があります
-===
-#+ 自分の部品を作る
-\Layout(columns, 55%, 45%)
 ```tsx
 import { Star } from "lucide-react";
 import { resolveColor, useTheme } from "rendalize";
@@ -641,25 +755,9 @@ zip に入れる(または `Extensions/` に置く)と、`export` した名前�
 \Hello(name=Rendalize){さん}
 ```
 
-部品は、`props`(引数)、`children`(本文)、`text`(本文の文字)、`items`(リストの行)を受け取ります。
-===
-#+ 部品が使えるもの
-\Layout(columns, 50%, 50%)
-## zip の部品が import できるもの
-* `react`
-* `lucide-react`(アイコン)
-* `rendalize`(下の関数)
-* zip の中の、ほかのファイルと CSS
-
-それ以外は、読み込めません。
----
-## rendalize の関数
-* `useTheme()` 選んだパレットと Setting
-* `resolveColor(名前, パレット)` 色の名前を、CSS の色にする
-* `resolvePaletteValue(名前, パレット)` パレットの値を引く
-* `renderIcon(名前)` アイコンを描く
-
-色は、パレットの名前から引くと、Setting を変えたときも、一緒に変わります。
+* 部品は、`props`(引数)、`children`(本文)、`text`(本文の文字)、`items`(リストの行)を受け取ります
+* `import` できるのは、`react`、`lucide-react`、`rendalize`、zip の中のファイルです
+* `rendalize` には、`useTheme`、`resolveColor`、`resolvePaletteValue`、`renderIcon` があります
 ===
 #+ しくみ
 \Layout(columns, 50%, 50%)
@@ -706,13 +804,13 @@ Web / スライド / PDF / PPTX
 * ==記号がそのまま出る==: 閉じる記号が足りないか、前に `\` が付いています
 * ==領域の幅が等分になる==: 比率の数が領域の数と違うか、合計が 100% ではありません
 * ==Setting が見つからない==: `setting:` の名前が違います。標準の Standard を使います
+* ==ファイルを直したのに変わらない==: エディタで直した内容が、保存されています。:RotateCcw: を押します
 ---
 ## 直し方
 * エディタの下に出る理由を読みます
 * 書き間違えた行の番号が、出ます
 * ブラウザの開発者ツールのコンソールにも、警告が出ます
 * うまくいかなくなったら、zip の「クリア」で、元に戻します
-* エディタの「元に戻す」で、直す前に戻せます
 ===
 #+ はじめかた
 \Layout(columns, 50%, 50%)
@@ -720,7 +818,7 @@ Web / スライド / PDF / PPTX
 # さあ、書いてみよう
 ==md ファイル==を用意して、開くだけです。
 
-右上の鉛筆で、この資料の md を開いて、直しながら試せます。
+:Pencil: で、この資料の md を開いて、直しながら試せます。
 
 色は、パレットの名前(`red` や `blue`)でも、`#FF0000` のようなカラーコードでも指定できます。
 ---

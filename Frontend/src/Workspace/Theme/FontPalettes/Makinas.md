@@ -1,7 +1,7 @@
 # FontPalette: Makinas
 
 body: Makinas4Flat, system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif
-title: Makinas4Square, system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif
+title: Makinas4Flat, system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif
 mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace
 
 ## files
