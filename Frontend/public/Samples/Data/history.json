@@ -1,0 +1,7 @@
+[
+  { "year": "2024/4", "label": "Rendalize を作り始める", "color": "text-muted" },
+  { "year": "2024/9", "label": "ハッカソンで使う", "color": "blue" },
+  { "year": "2025/2", "label": "コンポーネントを足せるようにする", "color": "green" },
+  { "year": "2025/8", "label": "ほかの人が使える形に作り直す", "color": "accent" },
+  { "year": "2026/12", "label": "RendalizeSharp2 を公開する", "color": "primary" }
+]

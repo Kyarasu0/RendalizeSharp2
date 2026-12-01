@@ -38,6 +38,19 @@ setting: Cyber
 ## 4
 右下
 ===
+#+ データを読むカード
+\Layout(columns, 50%, 50%)
+\NormalCard
+## 年表
+\Timeline(json=Samples/Data/history.json, rows=5)
+---
+\NormalCard
+## 作品の一覧
+\ProjectsList(json=Samples/Data/projects.json, columns=1)
+## 小さなカード
+\Stack{一つ目 ::: 二つ目 ::: ==三つ目==}
+
+===
 \Page(title=hidden)
 \NormalCard(align=center)
 # 全面を使うページ

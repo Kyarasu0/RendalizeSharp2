@@ -159,6 +159,24 @@ describe("\\名前(引数){本文}", () => {
     ]);
   });
 
+  it("本文は省略できる(\\名前(引数))", () => {
+    expect(run("\\Timeline(json=a.json, rows=3)")).toMatchObject([
+      { children: [{ name: "Timeline", props: { json: "a.json", rows: "3" }, children: [] }] },
+    ]);
+  });
+
+  it("引数は省略できる(\\名前{本文})", () => {
+    expect(run("\\Stack{一 ::: 二}")).toMatchObject([
+      { children: [{ name: "Stack", props: {}, children: [{ kind: "text", text: "一 ::: 二" }] }] },
+    ]);
+  });
+
+  it("引数も本文もない \\名前 は、ただの文字にする", () => {
+    expect(run("\\Timeline です")).toMatchObject([
+      { children: [{ kind: "text", text: "\\Timeline です" }] },
+    ]);
+  });
+
   it("閉じていないときは、ただの文字にする", () => {
     expect(run("\\Marker(color=red){x")).toMatchObject([
       { children: [{ kind: "text", text: "\\Marker(color=red){x" }] },

@@ -1,0 +1,4 @@
+[
+  { "name": "Rendalize", "summary": "md から、スライドと Web ページを作る", "role": "設計 / 実装", "startDate": "2024-04", "memberCount": 1, "icon": "Samples/Images/star.svg" },
+  { "name": "RendalizeSharp2", "summary": "Rendalize を、汎用に作り直したもの", "role": "設計 / 実装", "startDate": "2025-08", "memberCount": 1, "icon": "Samples/Images/star.svg" }
+]

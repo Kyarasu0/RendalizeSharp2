@@ -5,7 +5,7 @@ export interface Call {
   length: number;
 }
 
-const CALL_START = /^\\([A-Za-z][A-Za-z0-9]*)\(/;
+const CALL_NAME = /^\\([A-Za-z][A-Za-z0-9]*)/;
 
 // 対応する閉じ括弧の位置を探す(\ で囲んだ文字は飛ばす)
 const findClosing = (text: string, from: number, open: string, close: string): number => {
@@ -30,23 +30,36 @@ const findClosing = (text: string, from: number, open: string, close: string): n
   return -1;
 };
 
-// \名前(引数){本文} を読む
+// \名前(引数){本文}、\名前(引数)、\名前{本文} を読む(引数と本文は、どちらか一方は省略できる)
 export const readCall = (text: string, start: number): Call | null => {
-  const startMatch = text.slice(start).match(CALL_START);
-  if (!startMatch) return null;
+  const nameMatch = text.slice(start).match(CALL_NAME);
+  if (!nameMatch) return null;
 
-  const argumentsStart = start + startMatch[0].length;
-  const argumentsEnd = findClosing(text, argumentsStart, "(", ")");
-  if (argumentsEnd < 0 || text[argumentsEnd + 1] !== "{") return null;
+  let position = start + nameMatch[0].length;
+  let argumentsText = "";
+  let body = "";
+  let hasArguments = false;
+  let hasBody = false;
 
-  const bodyStart = argumentsEnd + 2;
-  const bodyEnd = findClosing(text, bodyStart, "{", "}");
-  if (bodyEnd < 0) return null;
+  if (text[position] === "(") {
+    const argumentsEnd = findClosing(text, position + 1, "(", ")");
+    if (argumentsEnd < 0) return null;
 
-  return {
-    name: startMatch[1],
-    argumentsText: text.slice(argumentsStart, argumentsEnd),
-    body: text.slice(bodyStart, bodyEnd),
-    length: bodyEnd + 1 - start,
-  };
+    argumentsText = text.slice(position + 1, argumentsEnd);
+    hasArguments = true;
+    position = argumentsEnd + 1;
+  }
+
+  if (text[position] === "{") {
+    const bodyEnd = findClosing(text, position + 1, "{", "}");
+    if (bodyEnd < 0) return null;
+
+    body = text.slice(position + 1, bodyEnd);
+    hasBody = true;
+    position = bodyEnd + 1;
+  }
+
+  if (!hasArguments && !hasBody) return null;
+
+  return { name: nameMatch[1], argumentsText, body, length: position - start };
 };

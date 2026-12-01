@@ -1,0 +1,69 @@
+.timeline {
+    /* 要素配置設定 */
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-rows: repeat(var(--rows), auto);
+
+    /* 余白設定 */
+    margin: 0;
+    padding: 0;
+    gap: var(--space-small) var(--space-large);
+
+    /* その他 */
+    list-style: none;
+}
+
+.event {
+    /* 要素配置設定 */
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+
+    /* 配置基準設定 */
+    align-items: center;
+
+    /* 余白設定 */
+    gap: var(--space-small);
+
+    /* 文字設定 */
+    line-height: 1.5;
+}
+
+.dot {
+    /* 大きさ設定 */
+    width: 0.8rem;
+    height: 0.8rem;
+
+    /* 装飾設定 */
+    border-radius: 50%;
+}
+
+.year {
+    /* 文字設定 */
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.label {
+    /* 文字設定 */
+    overflow-wrap: anywhere;
+}
+
+.message {
+    /* 余白設定 */
+    margin: 0;
+
+    /* 文字設定 */
+    color: var(--color-text-muted);
+}
+
+/* 幅が狭いときは、1列に並べる */
+@container (max-width: 768px) {
+    .timeline {
+        /* 要素配置設定 */
+        grid-auto-flow: row;
+        grid-template-rows: none;
+    }
+}
