@@ -56,6 +56,7 @@ export type TransitionComponent = ComponentType<TransitionProps>;
 export interface RemoteProps {
   onPrevious: () => void;
   onNext: () => void;
+  onOpenEditor: () => void;
   currentIndex: number;
   pageCount: number;
 }

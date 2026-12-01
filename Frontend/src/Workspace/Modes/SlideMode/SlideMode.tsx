@@ -15,6 +15,7 @@ import styles from "./SlideMode.module.css";
 
 interface Props {
   parsed: ParsedMarkdown;
+  onOpenEditor: () => void;
 }
 
 // 固定キャンバスの幅(この大きさで組んで、画面に合わせて拡大縮小する)
@@ -31,7 +32,7 @@ const isClickableTarget = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement && ["BUTTON", "A"].includes(target.tagName);
 
 // スライドモード(1ページずつ、固定キャンバスを画面に合わせて表示する)
-export const SlideMode = ({ parsed }: Props) => {
+export const SlideMode = ({ parsed, onOpenEditor }: Props) => {
   const { setting } = useTheme();
   const [pageIndex, setPageIndex] = useState(0);
   const viewport = useViewportSize();
@@ -105,6 +106,7 @@ export const SlideMode = ({ parsed }: Props) => {
         <RemoteComponent
           onPrevious={() => setPageIndex(applySlideCommand(currentIndex, { kind: "move", delta: -1 }, pageCount))}
           onNext={() => setPageIndex(applySlideCommand(currentIndex, { kind: "move", delta: 1 }, pageCount))}
+          onOpenEditor={onOpenEditor}
           currentIndex={currentIndex}
           pageCount={pageCount}
         />

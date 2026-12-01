@@ -1,0 +1,27 @@
+.editorButton {
+    /* 大きさ設定 */
+    width: 3rem;
+    height: 3rem;
+
+    /* バックグラウンド設定 */
+    background-color: var(--color-primary);
+
+    /* 要素配置設定 */
+    display: flex;
+    position: fixed;
+    right: var(--space-medium);
+    bottom: var(--space-medium);
+    z-index: 20;
+
+    /* 配置基準設定 */
+    align-items: center;
+    justify-content: center;
+
+    /* 文字設定 */
+    color: var(--color-background);
+
+    /* 装飾設定 */
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+}
