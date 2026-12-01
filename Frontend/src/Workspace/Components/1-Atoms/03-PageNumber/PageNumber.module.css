@@ -1,0 +1,6 @@
+.pageNumber {
+    /* 文字設定 */
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: var(--page-number-size);
+}
