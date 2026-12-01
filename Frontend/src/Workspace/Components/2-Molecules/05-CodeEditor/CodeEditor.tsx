@@ -37,6 +37,9 @@ const editorTheme = EditorView.theme({
     backgroundColor: "var(--color-surface-muted)",
     border: "none",
   },
+  // 左の余白(行番号の周りと、本文の左に、空白を空ける)
+  ".cm-lineNumbers .cm-gutterElement": { padding: "0 0.75rem 0 1rem" },
+  ".cm-line": { padding: "0 0.5rem 0 1.1rem" },
   ".cm-activeLine": { backgroundColor: "var(--color-surface-muted)" },
   ".cm-activeLineGutter": { backgroundColor: "var(--color-surface-muted)" },
   "&.cm-focused": { outline: "none" },
