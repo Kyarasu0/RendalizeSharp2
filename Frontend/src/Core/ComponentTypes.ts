@@ -16,6 +16,8 @@ export type ContentComponent = ComponentType<ContentComponentProps>;
 // レイアウト(領域を並べる)
 export interface LayoutProps {
   ratios: number[];
+  // \Layout(名前, ...) の、名前のあとに書いたもの(grid の列の数など)
+  args: string[];
   regions: ReactNode[];
 }
 

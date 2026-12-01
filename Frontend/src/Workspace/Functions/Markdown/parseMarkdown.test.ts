@@ -43,6 +43,16 @@ describe("parseMarkdown", () => {
     expect(page.regions[0].content).toBe("本文");
   });
 
+  it("\\Page(title=hidden) で、ページごとの設定を読む", () => {
+    const page = parseMarkdown("\\Page(title=hidden)\n本文").pages[0];
+    expect(page.options).toEqual({ title: "hidden" });
+    expect(page.regions[0].content).toBe("本文");
+  });
+
+  it("\\Page がなければ、設定は空にする", () => {
+    expect(parseMarkdown("本文").pages[0].options).toEqual({});
+  });
+
   it("--- で領域を分ける", () => {
     const result = parseMarkdown("左\n---\n右");
     expect(result.pages[0].regions.map((region) => region.content)).toEqual(["左", "右"]);

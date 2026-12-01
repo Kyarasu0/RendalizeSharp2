@@ -31,8 +31,11 @@ export const PageView = ({ page, id, shouldReserveTitleSpace = false }: Props) =
   const TitleComponent = TitlesRegistry[setting.theme.title];
 
   // 領域の比率を整える。使えないときは、警告を出して、等分にする
+  const isGrid = layoutName === "grid";
+
   const { ratios, warning } = useMemo(() => {
-    const resolved = resolveRatios(page.layout?.ratios ?? [], regionCount);
+    // grid は、比率ではなく、列の数を書く(\Layout(grid, 3))
+    const resolved = resolveRatios(isGrid ? [] : (page.layout?.ratios ?? []), regionCount);
     const isUnknownLayout = layoutName !== undefined && !(layoutName in LayoutsRegistry);
 
     return {
@@ -41,7 +44,7 @@ export const PageView = ({ page, id, shouldReserveTitleSpace = false }: Props) =
         ? `Layout「${layoutName}」は登録されていません。${FALLBACK_LAYOUT_NAME} を使います`
         : resolved.warning,
     };
-  }, [page.layout, regionCount, layoutName]);
+  }, [page.layout, regionCount, layoutName, isGrid]);
 
   useEffect(() => {
     if (warning) console.warn(`${id}: ${warning}`);
@@ -61,7 +64,9 @@ export const PageView = ({ page, id, shouldReserveTitleSpace = false }: Props) =
     );
   });
 
-  const hasTitleBand = page.title !== null || shouldReserveTitleSpace;
+  // \Page(title=hidden) のページは、Title の場所もなくして、全面を使う
+  const isTitleHidden = page.options.title === "hidden";
+  const hasTitleBand = !isTitleHidden && (page.title !== null || shouldReserveTitleSpace);
 
   return (
     <section id={id} className={styles.page}>
@@ -73,7 +78,7 @@ export const PageView = ({ page, id, shouldReserveTitleSpace = false }: Props) =
 
       <div className={styles.body}>
         {LayoutComponent && regionCount > 1 ? (
-          <LayoutComponent ratios={ratios} regions={regions} />
+          <LayoutComponent ratios={ratios} args={page.layout?.ratios ?? []} regions={regions} />
         ) : (
           regions
         )}

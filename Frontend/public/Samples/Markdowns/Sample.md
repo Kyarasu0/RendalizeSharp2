@@ -19,3 +19,26 @@ setting: Cyber
 \NormalCard(align=center)
 # ==Rendalize== を、自分好みに
 :Sparkles: 色も、フォントも、背景も、表で選べます。
+===
+#+ 格子
+\Layout(grid, 2)
+\NormalCard(align=center)
+## 1
+左上
+---
+\NormalCard(align=center)
+## 2
+右上
+---
+\NormalCard(align=center)
+## 3
+左下
+---
+\NormalCard(align=center)
+## 4
+右下
+===
+\Page(title=hidden)
+\NormalCard(align=center)
+# 全面を使うページ
+`\Page(title=hidden)` で、Title の場所をなくします。
