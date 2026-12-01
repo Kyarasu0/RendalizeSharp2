@@ -12,7 +12,7 @@ setting: Cyber
 - 色は、`Cyber` パレット
 - フォントは、`Makinas` パレット
 
-+ 見出しは Makinas 4 Square、本文は Makinas 4 Flat です
++ 見出しも本文も Makinas 4 Flat です
 > Setting を `Standard` に戻すと、明るい見た目に戻ります
 ===
 #+ 見本
