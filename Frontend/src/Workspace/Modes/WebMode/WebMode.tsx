@@ -2,17 +2,19 @@ import { useTheme } from "../../../Core/Contexts/ThemeContext";
 import { BackgroundsRegistry } from "../../../Core/Registries/BackgroundsRegistry";
 import { HeadersRegistry } from "../../../Core/Registries/HeadersRegistry";
 import type { ParsedMarkdown } from "../../../Core/Types";
+import { EditorButton } from "../../Components/1-Atoms/09-EditorButton/EditorButton";
 import { PageView } from "../../Components/3-Organisms/05-PageView/PageView";
 import styles from "./WebMode.module.css";
 
 interface Props {
   parsed: ParsedMarkdown;
+  onOpenEditor: () => void;
 }
 
 const DEFAULT_SERVICE_NAME = "Rendalize";
 
 // Web モード(ヘッダーの下に、全ページを縦に並べる)
-export const WebMode = ({ parsed }: Props) => {
+export const WebMode = ({ parsed, onOpenEditor }: Props) => {
   const { setting } = useTheme();
   const BackgroundComponent = BackgroundsRegistry[setting.theme.background];
   const HeaderComponent = HeadersRegistry[setting.theme.header];
@@ -34,6 +36,8 @@ export const WebMode = ({ parsed }: Props) => {
           <PageView key={index} id={`page-${index + 1}`} page={page} />
         ))}
       </main>
+
+      <EditorButton onClick={onOpenEditor} />
     </div>
   );
 };

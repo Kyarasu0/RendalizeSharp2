@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import type { RemoteProps } from "../../../../Core/ComponentTypes";
 import { isPointerNear } from "../../../Functions/Interaction/isPointerNear";
 import styles from "./NormalRemote.module.css";
@@ -8,7 +8,13 @@ import styles from "./NormalRemote.module.css";
 const NEAR_DISTANCE_PX = 120;
 
 // スライドモードの操作盤(右上。カーソルが近いときだけ表示する)
-export const NormalRemote = ({ onPrevious, onNext, currentIndex, pageCount }: RemoteProps) => {
+export const NormalRemote = ({
+  onPrevious,
+  onNext,
+  onOpenEditor,
+  currentIndex,
+  pageCount,
+}: RemoteProps) => {
   const remoteRef = useRef<HTMLElement>(null);
   const [isPointerClose, setIsPointerClose] = useState(false);
   const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false);
@@ -62,6 +68,10 @@ export const NormalRemote = ({ onPrevious, onNext, currentIndex, pageCount }: Re
         onClick={onNext}
       >
         <ChevronRight aria-hidden="true" />
+      </button>
+
+      <button type="button" className={styles.button} aria-label="エディタを開く" onClick={onOpenEditor}>
+        <Pencil aria-hidden="true" />
       </button>
     </nav>
   );

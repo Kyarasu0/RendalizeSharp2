@@ -1,23 +1,44 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useZip } from "./Core/Contexts/ZipContext";
-import { DEFAULT_SETTING_NAME, SettingsRegistry } from "./Core/Registries/SettingsRegistry";
-import type { ParsedMarkdown } from "./Core/Types";
+import {
+  DEFAULT_SETTING_NAME,
+  SettingSourcesRegistry,
+  SettingsRegistry,
+} from "./Core/Registries/SettingsRegistry";
 import { ZipStatusBar } from "./Workspace/Components/3-Organisms/07-ZipStatusBar/ZipStatusBar";
+import { buildEditedZip } from "./Workspace/Functions/Editor/buildEditedZip";
+import { downloadFile } from "./Workspace/Functions/Editor/downloadFile";
+import { markdownEditKey, settingEditKey } from "./Workspace/Functions/Editor/editStorage";
+import { useLiveText } from "./Workspace/Functions/Interaction/useLiveText";
 import { parseMarkdown } from "./Workspace/Functions/Markdown/parseMarkdown";
-import { findZipMarkdown } from "./Workspace/Functions/Zip/assets";
+import { parseSetting } from "./Workspace/Functions/Setting/parseSetting";
+import { findZipMarkdownPath } from "./Workspace/Functions/Zip/assets";
 import { SlideMode } from "./Workspace/Modes/SlideMode/SlideMode";
 import { WebMode } from "./Workspace/Modes/WebMode/WebMode";
 import { ZipProvider } from "./Workspace/Providers/ZipProvider/ZipProvider";
 import { ThemeProvider } from "./Workspace/Theme/ThemeProvider/ThemeProvider";
 
+// エディタは、開くまで読み込まない(最初の表示を軽くするため)
+const LiveEditorModal = lazy(() =>
+  import("./Workspace/Components/3-Organisms/03-LiveEditorModal/LiveEditorModal").then((module) => ({
+    default: module.LiveEditorModal,
+  })),
+);
+
 const DEFAULT_FILE = "Introduction.md";
+const CODE_UPDATE_DELAY_MS = 500;
 
 // ?file= で指定できるのは、Samples/Markdowns/ の中の md だけにする(zip の md は、zip の中から探す)
 const SAFE_FILE_PATH = /^[\w-]+(\/[\w-]+)*\.md$/;
 
 type LoadResult =
-  | { file: string; status: "ready"; parsed: ParsedMarkdown }
+  | { file: string; status: "ready"; markdown: string }
   | { file: string; status: "error"; message: string };
+
+// 書き間違いを調べる(エディタで編集した Setting を、反映する前に調べる)
+const validateSetting = (text: string): void => {
+  parseSetting(text);
+};
 
 // md を読み込んで、スライドモードか Web モードで表示する
 const Viewer = () => {
@@ -29,11 +50,15 @@ const Viewer = () => {
   const mode = searchParams.get("mode") === "slide" ? "slide" : "web";
   const file = requestedFile ?? DEFAULT_FILE;
 
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const codeTimerRef = useRef<number | null>(null);
+
   // zip を使っているときは、zip の md を先に探す(?file= がなければ、zip の最初の md)
-  const zipMarkdown = useMemo(
-    () => (bundle ? findZipMarkdown(bundle.markdowns, bundle.mainMarkdown, requestedFile) : null),
+  const zipMarkdownPath = useMemo(
+    () => (bundle ? findZipMarkdownPath(bundle.markdowns, bundle.mainMarkdown, requestedFile) : null),
     [bundle, requestedFile],
   );
+  const zipMarkdown = bundle && zipMarkdownPath !== null ? bundle.markdowns[zipMarkdownPath] : null;
 
   const [result, setResult] = useState<LoadResult | null>(null);
 
@@ -47,7 +72,7 @@ const Viewer = () => {
         if (!response.ok) throw new Error(`${file} を読み込めませんでした(${response.status})`);
         return response.text();
       })
-      .then((markdown) => setResult({ file, status: "ready", parsed: parseMarkdown(markdown) }))
+      .then((markdown) => setResult({ file, status: "ready", markdown }))
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         setResult({
@@ -60,21 +85,62 @@ const Viewer = () => {
     return () => controller.abort();
   }, [file, zipMarkdown]);
 
-  const parsed = useMemo<ParsedMarkdown | null>(() => {
-    if (zipMarkdown !== null) return parseMarkdown(zipMarkdown);
-    return result?.status === "ready" && result.file === file ? result.parsed : null;
-  }, [zipMarkdown, result, file]);
+  // エディタで編集した md は、元のファイルとは別に保存して、反映する
+  const originalMarkdown =
+    zipMarkdown ?? (result?.status === "ready" && result.file === file ? result.markdown : null);
+  const markdownScope = bundle && zipMarkdownPath !== null ? `zip:${bundle.fileName}:${zipMarkdownPath}` : file;
+  const markdownLive = useLiveText({
+    storageKey: markdownEditKey(markdownScope),
+    original: originalMarkdown,
+  });
+
+  const effectiveMarkdown = markdownLive.appliedText ?? originalMarkdown;
+  const parsed = useMemo(
+    () => (effectiveMarkdown === null ? null : parseMarkdown(effectiveMarkdown)),
+    [effectiveMarkdown],
+  );
 
   // zip の Setting は、組み込みの Setting と同じ名前なら、zip のものを使う
   const settings = useMemo(() => ({ ...SettingsRegistry, ...bundle?.settings }), [bundle]);
+  const settingName = parsed?.meta.setting ?? DEFAULT_SETTING_NAME;
+  const settingLive = useLiveText({
+    storageKey: settingEditKey(settingName),
+    original: bundle?.settingSources[settingName] ?? SettingSourcesRegistry[settingName] ?? null,
+    validate: validateSetting,
+  });
 
   const setting = useMemo(() => {
-    const requestedName = parsed?.meta.setting ?? DEFAULT_SETTING_NAME;
-    if (requestedName in settings) return settings[requestedName];
+    if (settingLive.isEdited && settingLive.appliedText !== null) {
+      try {
+        return parseSetting(settingLive.appliedText);
+      } catch {
+        // 書き間違いのときは、編集前の Setting を使う
+      }
+    }
 
-    console.warn(`Setting「${requestedName}」が見つかりません。${DEFAULT_SETTING_NAME} を使います`);
+    if (settingName in settings) return settings[settingName];
+
+    console.warn(`Setting「${settingName}」が見つかりません。${DEFAULT_SETTING_NAME} を使います`);
     return settings[DEFAULT_SETTING_NAME];
-  }, [parsed, settings]);
+  }, [settingLive.isEdited, settingLive.appliedText, settingName, settings]);
+
+  // zip の部品の編集は、入力が止まってから、部品を作り直して、zip も保存し直す
+  const { updateCode } = zip;
+  const handleCodeChange = useCallback(
+    (path: string, text: string) => {
+      if (codeTimerRef.current !== null) window.clearTimeout(codeTimerRef.current);
+      codeTimerRef.current = window.setTimeout(() => void updateCode(path, text), CODE_UPDATE_DELAY_MS);
+    },
+    [updateCode],
+  );
+
+  // 編集した md と Setting を、zip にして、ダウンロードする
+  const handleDownload = () => {
+    const edits: Record<string, string> = { [zipMarkdownPath ?? file]: markdownLive.text };
+    if (settingLive.isEdited) edits[`Settings/${settingName}.md`] = settingLive.text;
+
+    downloadFile(buildEditedZip(bundle?.sourceFiles ?? {}, edits), "rendalize-edited.zip", "application/zip");
+  };
 
   if (zip.status === "loading") return <p>読み込み中...</p>;
 
@@ -84,10 +150,31 @@ const Viewer = () => {
     return <p>読み込み中...</p>;
   }
 
+  const openEditor = () => setIsEditorOpen(true);
+
   return (
     <ThemeProvider setting={setting}>
-      {mode === "slide" ? <SlideMode parsed={parsed} /> : <WebMode parsed={parsed} />}
+      {mode === "slide" ? (
+        <SlideMode parsed={parsed} onOpenEditor={openEditor} />
+      ) : (
+        <WebMode parsed={parsed} onOpenEditor={openEditor} />
+      )}
       <ZipStatusBar />
+
+      {isEditorOpen && (
+        <Suspense fallback={null}>
+          <LiveEditorModal
+            markdownLabel={zipMarkdownPath ?? file}
+            markdown={markdownLive}
+            settingLabel={`Setting: ${settingName}`}
+            setting={settingLive}
+            codeFiles={bundle?.codeSources ?? {}}
+            onCodeChange={handleCodeChange}
+            onDownload={handleDownload}
+            onClose={() => setIsEditorOpen(false)}
+          />
+        </Suspense>
+      )}
     </ThemeProvider>
   );
 };
