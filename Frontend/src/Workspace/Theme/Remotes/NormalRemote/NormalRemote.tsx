@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Pencil } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText, Pencil, Presentation } from "lucide-react";
 import type { RemoteProps } from "../../../../Core/ComponentTypes";
 import { isPointerNear } from "../../../Functions/Interaction/isPointerNear";
 import styles from "./NormalRemote.module.css";
@@ -12,6 +12,9 @@ export const NormalRemote = ({
   onPrevious,
   onNext,
   onOpenEditor,
+  onExportPdf,
+  onExportPptx,
+  isExporting,
   currentIndex,
   pageCount,
 }: RemoteProps) => {
@@ -42,6 +45,7 @@ export const NormalRemote = ({
       ref={remoteRef}
       className={isVisible ? styles.visibleRemote : styles.hiddenRemote}
       aria-label="スライドの操作"
+      data-print="hide"
       // キーボードで選んだときも、見えるようにする(クリックで残ったフォーカスでは見せ続けない)
       onFocus={(event) => setHasKeyboardFocus(event.target.matches(":focus-visible"))}
       onBlur={() => setHasKeyboardFocus(false)}
@@ -72,6 +76,20 @@ export const NormalRemote = ({
 
       <button type="button" className={styles.button} aria-label="エディタを開く" onClick={onOpenEditor}>
         <Pencil aria-hidden="true" />
+      </button>
+
+      <button type="button" className={styles.button} aria-label="PDF にする(印刷から保存)" onClick={onExportPdf}>
+        <FileText aria-hidden="true" />
+      </button>
+
+      <button
+        type="button"
+        className={styles.button}
+        aria-label={isExporting ? "PPTX を作っています" : "PPTX にする"}
+        disabled={isExporting}
+        onClick={onExportPptx}
+      >
+        <Presentation aria-hidden="true" />
       </button>
     </nav>
   );

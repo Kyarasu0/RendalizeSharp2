@@ -25,3 +25,14 @@ body {
     /* 余白設定 */
     margin: 0;
 }
+
+/* 印刷では、操作用の部品(リモコン、エディタ、効果の層など)を隠す */
+@media print {
+    [data-print="hide"] {
+        display: none !important;
+    }
+
+    body {
+        background: none;
+    }
+}

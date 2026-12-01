@@ -7,6 +7,15 @@ import { TransitionsRegistry } from "../../../Core/Registries/TransitionsRegistr
 import type { ParsedMarkdown } from "../../../Core/Types";
 import { PageNumber } from "../../Components/1-Atoms/03-PageNumber/PageNumber";
 import { PageView } from "../../Components/3-Organisms/05-PageView/PageView";
+import { PrintSlides } from "../../Components/3-Organisms/08-PrintSlides/PrintSlides";
+import {
+  buildPageStyle,
+  computePptxSize,
+  computeSlideSize,
+  toFileName,
+} from "../../Functions/Export/exportLayout";
+import { exportPdf } from "../../Functions/Export/exportPdf";
+import { exportPptx } from "../../Functions/Export/exportPptx";
 import { isClickableTarget, isTypingTarget } from "../../Functions/Interaction/isTypingTarget";
 import { useViewportSize } from "../../Functions/Interaction/useViewportSize";
 import { applySlideCommand, resolveSlideKey } from "../../Functions/Slide/moveSlide";
@@ -27,6 +36,7 @@ const DEFAULT_PAGE_NUMBER_SIZE = "small";
 export const SlideMode = ({ parsed, onOpenEditor }: Props) => {
   const { setting } = useTheme();
   const [pageIndex, setPageIndex] = useState(0);
+  const [isExporting, setIsExporting] = useState(false);
   const viewport = useViewportSize();
   const pageCount = parsed.pages.length;
 
@@ -51,16 +61,35 @@ export const SlideMode = ({ parsed, onOpenEditor }: Props) => {
 
   const currentIndex = Math.min(pageIndex, pageCount - 1);
   const aspectRatio = parseAspectRatio(setting.slide.aspectRatio);
-  const designHeight = (SLIDE_DESIGN_WIDTH * aspectRatio.height) / aspectRatio.width;
-  const scale = Math.min(viewport.width / SLIDE_DESIGN_WIDTH, viewport.height / designHeight);
+  const slideSize = computeSlideSize(aspectRatio, SLIDE_DESIGN_WIDTH);
+  const scale = Math.min(viewport.width / slideSize.width, viewport.height / slideSize.height);
 
   const BackgroundComponent = BackgroundsRegistry[setting.theme.background];
   const TransitionComponent = TransitionsRegistry[setting.theme.transition];
   const RemoteComponent = RemotesRegistry[setting.theme.remote];
 
+  const documentTitle = parsed.pages[0].title;
+
+  // PDF は、ブラウザの印刷で保存する(印刷用の並びは、PrintSlides が用意している)
+  const handleExportPdf = () => exportPdf(toFileName(documentTitle, "pdf").replace(/\.pdf$/, ""));
+
+  // PPTX は、画面の外に並べたスライドを、1枚ずつ画像にして貼り付ける
+  const handleExportPptx = async () => {
+    setIsExporting(true);
+
+    try {
+      const slides = [...document.querySelectorAll<HTMLElement>("[data-slide]")];
+      await exportPptx(slides, computePptxSize(aspectRatio), toFileName(documentTitle, "pptx"));
+    } catch (error) {
+      console.error("PPTX を書き出せませんでした", error);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const canvasStyle: CSSProperties = {
-    width: SLIDE_DESIGN_WIDTH,
-    height: designHeight,
+    width: slideSize.width,
+    height: slideSize.height,
     transform: `translate(-50%, -50%) scale(${scale})`,
   };
 
@@ -73,36 +102,46 @@ export const SlideMode = ({ parsed, onOpenEditor }: Props) => {
   );
 
   return (
-    <div className={styles.slideMode}>
-      {BackgroundComponent && <BackgroundComponent />}
+    <>
+      {/* 印刷するときの、1ページの大きさ(スライド1枚の大きさ) */}
+      <style>{buildPageStyle(slideSize)}</style>
 
-      <div className={styles.canvas} style={canvasStyle}>
-        {TransitionComponent ? (
-          <TransitionComponent trigger={currentIndex}>{page}</TransitionComponent>
-        ) : (
-          page
-        )}
+      <div className={styles.slideMode}>
+        {BackgroundComponent && <BackgroundComponent />}
 
-        {isEnabled(setting.slide.pageNumber) && (
-          <div className={styles.pageNumber}>
-            <PageNumber
-              current={currentIndex + 1}
-              total={pageCount}
-              size={setting.slide.pageNumberSize ?? DEFAULT_PAGE_NUMBER_SIZE}
-            />
-          </div>
+        <div className={styles.canvas} style={canvasStyle}>
+          {TransitionComponent ? (
+            <TransitionComponent trigger={currentIndex}>{page}</TransitionComponent>
+          ) : (
+            page
+          )}
+
+          {isEnabled(setting.slide.pageNumber) && (
+            <div className={styles.pageNumber}>
+              <PageNumber
+                current={currentIndex + 1}
+                total={pageCount}
+                size={setting.slide.pageNumberSize ?? DEFAULT_PAGE_NUMBER_SIZE}
+              />
+            </div>
+          )}
+        </div>
+
+        {RemoteComponent && (
+          <RemoteComponent
+            onPrevious={() => setPageIndex(applySlideCommand(currentIndex, { kind: "move", delta: -1 }, pageCount))}
+            onNext={() => setPageIndex(applySlideCommand(currentIndex, { kind: "move", delta: 1 }, pageCount))}
+            onOpenEditor={onOpenEditor}
+            onExportPdf={handleExportPdf}
+            onExportPptx={() => void handleExportPptx()}
+            isExporting={isExporting}
+            currentIndex={currentIndex}
+            pageCount={pageCount}
+          />
         )}
       </div>
 
-      {RemoteComponent && (
-        <RemoteComponent
-          onPrevious={() => setPageIndex(applySlideCommand(currentIndex, { kind: "move", delta: -1 }, pageCount))}
-          onNext={() => setPageIndex(applySlideCommand(currentIndex, { kind: "move", delta: 1 }, pageCount))}
-          onOpenEditor={onOpenEditor}
-          currentIndex={currentIndex}
-          pageCount={pageCount}
-        />
-      )}
-    </div>
+      <PrintSlides parsed={parsed} size={slideSize} />
+    </>
   );
 };
