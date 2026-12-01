@@ -1,0 +1,103 @@
+.header {
+    /* 大きさ設定 */
+    width: 100%;
+
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface);
+
+    /* 要素配置設定 */
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+
+    /* 配置基準設定 */
+    align-items: center;
+    justify-content: space-between;
+
+    /* 余白設定 */
+    padding: var(--space-small) var(--space-large);
+
+    /* 装飾設定 */
+    border-bottom: 1px solid var(--color-border);
+}
+
+.serviceName {
+    /* 文字設定 */
+    color: var(--color-text);
+    font-family: var(--font-title);
+    font-size: var(--font-size-large);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.menu,
+.menuOpen {
+    /* 要素配置設定 */
+    display: flex;
+
+    /* 余白設定 */
+    gap: var(--space-medium);
+}
+
+.link {
+    /* 文字設定 */
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    text-decoration: none;
+
+    /* アニメーション設定 */
+    transition: color 0.2s;
+}
+
+.link:hover {
+    /* 文字設定 */
+    color: var(--color-primary);
+}
+
+.menuButton {
+    /* 要素配置設定 */
+    display: none;
+
+    /* 余白設定 */
+    padding: var(--space-small);
+
+    /* 文字設定 */
+    color: var(--color-text);
+
+    /* 装飾設定 */
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+/* 幅が狭いときは、メニューをハンバーガーにする */
+@media (max-width: 768px) {
+    .menuButton {
+        /* 要素配置設定 */
+        display: block;
+    }
+
+    .menu {
+        /* 要素配置設定 */
+        display: none;
+    }
+
+    .menuOpen {
+        /* バックグラウンド設定 */
+        background-color: var(--color-surface);
+
+        /* 要素配置設定 */
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        flex-direction: column;
+
+        /* 余白設定 */
+        padding: var(--space-medium) var(--space-large);
+
+        /* 装飾設定 */
+        border-bottom: 1px solid var(--color-border);
+    }
+}

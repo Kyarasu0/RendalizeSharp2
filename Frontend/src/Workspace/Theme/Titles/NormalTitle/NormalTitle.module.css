@@ -1,0 +1,13 @@
+.title {
+    /* 余白設定 */
+    margin: 0;
+    padding-left: var(--space-medium);
+
+    /* 文字設定 */
+    font-family: var(--font-title);
+    font-size: var(--font-size-heading);
+    font-weight: 700;
+
+    /* 装飾設定 */
+    border-left: 0.4rem solid var(--color-primary);
+}
