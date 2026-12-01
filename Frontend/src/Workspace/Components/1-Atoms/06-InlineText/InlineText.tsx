@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useOptionalZip } from "../../../../Core/Contexts/ZipContext";
 import { parseInlineMarkdown } from "../../../Functions/Markdown/parseInlineMarkdown";
 import type { InlineToken } from "../../../Functions/Markdown/parseInlineMarkdown";
-import { findAssetUrl } from "../../../Functions/Zip/assets";
+import { resolveAssetSrc } from "../../../Functions/Zip/assets";
 import styles from "./InlineText.module.css";
 
 interface Props {
@@ -40,7 +40,7 @@ const renderTokens = (tokens: InlineToken[], resolveSrc: (src: string) => string
 // 文中の太字、斜体、コード、リンク、画像を描く(画像は、zip の中のファイルを先に探す)
 export const InlineText = ({ text }: Props) => {
   const assetUrls = useOptionalZip()?.bundle?.assetUrls;
-  const resolveSrc = (src: string): string => (assetUrls ? findAssetUrl(assetUrls, src) : undefined) ?? src;
+  const resolveSrc = (src: string): string => resolveAssetSrc(src, assetUrls, import.meta.env.BASE_URL) ?? src;
 
   return <>{renderTokens(parseInlineMarkdown(text), resolveSrc)}</>;
 };

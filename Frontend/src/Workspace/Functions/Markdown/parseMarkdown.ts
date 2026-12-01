@@ -69,10 +69,10 @@ const parseRegion = (lines: string[]): Region => {
 };
 
 const parseLayout = (argumentsText: string): PageLayout | null => {
-  const { positional } = parseArguments(argumentsText);
+  const { positional, named } = parseArguments(argumentsText);
   if (positional.length === 0) return null;
 
-  return { name: positional[0], ratios: positional.slice(1) };
+  return { name: positional[0], ratios: positional.slice(1), options: named };
 };
 
 const parsePage = (lines: string[]): Page => {

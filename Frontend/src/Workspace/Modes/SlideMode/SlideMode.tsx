@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { useTheme } from "../../../Core/Contexts/ThemeContext";
+import { CursorsRegistry, HOVER_ONLY_CURSORS } from "../../../Core/Registries/CursorsRegistry";
 import { BackgroundsRegistry } from "../../../Core/Registries/BackgroundsRegistry";
 import { RemotesRegistry } from "../../../Core/Registries/RemotesRegistry";
 import { TransitionsRegistry } from "../../../Core/Registries/TransitionsRegistry";
@@ -19,14 +20,18 @@ import { exportPptx } from "../../Functions/Export/exportPptx";
 import { isClickableTarget, isTypingTarget } from "../../Functions/Interaction/isTypingTarget";
 import { useViewportSize } from "../../Functions/Interaction/useViewportSize";
 import { applySlideCommand, resolveSlideKey } from "../../Functions/Slide/moveSlide";
+import { selectCursorOptions } from "../../Functions/Slide/cursors";
 import { parseAspectRatio } from "../../Functions/Slide/parseAspectRatio";
-import { isEnabled } from "../../Functions/Setting/isEnabled";
+import { shouldShowPageNumber } from "../../Functions/Slide/pageNumber";
 import { parseSpecOrName } from "../../Functions/Markdown/parseSpec";
+import { FitBox } from "../../Components/1-Atoms/10-FitBox/FitBox";
 import styles from "./SlideMode.module.css";
 
 interface Props {
   parsed: ParsedMarkdown;
   onOpenEditor: () => void;
+  // 明暗の切り替え(切り替え先のパレットが Setting にないときは null)
+  altPalette: { isActive: boolean; toggle: () => void } | null;
 }
 
 // 固定キャンバスの幅(この大きさで組んで、画面に合わせて拡大縮小する)
@@ -34,12 +39,25 @@ const SLIDE_DESIGN_WIDTH = 960;
 const DEFAULT_PAGE_NUMBER_SIZE = "small";
 
 // スライドモード(1ページずつ、固定キャンバスを画面に合わせて表示する)
-export const SlideMode = ({ parsed, onOpenEditor }: Props) => {
+export const SlideMode = ({ parsed, onOpenEditor, altPalette }: Props) => {
   const { setting } = useTheme();
   const [pageIndex, setPageIndex] = useState(0);
   const [isExporting, setIsExporting] = useState(false);
+  const [cursorIndex, setCursorIndex] = useState(0);
   const viewport = useViewportSize();
   const pageCount = parsed.pages.length;
+
+  // 使えるカーソル(タッチの画面では、カーソルを乗せて使うものを除く)
+  const cursorOptions = useMemo(
+    () =>
+      selectCursorOptions(
+        setting.theme.cursor,
+        Object.keys(CursorsRegistry),
+        HOVER_ONLY_CURSORS,
+        window.matchMedia("(hover: hover)").matches,
+      ),
+    [setting.theme.cursor],
+  );
 
   // 矢印キーなどで、ページを動かす
   useEffect(() => {
@@ -70,6 +88,9 @@ export const SlideMode = ({ parsed, onOpenEditor }: Props) => {
   const TransitionComponent = TransitionsRegistry[setting.theme.transition];
   const RemoteComponent = RemotesRegistry[setting.theme.remote];
 
+  const activeCursorName = cursorIndex >= 0 ? (cursorOptions[cursorIndex] ?? null) : null;
+  const CursorComponent = activeCursorName ? CursorsRegistry[activeCursorName] : null;
+
   const documentTitle = parsed.pages[0].title;
 
   // PDF は、ブラウザの印刷で保存する(印刷用の並びは、PrintSlides が用意している)
@@ -96,11 +117,13 @@ export const SlideMode = ({ parsed, onOpenEditor }: Props) => {
   };
 
   const page = (
-    <PageView
-      page={parsed.pages[currentIndex]}
-      id={`page-${currentIndex + 1}`}
-      shouldReserveTitleSpace
-    />
+    <FitBox resetKey={`${currentIndex}:${parsed.pages.length}:${slideSize.height}`}>
+      <PageView
+        page={parsed.pages[currentIndex]}
+        id={`page-${currentIndex + 1}`}
+        shouldReserveFooterSpace={shouldShowPageNumber(setting.slide, currentIndex)}
+      />
+    </FitBox>
   );
 
   return (
@@ -118,7 +141,7 @@ export const SlideMode = ({ parsed, onOpenEditor }: Props) => {
             page
           )}
 
-          {isEnabled(setting.slide.pageNumber) && (
+          {shouldShowPageNumber(setting.slide, currentIndex) && (
             <div className={styles.pageNumber}>
               <PageNumber
                 current={currentIndex + 1}
@@ -137,10 +160,17 @@ export const SlideMode = ({ parsed, onOpenEditor }: Props) => {
             onExportPdf={handleExportPdf}
             onExportPptx={() => void handleExportPptx()}
             isExporting={isExporting}
+            cursorOptions={cursorOptions}
+            cursorName={activeCursorName}
+            onSelectCursor={(name) => setCursorIndex(name === null ? -1 : cursorOptions.indexOf(name))}
+            onToggleAltPalette={altPalette?.toggle ?? null}
+            isAltPalette={altPalette?.isActive ?? false}
             currentIndex={currentIndex}
             pageCount={pageCount}
           />
         )}
+
+        {CursorComponent && <CursorComponent />}
       </div>
 
       <PrintSlides parsed={parsed} size={slideSize} />

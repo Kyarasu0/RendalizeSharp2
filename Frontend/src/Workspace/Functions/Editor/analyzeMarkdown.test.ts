@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import { analyzeMarkdown } from "./analyzeMarkdown";
+
+const analyze = (text: string) => analyzeMarkdown(text, { shouldSplitPages: true });
+const typesOf = (text: string, lineIndex: number) => analyze(text)[lineIndex].tokens.map((token) => token.type);
+
+describe("analyzeMarkdown", () => {
+  it("=== で、ページ番号が1つ進む(最初の === より前は 0)", () => {
+    const infos = analyze("title: a\n===\n# 一\n---\n本文\n===\n# 二");
+
+    expect(infos.map((info) => info.page)).toEqual([0, 1, 1, 1, 1, 2, 2]);
+    expect(infos.map((info) => info.kind)).toEqual([
+      "normal",
+      "pageBreak",
+      "normal",
+      "regionBreak",
+      "normal",
+      "pageBreak",
+      "normal",
+    ]);
+  });
+
+  it("=== を消すと、ページがつながる", () => {
+    const infos = analyze("# 一\n本文\n# 二");
+
+    expect(infos.every((info) => info.page === 0)).toBe(true);
+  });
+
+  it("見出しは、行全体", () => {
+    expect(analyze("## 小見出し")[0].tokens[0]).toEqual({ from: 0, to: 7, type: "heading" });
+  });
+
+  it("\\Name(args){ を、名前、引数、かっこに分ける", () => {
+    const [name, args, brace] = analyze("\\NormalCard(a=1){")[0].tokens;
+
+    expect(name).toEqual({ from: 0, to: 11, type: "call" });
+    expect(args).toEqual({ from: 11, to: 16, type: "args" });
+    expect(brace).toEqual({ from: 16, to: 17, type: "brace" });
+  });
+
+  it("行頭の記号と、囲みを見分ける", () => {
+    expect(typesOf("- ==大事==", 0)).toEqual(["listMarker", "wrap", "wrap"]);
+    expect(typesOf(":Rocket: です", 0)).toEqual(["wrap"]);
+  });
+
+  it("バックスラッシュで、記号をそのまま出す書き方は、escape", () => {
+    expect(typesOf("\\# 見出しではない", 0)).toEqual(["escape"]);
+  });
+
+  it("インラインコードの中は、コードとして、中を読まない", () => {
+    expect(typesOf("`\\Layout(columns)`", 0)).toEqual(["code"]);
+  });
+
+  it("コードブロックの中は、全部コード", () => {
+    const infos = analyze("```\n# これは見出しではない\n```");
+
+    expect(infos.map((info) => info.tokens[0].type)).toEqual(["code", "code", "code"]);
+  });
+
+  it("先頭の設定(title: など)は、最初の === より前だけ", () => {
+    expect(typesOf("title: 紹介\n===\ntitle: これは本文", 0)).toEqual(["metaKey"]);
+    expect(typesOf("title: 紹介\n===\ntitle: これは本文", 2)).toEqual([]);
+  });
+
+  it("Setting では、=== も --- も、区切りにしない", () => {
+    const infos = analyzeMarkdown("===\n---", { shouldSplitPages: false });
+
+    expect(infos.map((info) => info.kind)).toEqual(["normal", "normal"]);
+  });
+});

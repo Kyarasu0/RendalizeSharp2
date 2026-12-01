@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, FileText, Pencil, Presentation } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, FileText, MousePointer2, Moon, Pencil, Presentation, Sun } from "lucide-react";
 import type { RemoteProps } from "../../../../Core/ComponentTypes";
 import { isPointerNear } from "../../../Functions/Interaction/isPointerNear";
 import styles from "./NormalRemote.module.css";
@@ -15,12 +15,18 @@ export const NormalRemote = ({
   onExportPdf,
   onExportPptx,
   isExporting,
+  cursorOptions,
+  cursorName,
+  onSelectCursor,
+  onToggleAltPalette,
+  isAltPalette,
   currentIndex,
   pageCount,
 }: RemoteProps) => {
   const remoteRef = useRef<HTMLElement>(null);
   const [isPointerClose, setIsPointerClose] = useState(false);
   const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false);
+  const [isCursorMenuOpen, setIsCursorMenuOpen] = useState(false);
 
   // カーソル(タッチを含む)の位置を見て、近いかどうかを決める
   useEffect(() => {
@@ -38,7 +44,32 @@ export const NormalRemote = ({
     };
   }, []);
 
-  const isVisible = isPointerClose || hasKeyboardFocus;
+  // メニューを開いている間は、リモコンを隠さない。外を押すか、Esc で閉じる
+  useEffect(() => {
+    if (!isCursorMenuOpen) return;
+
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!remoteRef.current?.contains(event.target as Node)) setIsCursorMenuOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsCursorMenuOpen(false);
+    };
+
+    window.addEventListener("pointerdown", closeOnOutside);
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      window.removeEventListener("pointerdown", closeOnOutside);
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isCursorMenuOpen]);
+
+  const selectCursor = (name: string | null) => {
+    onSelectCursor(name);
+    setIsCursorMenuOpen(false);
+  };
+
+  const isVisible = isPointerClose || hasKeyboardFocus || isCursorMenuOpen;
 
   return (
     <nav
@@ -73,6 +104,52 @@ export const NormalRemote = ({
       >
         <ChevronRight aria-hidden="true" />
       </button>
+
+      {cursorOptions.length > 0 && (
+        <div className={styles.cursorMenuArea}>
+          <button
+            type="button"
+            className={styles.button}
+            aria-label={`カーソルを選ぶ(いま: ${cursorName ?? "なし"})`}
+            aria-haspopup="listbox"
+            aria-expanded={isCursorMenuOpen}
+            title={cursorName ?? "なし"}
+            onClick={() => setIsCursorMenuOpen((current) => !current)}
+          >
+            <MousePointer2 aria-hidden="true" />
+          </button>
+
+          {isCursorMenuOpen && (
+            <ul className={styles.cursorMenu} role="listbox" aria-label="カーソル">
+              {[null, ...cursorOptions].map((name) => (
+                <li key={name ?? "none"} role="presentation">
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={name === cursorName}
+                    className={name === cursorName ? styles.activeCursorOption : styles.cursorOption}
+                    onClick={() => selectCursor(name)}
+                  >
+                    <span className={styles.cursorCheck}>{name === cursorName && <Check aria-hidden="true" />}</span>
+                    {name ?? "なし"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {onToggleAltPalette && (
+        <button
+          type="button"
+          className={styles.button}
+          aria-label="明るさ(色)を切り替える"
+          onClick={onToggleAltPalette}
+        >
+          {isAltPalette ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+        </button>
+      )}
 
       <button type="button" className={styles.button} aria-label="エディタを開く" onClick={onOpenEditor}>
         <Pencil aria-hidden="true" />

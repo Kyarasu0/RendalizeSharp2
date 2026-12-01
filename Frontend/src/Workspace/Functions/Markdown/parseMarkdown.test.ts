@@ -40,7 +40,7 @@ describe("parseMarkdown", () => {
     const result = parseMarkdown("#+ はじめに\n\\Layout(columns, 30%, 70%)\n本文");
     const page = result.pages[0];
     expect(page.title).toBe("はじめに");
-    expect(page.layout).toEqual({ name: "columns", ratios: ["30%", "70%"] });
+    expect(page.layout).toEqual({ name: "columns", ratios: ["30%", "70%"], options: {} });
     expect(page.regions[0].content).toBe("本文");
   });
 
@@ -48,6 +48,11 @@ describe("parseMarkdown", () => {
     const page = parseMarkdown("\\Page(title=hidden)\n本文").pages[0];
     expect(page.options).toEqual({ title: "hidden" });
     expect(page.regions[0].content).toBe("本文");
+  });
+
+  it("\\Layout の名前つきの引数(title=hidden)を読む", () => {
+    const layout = parseMarkdown("\\Layout(columns, 30%, 70%, title=hidden)\n本文").pages[0].layout;
+    expect(layout).toEqual({ name: "columns", ratios: ["30%", "70%"], options: { title: "hidden" } });
   });
 
   it("\\Page がなければ、設定は空にする", () => {

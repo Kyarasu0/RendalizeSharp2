@@ -29,6 +29,9 @@ interface PendingData {
   contents: ZipContents;
 }
 
+// 画像だけを足して、zip を新しく作るときの名前
+const DEFAULT_ZIP_NAME = "rendalize-materials.zip";
+
 const toMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 // アップロードした zip を、読み込み、保存し、クリアできるようにする
@@ -195,9 +198,36 @@ export const ZipProvider = ({ children }: Props) => {
     [activate],
   );
 
+  // 画像などを足して、zip を作り直し、保存し直す(zip がなければ、画像だけの zip を新しく作る)
+  const addAsset = useCallback(
+    async (path: string, bytes: Uint8Array) => {
+      const contents = contentsRef.current ?? classifyZip({});
+      const fileName = fileNameRef.current ?? DEFAULT_ZIP_NAME;
+
+      const updated: ZipContents = {
+        ...contents,
+        assets: { ...contents.assets, [path]: bytes },
+        sourceFiles: { ...contents.sourceFiles, [path]: bytes },
+      };
+
+      activate(fileName, updated, true);
+
+      try {
+        await saveZip({
+          fileName,
+          bytes: zipSync(updated.sourceFiles),
+          isTrusted: Object.keys(updated.codeFiles).length > 0,
+        });
+      } catch (error) {
+        console.warn("zip を保存できませんでした", error);
+      }
+    },
+    [activate],
+  );
+
   const value = useMemo<ZipState>(
-    () => ({ ...snapshot, upload, confirmPending, cancelPending, clear, updateCode }),
-    [snapshot, upload, confirmPending, cancelPending, clear, updateCode],
+    () => ({ ...snapshot, upload, confirmPending, cancelPending, clear, updateCode, addAsset }),
+    [snapshot, upload, confirmPending, cancelPending, clear, updateCode, addAsset],
   );
 
   return (

@@ -1,16 +1,26 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState } from "react";
+import type { Ref } from "react";
 import { javascript } from "@codemirror/lang-javascript";
-import { markdown } from "@codemirror/lang-markdown";
 import { EditorState } from "@codemirror/state";
 import { basicSetup, EditorView } from "codemirror";
+import { rendalizeHighlight } from "../../../Functions/Editor/rendalizeHighlight";
 import styles from "./CodeEditor.module.css";
 
 interface Props {
   // 最初に入れる文字(あとから変わっても、エディタは作り直さない。作り直すときは、key を変える)
   initialValue: string;
-  language: "markdown" | "tsx";
+  // markdown: ページを === で区切る md / setting: Setting の md / tsx: 部品のコード
+  language: "markdown" | "setting" | "tsx";
   onChange: (text: string) => void;
   label: string;
+  // 貼り付けた画像を受け取って、カーソルに入れる文字を返す(入れないときは null)。なければ、画像の貼り付けは何もしない
+  onPasteImage?: (file: File) => Promise<string | null>;
+  ref?: Ref<CodeEditorHandle>;
+}
+
+export interface CodeEditorHandle {
+  // カーソルの位置に、文字を入れる(選んでいる文字は、置き換える)
+  insertText: (text: string) => void;
 }
 
 // パレットの色とフォントに合わせた、エディタの見た目
@@ -33,15 +43,28 @@ const editorTheme = EditorView.theme({
 });
 
 // CodeMirror で、md や TSX を編集する
-export const CodeEditor = ({ initialValue, language, onChange, label }: Props) => {
+export const CodeEditor = ({ initialValue, language, onChange, label, onPasteImage, ref }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
+  const onPasteImageRef = useRef(onPasteImage);
   const [startValue] = useState(initialValue);
 
   // 最新の onChange を、エディタから呼べるようにする
   useEffect(() => {
     onChangeRef.current = onChange;
-  }, [onChange]);
+    onPasteImageRef.current = onPasteImage;
+  }, [onChange, onPasteImage]);
+
+  useImperativeHandle(ref, () => ({
+    insertText: (text) => {
+      const view = viewRef.current;
+      if (!view) return;
+
+      view.dispatch(view.state.replaceSelection(text));
+      view.focus();
+    },
+  }));
 
   useEffect(() => {
     const container = containerRef.current;
@@ -55,8 +78,31 @@ export const CodeEditor = ({ initialValue, language, onChange, label }: Props) =
           basicSetup,
           EditorView.lineWrapping,
           editorTheme,
-          language === "markdown" ? markdown() : javascript({ jsx: true, typescript: true }),
-          EditorView.contentAttributes.of({ "aria-label": label }),
+          language === "tsx"
+            ? javascript({ jsx: true, typescript: true })
+            : rendalizeHighlight({ shouldSplitPages: language === "markdown" }),
+          // 赤い波線(スペルチェック)や、勝手な変換は、止める
+          EditorView.contentAttributes.of({
+            "aria-label": label,
+            spellcheck: "false",
+            autocorrect: "off",
+            autocapitalize: "off",
+          }),
+          EditorView.domEventHandlers({
+            paste: (event, view) => {
+              const handler = onPasteImageRef.current;
+              const imageFile = [...(event.clipboardData?.files ?? [])].find((file) =>
+                file.type.startsWith("image/"),
+              );
+              if (!handler || !imageFile) return false;
+
+              event.preventDefault();
+              void handler(imageFile).then((text) => {
+                if (text !== null) view.dispatch(view.state.replaceSelection(text));
+              });
+              return true;
+            },
+          }),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) onChangeRef.current(update.state.doc.toString());
           }),
@@ -64,7 +110,12 @@ export const CodeEditor = ({ initialValue, language, onChange, label }: Props) =
       }),
     });
 
-    return () => view.destroy();
+    viewRef.current = view;
+
+    return () => {
+      viewRef.current = null;
+      view.destroy();
+    };
   }, [startValue, language, label]);
 
   return <div ref={containerRef} className={styles.codeEditor} />;

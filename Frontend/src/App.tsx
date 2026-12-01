@@ -13,6 +13,7 @@ import { markdownEditKey, settingEditKey } from "./Workspace/Functions/Editor/ed
 import { useLiveText } from "./Workspace/Functions/Interaction/useLiveText";
 import { parseMarkdown } from "./Workspace/Functions/Markdown/parseMarkdown";
 import { parseSetting } from "./Workspace/Functions/Setting/parseSetting";
+import { isImagePath, makePastedImagePath, pickImageFolder } from "./Workspace/Functions/Editor/imagePaths";
 import { findZipMarkdownPath } from "./Workspace/Functions/Zip/assets";
 import { SlideMode } from "./Workspace/Modes/SlideMode/SlideMode";
 import { WebMode } from "./Workspace/Modes/WebMode/WebMode";
@@ -52,6 +53,7 @@ const Viewer = () => {
   const file = requestedFile ?? DEFAULT_FILE;
 
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [isAltPalette, setIsAltPalette] = useState(false);
   const codeTimerRef = useRef<number | null>(null);
 
   // zip を使っているときは、zip の md を先に探す(?file= がなければ、zip の最初の md)
@@ -135,6 +137,28 @@ const Viewer = () => {
     [updateCode],
   );
 
+  // エディタの画像の一覧に出す、zip の中の画像
+  const zipImages = useMemo(
+    () =>
+      Object.entries(bundle?.assetUrls ?? {})
+        .filter(([path]) => isImagePath(path))
+        .map(([path, url]) => ({ path, url })),
+    [bundle],
+  );
+
+  // 貼り付けた画像などを、zip の画像と同じ場所に足す(zip がなければ、新しく作る)
+  const { addAsset } = zip;
+  const handleAddImage = useCallback(
+    async (imageFile: File): Promise<string> => {
+      const existingPaths = Object.keys(bundle?.assetUrls ?? {});
+      const path = makePastedImagePath(pickImageFolder(existingPaths), imageFile.type, new Date(), existingPaths);
+
+      await addAsset(path, new Uint8Array(await imageFile.arrayBuffer()));
+      return path;
+    },
+    [addAsset, bundle],
+  );
+
   // 編集した md と Setting を、zip にして、ダウンロードする
   const handleDownload = () => {
     const edits: Record<string, string> = { [zipMarkdownPath ?? file]: markdownLive.text };
@@ -154,9 +178,17 @@ const Viewer = () => {
   const openEditor = () => setIsEditorOpen(true);
 
   return (
-    <ThemeProvider setting={setting}>
+    <ThemeProvider setting={setting} isAltPalette={isAltPalette}>
       {mode === "slide" ? (
-        <SlideMode parsed={parsed} onOpenEditor={openEditor} />
+        <SlideMode
+          parsed={parsed}
+          onOpenEditor={openEditor}
+          altPalette={
+            setting.theme.altColorPalette
+              ? { isActive: isAltPalette, toggle: () => setIsAltPalette((current) => !current) }
+              : null
+          }
+        />
       ) : (
         <WebMode parsed={parsed} onOpenEditor={openEditor} />
       )}
@@ -172,6 +204,8 @@ const Viewer = () => {
             setting={settingLive}
             codeFiles={bundle?.codeSources ?? {}}
             onCodeChange={handleCodeChange}
+            zipImages={zipImages}
+            onAddImage={handleAddImage}
             onDownload={handleDownload}
             onClose={() => setIsEditorOpen(false)}
           />

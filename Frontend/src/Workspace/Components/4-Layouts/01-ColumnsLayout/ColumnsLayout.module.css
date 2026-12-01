@@ -18,7 +18,7 @@
 }
 
 /* 幅が狭いときは、領域を1列に畳む */
-@media (max-width: 768px) {
+@container (max-width: 768px) {
     .columns {
         /* 要素配置設定 */
         flex-direction: column;
