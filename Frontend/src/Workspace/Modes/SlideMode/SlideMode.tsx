@@ -21,6 +21,7 @@ import { useViewportSize } from "../../Functions/Interaction/useViewportSize";
 import { applySlideCommand, resolveSlideKey } from "../../Functions/Slide/moveSlide";
 import { parseAspectRatio } from "../../Functions/Slide/parseAspectRatio";
 import { isEnabled } from "../../Functions/Setting/isEnabled";
+import { parseSpecOrName } from "../../Functions/Markdown/parseSpec";
 import styles from "./SlideMode.module.css";
 
 interface Props {
@@ -64,7 +65,8 @@ export const SlideMode = ({ parsed, onOpenEditor }: Props) => {
   const slideSize = computeSlideSize(aspectRatio, SLIDE_DESIGN_WIDTH);
   const scale = Math.min(viewport.width / slideSize.width, viewport.height / slideSize.height);
 
-  const BackgroundComponent = BackgroundsRegistry[setting.theme.background];
+  const backgroundSpec = parseSpecOrName(setting.theme.background);
+  const BackgroundComponent = BackgroundsRegistry[backgroundSpec.name];
   const TransitionComponent = TransitionsRegistry[setting.theme.transition];
   const RemoteComponent = RemotesRegistry[setting.theme.remote];
 
@@ -107,7 +109,7 @@ export const SlideMode = ({ parsed, onOpenEditor }: Props) => {
       <style>{buildPageStyle(slideSize)}</style>
 
       <div className={styles.slideMode}>
-        {BackgroundComponent && <BackgroundComponent />}
+        {BackgroundComponent && <BackgroundComponent props={backgroundSpec.props} />}
 
         <div className={styles.canvas} style={canvasStyle}>
           {TransitionComponent ? (
