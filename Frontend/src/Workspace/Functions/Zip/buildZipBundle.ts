@@ -64,11 +64,11 @@ const parseEach = <T>(
 };
 
 // zip の中身から、表示に使うものをまとめる
-export const buildZipBundle = (
+export const buildZipBundle = async (
   fileName: string,
   contents: ZipContents,
   options: BuildOptions,
-): ZipBundle => {
+): Promise<ZipBundle> => {
   const errors: string[] = [];
   const hasCode = Object.keys(contents.codeFiles).length > 0;
 
@@ -81,7 +81,7 @@ export const buildZipBundle = (
 
   const compiled =
     hasCode && options.shouldRunCode
-      ? compileComponents(contents.codeFiles, contents.styleFiles, options.moduleHost)
+      ? await compileComponents(contents.codeFiles, contents.styleFiles, options.moduleHost)
       : { components: {}, css: "", errors: [] };
 
   return {

@@ -47,6 +47,8 @@ export const ZipProvider = ({ children }: Props) => {
   const contentsRef = useRef<ZipContents | null>(null);
   const fileNameRef = useRef<string | null>(null);
   const blobUrlsRef = useRef<string[]>([]);
+  // 使い始める処理は、1つずつ順番にやる(変換を待つ間に、画像の URL を消し合わないように)
+  const activationQueueRef = useRef<Promise<void>>(Promise.resolve());
 
   const revokeBlobUrls = useCallback(() => {
     blobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
@@ -61,16 +63,21 @@ export const ZipProvider = ({ children }: Props) => {
 
   // zip の中身を、表示に使える形にして、使い始める
   const activate = useCallback(
-    (fileName: string, contents: ZipContents, shouldRunCode: boolean) => {
-      revokeBlobUrls();
-      contentsRef.current = contents;
-      fileNameRef.current = fileName;
-      const bundle = buildZipBundle(fileName, contents, {
-        createUrl,
-        moduleHost: createModuleHost(),
-        shouldRunCode,
+    (fileName: string, contents: ZipContents, shouldRunCode: boolean): Promise<void> => {
+      const run = activationQueueRef.current.then(async () => {
+        revokeBlobUrls();
+        contentsRef.current = contents;
+        fileNameRef.current = fileName;
+        const bundle = await buildZipBundle(fileName, contents, {
+          createUrl,
+          moduleHost: createModuleHost(),
+          shouldRunCode,
+        });
+        setSnapshot({ status: "ready", bundle, pending: null, message: null });
       });
-      setSnapshot({ status: "ready", bundle, pending: null, message: null });
+
+      activationQueueRef.current = run.catch(() => undefined);
+      return run;
     },
     [createUrl, revokeBlobUrls],
   );
@@ -80,7 +87,7 @@ export const ZipProvider = ({ children }: Props) => {
     let isCancelled = false;
 
     loadZip()
-      .then((stored) => {
+      .then(async (stored) => {
         if (isCancelled) return;
 
         if (!stored) {
@@ -88,7 +95,7 @@ export const ZipProvider = ({ children }: Props) => {
           return;
         }
 
-        activate(stored.fileName, classifyZip(readZip(stored.bytes)), stored.isTrusted);
+        await activate(stored.fileName, classifyZip(readZip(stored.bytes)), stored.isTrusted);
       })
       .catch((error: unknown) => {
         if (isCancelled) return;
@@ -122,7 +129,7 @@ export const ZipProvider = ({ children }: Props) => {
         }
 
         await saveZip({ fileName: file.name, bytes, isTrusted: false });
-        activate(file.name, contents, true);
+        await activate(file.name, contents, true);
       } catch (error) {
         setSnapshot((current) => ({
           ...current,
@@ -147,7 +154,7 @@ export const ZipProvider = ({ children }: Props) => {
       console.warn("zip を保存できませんでした", error);
     }
 
-    activate(pending.fileName, pending.contents, true);
+    await activate(pending.fileName, pending.contents, true);
   }, [activate]);
 
   const cancelPending = useCallback(() => {
@@ -187,7 +194,7 @@ export const ZipProvider = ({ children }: Props) => {
         sourceFiles: { ...contents.sourceFiles, [path]: strToU8(text) },
       };
 
-      activate(fileName, updated, true);
+      await activate(fileName, updated, true);
 
       try {
         await saveZip({ fileName, bytes: zipSync(updated.sourceFiles), isTrusted: true });
@@ -210,7 +217,7 @@ export const ZipProvider = ({ children }: Props) => {
         sourceFiles: { ...contents.sourceFiles, [path]: bytes },
       };
 
-      activate(fileName, updated, true);
+      await activate(fileName, updated, true);
 
       try {
         await saveZip({

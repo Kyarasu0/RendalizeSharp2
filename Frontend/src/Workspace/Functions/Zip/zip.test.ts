@@ -78,8 +78,8 @@ describe("classifyZip", () => {
 });
 
 describe("compileComponents", () => {
-  it("TSX を変換して、export した部品を取り出す", () => {
-    const { components, errors } = compileComponents(
+  it("TSX を変換して、export した部品を取り出す", async () => {
+    const { components, errors } = await compileComponents(
       { "Hello.tsx": "export const Hello = ({ text }: { text: string }) => <b>{text}</b>;" },
       {},
       host,
@@ -89,8 +89,8 @@ describe("compileComponents", () => {
     expect(renderToStaticMarkup(React.createElement(components.Hello, { text: "やあ" } as never))).toBe("<b>やあ</b>");
   });
 
-  it("zip の中のファイルを、相対パスで import できる", () => {
-    const { components, errors } = compileComponents(
+  it("zip の中のファイルを、相対パスで import できる", async () => {
+    const { components, errors } = await compileComponents(
       {
         "Card.tsx": 'import { label } from "./util"; export const Card = () => <i>{label()}</i>;',
         "util.ts": "export const label = (): string => 'ラベル';",
@@ -103,8 +103,8 @@ describe("compileComponents", () => {
     expect(renderToStaticMarkup(React.createElement(components.Card as never))).toBe("<i>ラベル</i>");
   });
 
-  it("CSS を import すると、CSS を集める", () => {
-    const { css } = compileComponents(
+  it("CSS を import すると、CSS を集める", async () => {
+    const { css } = await compileComponents(
       { "Card.tsx": 'import "./card.css"; export const Card = () => null;' },
       { "card.css": ".card { color: red; }" },
       host,
@@ -113,8 +113,8 @@ describe("compileComponents", () => {
     expect(css).toBe(".card { color: red; }");
   });
 
-  it("使えないパッケージの import は、エラーにする(ほかの部品は動く)", () => {
-    const { components, errors } = compileComponents(
+  it("使えないパッケージの import は、エラーにする(ほかの部品は動く)", async () => {
+    const { components, errors } = await compileComponents(
       {
         "Bad.tsx": 'import pad from "left-pad"; export const Bad = () => pad("a");',
         "Good.tsx": "export const Good = () => null;",
@@ -128,13 +128,13 @@ describe("compileComponents", () => {
     expect(errors[0]).toContain("left-pad");
   });
 
-  it("書き間違えたファイルは、エラーにする", () => {
-    const { errors } = compileComponents({ "Broken.tsx": "export const = ;" }, {}, host);
+  it("書き間違えたファイルは、エラーにする", async () => {
+    const { errors } = await compileComponents({ "Broken.tsx": "export const = ;" }, {}, host);
     expect(errors).toHaveLength(1);
   });
 
-  it("小文字で始まる export は、部品にしない", () => {
-    const { components } = compileComponents(
+  it("小文字で始まる export は、部品にしない", async () => {
+    const { components } = await compileComponents(
       { "A.tsx": "export const helper = () => null; export const Part = () => null;" },
       {},
       host,
@@ -159,8 +159,8 @@ describe("buildZipBundle", () => {
 
   const createUrl = (_bytes: Uint8Array, mimeType: string) => `blob:${mimeType}`;
 
-  it("読み込めたものをまとめて、書き間違いは、理由つきのエラーにする", () => {
-    const bundle = buildZipBundle("deck.zip", contents, { createUrl, moduleHost: host, shouldRunCode: true });
+  it("読み込めたものをまとめて、書き間違いは、理由つきのエラーにする", async () => {
+    const bundle = await buildZipBundle("deck.zip", contents, { createUrl, moduleHost: host, shouldRunCode: true });
 
     expect(bundle.mainMarkdown).toBe("index.md");
     expect(bundle.settings.Mine.theme.background).toBe("Aurora");
@@ -170,8 +170,8 @@ describe("buildZipBundle", () => {
     expect(bundle.hasCode).toBe(true);
   });
 
-  it("確認が済んでいないときは、コードを動かさない", () => {
-    const bundle = buildZipBundle("deck.zip", contents, { createUrl, moduleHost: host, shouldRunCode: false });
+  it("確認が済んでいないときは、コードを動かさない", async () => {
+    const bundle = await buildZipBundle("deck.zip", contents, { createUrl, moduleHost: host, shouldRunCode: false });
 
     expect(bundle.components).toEqual({});
     expect(bundle.hasCode).toBe(true);
