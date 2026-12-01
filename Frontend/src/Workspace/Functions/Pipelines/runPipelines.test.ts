@@ -1,0 +1,162 @@
+import { describe, expect, it } from "vitest";
+import type { LineRule, WrapRule } from "../../../Core/Types";
+import { runPipelines } from "./runPipelines";
+
+const lineRules: LineRule[] = [
+  { marker: "# ", component: "LineTitle", group: false },
+  { marker: "## ", component: "SubTitle", group: false },
+  { marker: "- ", component: "CheckList", group: true },
+];
+
+const wrapRules: WrapRule[] = [
+  { open: "==", close: "==", component: "Marker", props: { color: "yellow" } },
+  { open: "<<", close: ">>", component: "Marker", props: { color: "red" } },
+  { open: "r<", close: ">", component: "Marker", props: { color: "blue" } },
+];
+
+const run = (content: string, rules = { lineRules, wrapRules }) => runPipelines(content, rules);
+
+describe("行頭型(line)", () => {
+  it("記号 + 空白で始まる行を、コンポーネントにする", () => {
+    expect(run("# 見出し")).toMatchObject([
+      { kind: "component", name: "LineTitle", children: [{ kind: "text", text: "見出し" }] },
+    ]);
+  });
+
+  it("長い記号を先に判定する", () => {
+    expect(run("## 小見出し")).toMatchObject([{ name: "SubTitle" }]);
+  });
+
+  it("group の記号が続く行を、1つにまとめる", () => {
+    const [list] = run("- A\n- B");
+    expect(list).toMatchObject({ name: "CheckList" });
+    expect(list.kind === "component" && list.items).toHaveLength(2);
+  });
+
+  it("空行で、まとまりを区切る", () => {
+    expect(run("- A\n\n- B")).toHaveLength(2);
+  });
+
+  it("どの記号にも当たらない行は、段落にする", () => {
+    expect(run("ふつうの文章")).toMatchObject([
+      { name: "Paragraph", children: [{ kind: "text", text: "ふつうの文章" }] },
+    ]);
+  });
+
+  it("記号の前の \\ で、ただの文章にする", () => {
+    expect(run("\\# 見出しではない")).toMatchObject([
+      { name: "Paragraph", children: [{ kind: "text", text: "# 見出しではない" }] },
+    ]);
+  });
+
+  it("コードブロックの中は、変換しない", () => {
+    expect(run("```\n# 見出しではない\n```")).toMatchObject([
+      { name: "Paragraph", children: [{ kind: "text", text: "```\n# 見出しではない\n```" }] },
+    ]);
+  });
+});
+
+describe("挟み型(wrap)", () => {
+  it("開始と終了で挟んだ部分を、コンポーネントにする", () => {
+    expect(run("これは==大事==です")).toMatchObject([
+      {
+        name: "Paragraph",
+        children: [
+          { kind: "text", text: "これは" },
+          { name: "Marker", props: { color: "yellow" }, children: [{ kind: "text", text: "大事" }] },
+          { kind: "text", text: "です" },
+        ],
+      },
+    ]);
+  });
+
+  it("開始と終了が違う記号の入れ子を、対応させる", () => {
+    const [paragraph] = run("<<a <<b>> c>>");
+    expect(paragraph).toMatchObject({
+      children: [
+        {
+          name: "Marker",
+          props: { color: "red" },
+          children: [
+            { kind: "text", text: "a " },
+            { name: "Marker", children: [{ kind: "text", text: "b" }] },
+            { kind: "text", text: " c" },
+          ],
+        },
+      ],
+    });
+  });
+
+  it("英字を含む開始記号は、単語の途中では当てはまらない", () => {
+    expect(run("your<x>")).toMatchObject([{ children: [{ kind: "text", text: "your<x>" }] }]);
+    expect(run("a r<x>")).toMatchObject([
+      { children: [{ kind: "text" }, { name: "Marker", props: { color: "blue" } }] },
+    ]);
+  });
+
+  it("閉じ記号がない開始記号は、ただの文字にする", () => {
+    expect(run("==x")).toMatchObject([{ children: [{ kind: "text", text: "==x" }] }]);
+  });
+
+  it("中身の前後に空白があるときは、記号として扱わない", () => {
+    expect(run("a == b == c")).toMatchObject([{ children: [{ kind: "text", text: "a == b == c" }] }]);
+  });
+
+  it("記号の前の \\ で、ただの文字にする", () => {
+    expect(run("\\==x==")).toMatchObject([{ children: [{ kind: "text", text: "==x==" }] }]);
+  });
+
+  it("\\\\ は \\ 1つにする", () => {
+    expect(run("a\\\\b")).toMatchObject([{ children: [{ kind: "text", text: "a\\b" }] }]);
+  });
+
+  it("インラインコードの中は、変換しない", () => {
+    expect(run("`==x==`")).toMatchObject([{ children: [{ kind: "text", text: "`==x==`" }] }]);
+  });
+
+  it("行頭型の中でも、挟み型を使える", () => {
+    expect(run("# ==大事==な話")).toMatchObject([
+      { name: "LineTitle", children: [{ name: "Marker" }, { kind: "text", text: "な話" }] },
+    ]);
+  });
+});
+
+describe("\\名前(引数){本文}", () => {
+  it("名前と引数と本文を読む", () => {
+    expect(run("\\Marker(color=red){大事}")).toMatchObject([
+      {
+        children: [
+          { name: "Marker", props: { color: "red" }, children: [{ kind: "text", text: "大事" }] },
+        ],
+      },
+    ]);
+  });
+
+  it("本文の中に、波括弧の入れ子を書ける", () => {
+    expect(run("\\Marker(color=red){a \\Marker(color=blue){b}}")).toMatchObject([
+      {
+        children: [
+          {
+            name: "Marker",
+            children: [
+              { kind: "text", text: "a " },
+              { name: "Marker", props: { color: "blue" } },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it("本文の \\} は、} という文字にする", () => {
+    expect(run("\\Marker(){a\\}b}")).toMatchObject([
+      { children: [{ name: "Marker", children: [{ kind: "text", text: "a}b" }] }] },
+    ]);
+  });
+
+  it("閉じていないときは、ただの文字にする", () => {
+    expect(run("\\Marker(color=red){x")).toMatchObject([
+      { children: [{ kind: "text", text: "\\Marker(color=red){x" }] },
+    ]);
+  });
+});
