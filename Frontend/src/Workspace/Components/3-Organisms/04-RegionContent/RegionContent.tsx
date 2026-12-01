@@ -15,6 +15,10 @@ interface Props {
 
 const warnedNames = new Set<string>();
 
+// 1行に、これだけを書いたときは、文章(Paragraph)で包まずに、そのまま領域に置く部品
+// (包むと、枠の高さいっぱいに広がらない)
+const BLOCK_COMPONENTS = new Set(["Timeline", "ProjectsList", "Stack", "JumpChatStack"]);
+
 // ノードの中の文字だけを、つなげる
 const toPlainText = (nodes: ContentNode[]): string =>
   nodes.map((node) => (node.kind === "text" ? node.text : toPlainText(node.children))).join("");
@@ -29,6 +33,14 @@ const renderNode = (
   registry: Record<string, ContentComponent>,
 ): ReactNode => {
   if (node.kind === "text") return <InlineText key={index} text={node.text} />;
+
+  // 文章の中身が、年表や一覧だけのときは、文章の枠を外す
+  if (node.name === "Paragraph" && node.children.length === 1) {
+    const [onlyChild] = node.children;
+    if (onlyChild.kind === "component" && BLOCK_COMPONENTS.has(onlyChild.name)) {
+      return renderNode(onlyChild, index, registry);
+    }
+  }
 
   const ContentComponent = registry[node.name];
 

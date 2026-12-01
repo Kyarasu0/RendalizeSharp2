@@ -13,7 +13,9 @@ export const Stack = ({ text }: ContentComponentProps) => {
     <div className={styles.stack}>
       {items.map((item, index) => (
         <div key={index} className={styles.miniCard}>
-          <InlineText text={item} />
+          <div>
+            <InlineText text={item} />
+          </div>
         </div>
       ))}
     </div>

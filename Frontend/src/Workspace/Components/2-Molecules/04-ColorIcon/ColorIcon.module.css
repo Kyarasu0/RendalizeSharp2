@@ -1,4 +1,5 @@
-.colorIcon {
+.colorIcon,
+.outlineIcon {
     /* バックグラウンド設定 */
     background-color: var(--box-color);
 
@@ -18,6 +19,20 @@
 
     /* 装飾設定 */
     border-radius: 999px;
+}
+
+/* 白い箱に、色の枠とアイコン */
+.outlineIcon {
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface);
+
+    /* 装飾設定 */
+    border: 2px solid var(--box-color);
+}
+
+.outlineIcon .icon {
+    /* 文字設定 */
+    color: var(--box-color);
 }
 
 .icon {

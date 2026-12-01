@@ -9,7 +9,7 @@ interface Props {
 }
 
 const MIN_SCALE = 0.4;
-const MAX_TRIES = 6;
+const MAX_TRIES = 12;
 
 // 中身が、枠の高さを超えたときだけ、中身を縮めて収める。
 // 縮めた分、中身は広い枠の中で並べ直されるので、さらに収まりやすくなる。
@@ -66,7 +66,7 @@ export const FitBox = ({ children, resetKey }: Props) => {
 
       for (let tries = 0; tries < MAX_TRIES; tries += 1) {
         const overflowRatio = measureOverflowRatio();
-        if (overflowRatio <= 1.005 || scale <= MIN_SCALE) break;
+        if (overflowRatio <= 1.015 || scale <= MIN_SCALE) break;
 
         scale = Math.max(MIN_SCALE, (scale / overflowRatio) * 0.99);
         apply(scale);

@@ -1,7 +1,13 @@
 .list {
+    /* 大きさ設定 */
+    flex: 1 1 0;
+    min-height: 0;
+
     /* 要素配置設定 */
     display: grid;
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    /* 縦は、枠の高さいっぱいに、均等に広げる */
+    grid-auto-rows: minmax(0, 1fr);
 
     /* 余白設定 */
     margin: 0;
@@ -20,6 +26,9 @@
     display: flex;
     position: relative;
     flex-direction: column;
+
+    /* 配置基準設定 */
+    justify-content: center;
 
     /* 余白設定 */
     padding: var(--space-medium);
@@ -66,15 +75,15 @@
     align-items: center;
 
     /* 余白設定 */
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.4rem;
     padding-left: 0.5rem;
     gap: 0.75rem;
 }
 
 .iconFrame {
     /* 大きさ設定 */
-    width: 4rem;
-    height: 4rem;
+    width: 3.5rem;
+    height: 3.5rem;
     flex: 0 0 auto;
 
     /* バックグラウンド設定 */
@@ -121,6 +130,7 @@
     min-width: 0;
 
     /* 文字設定 */
+    font-size: var(--font-size-body);
     line-height: 1.4;
     overflow-wrap: anywhere;
 }
@@ -138,7 +148,7 @@
     /* 文字設定 */
     color: var(--color-text-muted);
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: var(--font-size-caption);
 
     /* 装飾設定 */
     border-radius: 0.25rem;
@@ -146,19 +156,19 @@
 
 .summary {
     /* 余白設定 */
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.4rem;
     padding-left: 0.5rem;
 
     /* 文字設定 */
     color: var(--color-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--font-size-small);
     line-height: 1.6;
 
     /* 装飾設定 */
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
 }
 
 .footer {
@@ -177,7 +187,7 @@
     /* 文字設定 */
     color: var(--color-text-muted);
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: var(--font-size-caption);
 }
 
 .footer > :first-child {

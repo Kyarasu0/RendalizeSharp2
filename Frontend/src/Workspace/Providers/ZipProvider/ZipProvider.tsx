@@ -10,6 +10,8 @@ import type { ZipContents } from "../../Functions/Zip/classifyZip";
 import { createModuleHost } from "../../Functions/Zip/moduleHost";
 import { readZip } from "../../Functions/Zip/readZip";
 import { clearEditsWithPrefix, markdownEditKey } from "../../Functions/Editor/editStorage";
+import { pickMainMarkdown } from "../../Functions/Zip/assets";
+import { navigateToFile } from "../../Functions/Interaction/useLocationSearch";
 import { clearZip, loadZip, saveZip } from "../../Functions/Zip/zipStorage";
 
 interface Props {
@@ -32,6 +34,12 @@ interface PendingData {
 
 // 画像だけを足して、zip を新しく作るときの名前
 const DEFAULT_ZIP_NAME = "rendalize-materials.zip";
+
+// アップロードした zip の md の名前を、URL の ?file= に入れる(zip の md が1つもなければ、何もしない)
+const showMainMarkdownInUrl = (contents: ZipContents): void => {
+  const main = pickMainMarkdown(contents.markdowns);
+  if (main !== null) navigateToFile(main.split("/").pop() ?? main);
+};
 
 const toMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
@@ -131,6 +139,7 @@ export const ZipProvider = ({ children }: Props) => {
 
         await saveZip({ fileName: file.name, bytes, isTrusted: false });
         await activate(file.name, contents, true);
+        showMainMarkdownInUrl(contents);
       } catch (error) {
         setSnapshot((current) => ({
           ...current,
@@ -156,6 +165,7 @@ export const ZipProvider = ({ children }: Props) => {
     }
 
     await activate(pending.fileName, pending.contents, true);
+    showMainMarkdownInUrl(pending.contents);
   }, [activate]);
 
   const cancelPending = useCallback(() => {
