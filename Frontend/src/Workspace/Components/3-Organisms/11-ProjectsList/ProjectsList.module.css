@@ -16,6 +16,12 @@
 
     /* その他 */
     list-style: none;
+
+    /* 文字と画像の大きさ(列の数に関わらず、どの一覧も同じにそろえる) */
+    --list-name-size: calc(var(--font-size-body) * 0.95);
+    --list-detail-size: calc(var(--font-size-caption) * 0.75);
+    --list-summary-size: calc(var(--font-size-caption) * 0.9);
+    --list-icon-size: 2.5rem;
 }
 
 .project {
@@ -240,14 +246,4 @@
         /* 要素配置設定 */
         grid-template-columns: minmax(0, 1fr);
     }
-}
-
-/* 列が多いとき(1つの枠が小さい): 文字と画像を小さくする */
-.denseList {
-    composes: list;
-    /* 文字の大きさ(中の要素が使う) */
-    --list-name-size: calc(var(--font-size-body) * 0.95);
-    --list-detail-size: calc(var(--font-size-caption) * 0.75);
-    --list-summary-size: calc(var(--font-size-caption) * 0.9);
-    --list-icon-size: 2.5rem;
 }

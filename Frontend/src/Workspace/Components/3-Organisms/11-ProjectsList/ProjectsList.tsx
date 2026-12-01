@@ -9,8 +9,6 @@ import { ProjectModal } from "../../2-Molecules/12-ProjectModal/ProjectModal";
 import styles from "./ProjectsList.module.css";
 
 const DEFAULT_COLUMNS = 2;
-// この列数以上は、1つの枠が小さいので、文字を小さくする
-const DENSE_COLUMNS = 3;
 
 interface Project {
   name: string;
@@ -55,7 +53,7 @@ export const ProjectsList = ({ props }: ContentComponentProps) => {
   return (
     <>
       <ul
-        className={columns >= DENSE_COLUMNS ? styles.denseList : styles.list}
+        className={styles.list}
         style={{ "--columns": columns } as CSSProperties}
       >
         {projects.map((project, index) => {
