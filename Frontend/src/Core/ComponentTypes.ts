@@ -52,6 +52,14 @@ export interface TransitionProps {
 
 export type TransitionComponent = ComponentType<TransitionProps>;
 
+// 効果(紙吹雪、ドラムロールなど)。終わったら、onDone を呼ぶ
+export interface EffectProps {
+  props: Props;
+  onDone: () => void;
+}
+
+export type EffectComponent = ComponentType<EffectProps>;
+
 // スライドモードの操作盤
 export interface RemoteProps {
   onPrevious: () => void;

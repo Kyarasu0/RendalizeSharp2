@@ -1,0 +1,32 @@
+.overlayImage {
+    /* 大きさ設定 */
+    height: auto;
+
+    /* 要素配置設定 */
+    position: absolute;
+    transform: translate(-50%, -50%);
+
+    /* アニメーション設定 */
+    animation: pop var(--duration) ease both;
+}
+
+/* 出てくる、止まる、消える */
+@keyframes pop {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.6);
+    }
+
+    12% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    85% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}

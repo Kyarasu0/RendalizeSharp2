@@ -43,3 +43,11 @@
 | `!!` | `!!` | Marker | color=red |
 | `<<` | `>>` | Marker | color=blue |
 | `:` | `:` | Icon | |
+
+## keys
+| キー | Effect |
+|---|---|
+| 1 | DrumRoll > Confetti |
+| 2 | Confetti |
+| 3 | DrumRoll |
+| 4 | OverlayImage(src=Samples/Images/star.svg, x=50%, y=45%, width=25%, duration=2500) |
