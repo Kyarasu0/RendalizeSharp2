@@ -1,7 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { applySlideCommand, resolveSlideKey } from "./moveSlide";
-import { parseAspectRatio } from "./parseAspectRatio";
+import { isScreenAspect, parseAspectRatio } from "./parseAspectRatio";
 import { shouldShowPageNumber } from "./pageNumber";
+
+describe("isScreenAspect", () => {
+  it("screen、fit、画面いっぱい を、画面いっぱいとして読む", () => {
+    expect(isScreenAspect("screen")).toBe(true);
+    expect(isScreenAspect(" Fit ")).toBe(true);
+    expect(isScreenAspect("画面いっぱい")).toBe(true);
+  });
+
+  it("縦横比や、書いていないときは、画面いっぱいにしない", () => {
+    expect(isScreenAspect("16:9")).toBe(false);
+    expect(isScreenAspect(undefined)).toBe(false);
+  });
+
+  it("画面いっぱいのときの書き出しは、16:9 になる", () => {
+    expect(parseAspectRatio("screen")).toEqual({ width: 16, height: 9 });
+  });
+});
 
 describe("parseAspectRatio", () => {
   it("16:9 や 4:3 を読む", () => {

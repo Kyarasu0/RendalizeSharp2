@@ -93,7 +93,7 @@ export const ThemeProvider = ({ setting, isAltPalette = false, children }: Props
   return (
     <ThemeContext.Provider value={theme}>
       {fontFaceCss !== "" && <style>{fontFaceCss}</style>}
-      <div className={styles.theme} style={cssVariables}>
+      <div className={styles.theme} style={cssVariables} data-theme-root="">
         {children}
       </div>
     </ThemeContext.Provider>

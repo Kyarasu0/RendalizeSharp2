@@ -9,6 +9,7 @@ import { classifyZip } from "../../Functions/Zip/classifyZip";
 import type { ZipContents } from "../../Functions/Zip/classifyZip";
 import { createModuleHost } from "../../Functions/Zip/moduleHost";
 import { readZip } from "../../Functions/Zip/readZip";
+import { clearEditsWithPrefix, markdownEditKey } from "../../Functions/Editor/editStorage";
 import { clearZip, loadZip, saveZip } from "../../Functions/Zip/zipStorage";
 
 interface Props {
@@ -167,6 +168,9 @@ export const ZipProvider = ({ children }: Props) => {
   }, []);
 
   const clear = useCallback(async () => {
+    // ダウンロードしていない編集も、一緒に消える(この zip の md の編集)
+    if (fileNameRef.current !== null) clearEditsWithPrefix(markdownEditKey(`zip:${fileNameRef.current}:`));
+
     pendingRef.current = null;
     contentsRef.current = null;
     fileNameRef.current = null;

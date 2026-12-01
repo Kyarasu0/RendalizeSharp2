@@ -5,7 +5,7 @@
 
     /* 文字設定 */
     font-family: var(--font-title);
-    font-size: var(--font-size-heading);
+    font-size: var(--title-size, var(--font-size-heading));
     font-weight: 700;
 
     /* 装飾設定 */

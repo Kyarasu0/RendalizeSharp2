@@ -11,12 +11,14 @@ import styles from "./WebMode.module.css";
 interface Props {
   parsed: ParsedMarkdown;
   onOpenEditor: () => void;
+  // いま開いている、作りかけの名前(なければ null)
+  draftName: string | null;
 }
 
 const DEFAULT_SERVICE_NAME = "Rendalize";
 
 // Web モード(ヘッダーの下に、スライドモードのスライドを、縦に並べる。見た目は、スライドと同じ。ページ番号は出さない)
-export const WebMode = ({ parsed, onOpenEditor }: Props) => {
+export const WebMode = ({ parsed, onOpenEditor, draftName }: Props) => {
   const { setting } = useTheme();
   const backgroundSpec = parseSpecOrName(setting.theme.background);
   const BackgroundComponent = BackgroundsRegistry[backgroundSpec.name];
@@ -39,7 +41,12 @@ export const WebMode = ({ parsed, onOpenEditor }: Props) => {
   return (
     <div id="top" className={styles.webMode}>
       {BackgroundComponent && <BackgroundComponent props={backgroundSpec.props} />}
-      {HeaderComponent && <HeaderComponent serviceName={serviceName} sections={sections} onOpenEditor={onOpenEditor} />}
+      {HeaderComponent && <HeaderComponent
+          serviceName={serviceName}
+          sections={sections}
+          onOpenEditor={onOpenEditor}
+          draftName={draftName}
+        />}
 
       <main className={styles.pages}>
         {parsed.pages.map((page, index) => (

@@ -1,18 +1,25 @@
 import { FileArchive, TriangleAlert } from "lucide-react";
 import { useZip } from "../../../../Core/Contexts/ZipContext";
+import { DraftControls } from "../../2-Molecules/11-DraftControls/DraftControls";
+import { ConfirmButton } from "../../2-Molecules/10-ConfirmButton/ConfirmButton";
+import { ZipNewButton } from "../../1-Atoms/14-ZipNewButton/ZipNewButton";
 import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
 import styles from "./ZipStatusBar.module.css";
 
 interface Props {
   // 確認と、読み込めなかった理由だけを出す(Web モードは、zip の操作をヘッダーに置くので、帯は出さない)
   isAlertsOnly?: boolean;
+  // 新規作成したあとに呼ぶ(エディタを開く)
+  onOpenEditor?: () => void;
+  // いま開いている、作りかけの名前(なければ null)
+  draftName?: string | null;
 }
 
 // 画面の左下に出る帯(スライドモード)。
 //   zip を使っていないとき: zip をアップロードするボタン
 //   コードを含む zip を選んだとき: 読み込んでよいかの確認
 //   zip を使っているとき: 使っている zip の名前(紹介ページへ戻る、クリア)
-export const ZipStatusBar = ({ isAlertsOnly = false }: Props) => {
+export const ZipStatusBar = ({ isAlertsOnly = false, onOpenEditor, draftName = null }: Props) => {
   const zip = useZip();
   const { bundle, clear } = zip;
 
@@ -44,7 +51,9 @@ export const ZipStatusBar = ({ isAlertsOnly = false }: Props) => {
   if (!bundle) {
     return (
       <div className={styles.bareBar} data-print="hide">
+        {draftName && <DraftControls draftName={draftName} />}
         <ZipUploadButton isLarge />
+        {onOpenEditor && <ZipNewButton isLarge onCreated={onOpenEditor} />}
 
         {zip.message && <span className={styles.errors}>{zip.message}</span>}
       </div>
@@ -66,9 +75,19 @@ export const ZipStatusBar = ({ isAlertsOnly = false }: Props) => {
         紹介ページ
       </a>
 
-      <button type="button" className={styles.clearButton} onClick={() => void clear()}>
-        クリア
-      </button>
+      <ConfirmButton
+        label="クリア"
+        className={styles.clearButton}
+        title="zip をクリアします"
+        message={
+          <>
+            zip「{bundle.fileName}」をクリアします。エディタの「ダウンロード」で保存していない編集は、消えます。
+          </>
+        }
+        confirmLabel="クリアする"
+        onConfirm={() => void clear()}
+      />
+      {draftName && <DraftControls draftName={draftName} />}
     </div>
   );
 };

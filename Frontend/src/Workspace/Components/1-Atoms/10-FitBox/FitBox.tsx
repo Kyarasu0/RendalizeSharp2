@@ -11,9 +11,10 @@ interface Props {
 const MIN_SCALE = 0.4;
 const MAX_TRIES = 6;
 
-// 中身が、枠の高さを超えたときだけ、全体を縮めて 1 枚に収める。
+// 中身が、枠の高さを超えたときだけ、中身を縮めて収める。
 // 縮めた分、中身は広い枠の中で並べ直されるので、さらに収まりやすくなる。
 export const FitBox = ({ children, resetKey }: Props) => {
+  const outerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -87,6 +88,10 @@ export const FitBox = ({ children, resetKey }: Props) => {
 
     const observer = new MutationObserver(scheduleFit);
     observer.observe(inner, { childList: true, subtree: true, characterData: true });
+
+    // 枠の大きさが変わったとき(画面の大きさが変わったとき)も、縮め直す
+    const resizeObserver = new ResizeObserver(scheduleFit);
+    if (outerRef.current) resizeObserver.observe(outerRef.current);
     inner.addEventListener("load", scheduleFit, true);
     void document.fonts.ready.then(scheduleFit);
 
@@ -94,12 +99,13 @@ export const FitBox = ({ children, resetKey }: Props) => {
       isCancelled = true;
       cancelAnimationFrame(frameId);
       observer.disconnect();
+      resizeObserver.disconnect();
       inner.removeEventListener("load", scheduleFit, true);
     };
   }, [resetKey]);
 
   return (
-    <div className={styles.fitBox}>
+    <div ref={outerRef} className={styles.fitBox}>
       <div ref={innerRef} className={styles.inner}>
         {children}
       </div>

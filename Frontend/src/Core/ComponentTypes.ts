@@ -26,6 +26,8 @@ export type LayoutComponent = ComponentType<LayoutProps>;
 // Title
 export interface TitleProps {
   children: ReactNode;
+  // 題名の文字の大きさ(CSS の値。Setting の titleSize から決まる。なければ、部品の標準の大きさ)
+  size?: string;
 }
 
 export type TitleComponent = ComponentType<TitleProps>;
@@ -41,6 +43,8 @@ export interface HeaderProps {
   sections: HeaderSection[];
   // エディタを開く(ヘッダーのボタンから)
   onOpenEditor: () => void;
+  // いま開いている、作りかけの名前(なければ null)
+  draftName: string | null;
 }
 
 export type HeaderComponent = ComponentType<HeaderProps>;

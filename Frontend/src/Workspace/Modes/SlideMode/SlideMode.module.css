@@ -3,17 +3,34 @@
     width: 100%;
     height: 100vh;
 
+    /* バックグラウンド設定 */
+    /* スライドの枠の外は、縦横比が分かるように、パレットではなく、黒で塗る */
+    background-color: #000;
+
     /* 要素配置設定 */
     position: relative;
     overflow: hidden;
+}
+
+/* スライドの枠。変形をつけて、中の position: fixed(背景、リモコン、zip のボタン)を、枠の中に閉じ込める */
+.frame {
+    /* バックグラウンド設定 */
+    background-color: var(--color-background);
+
+    /* 要素配置設定 */
+    position: absolute;
+    overflow: hidden;
+
+    /* アニメーション設定 */
+    transform: translateZ(0);
 }
 
 .canvas {
     /* 要素配置設定 */
     display: flex;
     position: absolute;
-    top: 50%;
-    left: 50%;
+    top: 0;
+    left: 0;
     flex-direction: column;
     overflow: hidden;
 
@@ -21,7 +38,7 @@
     padding: var(--space-large);
 
     /* アニメーション設定 */
-    transform-origin: center;
+    transform-origin: 0 0;
 }
 
 /* 印刷では、画面用のスライドは出さない(PrintSlides を、1スライド1ページで出す) */

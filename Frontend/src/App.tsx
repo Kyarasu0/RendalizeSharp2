@@ -9,7 +9,9 @@ import { EffectsLayer } from "./Workspace/Components/3-Organisms/06-EffectsLayer
 import { ZipStatusBar } from "./Workspace/Components/3-Organisms/07-ZipStatusBar/ZipStatusBar";
 import { buildEditedZip } from "./Workspace/Functions/Editor/buildEditedZip";
 import { downloadFile } from "./Workspace/Functions/Editor/downloadFile";
+import { DRAFT_TEMPLATE, loadDraftNames } from "./Workspace/Functions/Editor/drafts";
 import { markdownEditKey, settingEditKey } from "./Workspace/Functions/Editor/editStorage";
+import { useLocationSearch } from "./Workspace/Functions/Interaction/useLocationSearch";
 import { useLiveText } from "./Workspace/Functions/Interaction/useLiveText";
 import { parseMarkdown } from "./Workspace/Functions/Markdown/parseMarkdown";
 import { parseSetting } from "./Workspace/Functions/Setting/parseSetting";
@@ -46,11 +48,14 @@ const validateSetting = (text: string): void => {
 const Viewer = () => {
   const zip = useZip();
   const bundle = zip.bundle;
-  const searchParams = new URLSearchParams(window.location.search);
+  // アドレスの ?以降。作りかけを作ったり、戻る、進むで、変わったら、読み直す
+  const searchParams = new URLSearchParams(useLocationSearch());
   const requestedFile = searchParams.get("file");
   // ?mode=slide でスライドモード。それ以外は Web モード
   const mode = searchParams.get("mode") === "slide" ? "slide" : "web";
   const file = requestedFile ?? DEFAULT_FILE;
+  // 新規作成した作りかけ(?file=file1)かどうか。名前は、ブラウザに覚えている
+  const draftName = requestedFile !== null && loadDraftNames().includes(requestedFile) ? requestedFile : null;
 
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isAltPalette, setIsAltPalette] = useState(false);
@@ -66,7 +71,7 @@ const Viewer = () => {
   const [result, setResult] = useState<LoadResult | null>(null);
 
   useEffect(() => {
-    if (zipMarkdown !== null || !SAFE_FILE_PATH.test(file)) return;
+    if (zipMarkdown !== null || draftName !== null || !SAFE_FILE_PATH.test(file)) return;
 
     const controller = new AbortController();
 
@@ -86,11 +91,16 @@ const Viewer = () => {
       });
 
     return () => controller.abort();
-  }, [file, zipMarkdown]);
+  }, [file, zipMarkdown, draftName]);
 
   // エディタで編集した md は、元のファイルとは別に保存して、反映する
   const originalMarkdown =
-    zipMarkdown ?? (result?.status === "ready" && result.file === file ? result.markdown : null);
+    zipMarkdown ??
+    (draftName !== null
+      ? DRAFT_TEMPLATE
+      : result?.status === "ready" && result.file === file
+        ? result.markdown
+        : null);
   const markdownScope = bundle && zipMarkdownPath !== null ? `zip:${bundle.fileName}:${zipMarkdownPath}` : file;
   const markdownLive = useLiveText({
     storageKey: markdownEditKey(markdownScope),
@@ -161,7 +171,9 @@ const Viewer = () => {
 
   // 編集した md と Setting を、zip にして、ダウンロードする
   const handleDownload = () => {
-    const edits: Record<string, string> = { [zipMarkdownPath ?? file]: markdownLive.text };
+    // 作りかけ(file1)は、file1.md という名前で入れる
+    const markdownPath = zipMarkdownPath ?? (file.endsWith(".md") ? file : `${file}.md`);
+    const edits: Record<string, string> = { [markdownPath]: markdownLive.text };
     if (settingLive.isEdited) edits[`Settings/${settingName}.md`] = settingLive.text;
 
     downloadFile(buildEditedZip(bundle?.sourceFiles ?? {}, edits), "rendalize-edited.zip", "application/zip");
@@ -170,7 +182,9 @@ const Viewer = () => {
   if (zip.status === "loading") return <p>読み込み中...</p>;
 
   if (parsed === null) {
-    if (zipMarkdown === null && !SAFE_FILE_PATH.test(file)) return <p>file の指定が正しくありません</p>;
+    if (zipMarkdown === null && draftName === null && !SAFE_FILE_PATH.test(file)) {
+      return <p>file の指定が正しくありません</p>;
+    }
     if (result?.file === file && result.status === "error") return <p>{result.message}</p>;
     return <p>読み込み中...</p>;
   }
@@ -183,6 +197,7 @@ const Viewer = () => {
         <SlideMode
           parsed={parsed}
           onOpenEditor={openEditor}
+          draftName={draftName}
           altPalette={
             setting.theme.altColorPalette
               ? { isActive: isAltPalette, toggle: () => setIsAltPalette((current) => !current) }
@@ -190,9 +205,9 @@ const Viewer = () => {
           }
         />
       ) : (
-        <WebMode parsed={parsed} onOpenEditor={openEditor} />
+        <WebMode parsed={parsed} onOpenEditor={openEditor} draftName={draftName} />
       )}
-      <ZipStatusBar isAlertsOnly={mode !== "slide"} />
+      {mode !== "slide" && <ZipStatusBar isAlertsOnly />}
       <EffectsLayer keys={setting.keys} />
 
       {isEditorOpen && (
