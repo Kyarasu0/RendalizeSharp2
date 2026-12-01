@@ -1,0 +1,156 @@
+.backdrop {
+    /* バックグラウンド設定 */
+    /* 画面全体を暗くする(パレットではなく、半透明の黒) */
+    background-color: rgb(0 0 0 / 0.55);
+
+    /* 要素配置設定 */
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+
+    /* 配置基準設定 */
+    align-items: center;
+    justify-content: center;
+
+    /* 余白設定 */
+    padding: var(--space-medium);
+}
+
+.dialog {
+    /* 大きさ設定 */
+    width: min(36rem, 100%);
+    max-height: 100%;
+
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface);
+
+    /* 要素配置設定 */
+    display: flex;
+    position: relative;
+    flex-direction: column;
+
+    /* 余白設定 */
+    padding: var(--space-large);
+    gap: var(--space-medium);
+
+    /* 文字設定 */
+    color: var(--color-text);
+
+    /* 装飾設定 */
+    border: 1px solid var(--color-border);
+    border-top: 0.5rem solid var(--project-color);
+    border-radius: var(--radius-medium);
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.35);
+    overflow-y: auto;
+}
+
+.closeButton {
+    /* バックグラウンド設定 */
+    background: none;
+
+    /* 要素配置設定 */
+    display: inline-flex;
+    position: absolute;
+    top: var(--space-small);
+    right: var(--space-small);
+
+    /* 余白設定 */
+    padding: 0.4rem;
+
+    /* 文字設定 */
+    color: var(--color-text-muted);
+
+    /* 装飾設定 */
+    border: none;
+    cursor: pointer;
+}
+
+.closeButton svg {
+    /* 大きさ設定 */
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.header {
+    /* 要素配置設定 */
+    display: flex;
+
+    /* 配置基準設定 */
+    align-items: center;
+
+    /* 余白設定 */
+    gap: var(--space-medium);
+}
+
+.icon {
+    /* 大きさ設定 */
+    width: 4.5rem;
+    height: 4.5rem;
+    flex: 0 0 auto;
+
+    /* 装飾設定 */
+    border-radius: 0.75rem;
+    object-fit: cover;
+}
+
+.headings {
+    /* 要素配置設定 */
+    display: flex;
+    flex-direction: column;
+
+    /* 余白設定 */
+    gap: 0.3rem;
+}
+
+.name {
+    /* 余白設定 */
+    margin: 0;
+
+    /* 文字設定 */
+    font-size: var(--font-size-heading);
+    overflow-wrap: anywhere;
+}
+
+.date {
+    /* 文字設定 */
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-small);
+}
+
+.summary {
+    /* 余白設定 */
+    margin: 0;
+
+    /* 文字設定 */
+    font-size: var(--font-size-body);
+    line-height: 1.7;
+}
+
+.details {
+    /* 要素配置設定 */
+    display: grid;
+    grid-template-columns: max-content 1fr;
+
+    /* 余白設定 */
+    margin: 0;
+    gap: var(--space-small) var(--space-medium);
+
+    /* 文字設定 */
+    font-size: var(--font-size-small);
+}
+
+.details dt {
+    /* 文字設定 */
+    color: var(--color-text-muted);
+    font-weight: 700;
+}
+
+.details dd {
+    /* 余白設定 */
+    margin: 0;
+
+    /* 文字設定 */
+    overflow-wrap: anywhere;
+}
