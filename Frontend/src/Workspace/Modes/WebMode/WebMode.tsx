@@ -2,7 +2,6 @@ import { useTheme } from "../../../Core/Contexts/ThemeContext";
 import { BackgroundsRegistry } from "../../../Core/Registries/BackgroundsRegistry";
 import { HeadersRegistry } from "../../../Core/Registries/HeadersRegistry";
 import type { ParsedMarkdown } from "../../../Core/Types";
-import { EditorButton } from "../../Components/1-Atoms/09-EditorButton/EditorButton";
 import { SlideFace } from "../../Components/3-Organisms/12-SlideFace/SlideFace";
 import { ScaledSlide } from "../../Components/3-Organisms/13-ScaledSlide/ScaledSlide";
 import { parseSpecOrName } from "../../Functions/Markdown/parseSpec";
@@ -27,15 +26,20 @@ export const WebMode = ({ parsed, onOpenEditor }: Props) => {
   const serviceName = parsed.meta.serviceName ?? setting.page.serviceName ?? DEFAULT_SERVICE_NAME;
   const pageCount = parsed.pages.length;
 
-  // タイトルのあるページを、ヘッダーのメニューにする
-  const sections = parsed.pages.flatMap((page, index) =>
+  // タイトルのあるページを、ヘッダーのメニューにする。
+  // タイトルが1つもないときは、「ページ 1」のように番号で並べる(ページが1つだけなら、メニューは出さない)
+  const titledSections = parsed.pages.flatMap((page, index) =>
     page.title === null ? [] : [{ id: `page-${index + 1}`, title: page.title }],
   );
+  const sections =
+    titledSections.length > 0 || parsed.pages.length <= 1
+      ? titledSections
+      : parsed.pages.map((_, index) => ({ id: `page-${index + 1}`, title: `ページ ${index + 1}` }));
 
   return (
     <div id="top" className={styles.webMode}>
       {BackgroundComponent && <BackgroundComponent props={backgroundSpec.props} />}
-      {HeaderComponent && <HeaderComponent serviceName={serviceName} sections={sections} />}
+      {HeaderComponent && <HeaderComponent serviceName={serviceName} sections={sections} onOpenEditor={onOpenEditor} />}
 
       <main className={styles.pages}>
         {parsed.pages.map((page, index) => (
@@ -51,7 +55,6 @@ export const WebMode = ({ parsed, onOpenEditor }: Props) => {
         ))}
       </main>
 
-      <EditorButton onClick={onOpenEditor} />
     </div>
   );
 };

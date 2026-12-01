@@ -3,11 +3,16 @@ import { useZip } from "../../../../Core/Contexts/ZipContext";
 import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
 import styles from "./ZipStatusBar.module.css";
 
-// 画面の左下に、いつも出る帯。
+interface Props {
+  // 確認と、読み込めなかった理由だけを出す(Web モードは、zip の操作をヘッダーに置くので、帯は出さない)
+  isAlertsOnly?: boolean;
+}
+
+// 画面の左下に出る帯(スライドモード)。
 //   zip を使っていないとき: zip をアップロードするボタン
 //   コードを含む zip を選んだとき: 読み込んでよいかの確認
 //   zip を使っているとき: 使っている zip の名前(紹介ページへ戻る、クリア)
-export const ZipStatusBar = () => {
+export const ZipStatusBar = ({ isAlertsOnly = false }: Props) => {
   const zip = useZip();
   const { bundle, clear } = zip;
 
@@ -26,6 +31,14 @@ export const ZipStatusBar = () => {
         </button>
       </div>
     );
+  }
+
+  if (isAlertsOnly) {
+    return zip.message ? (
+      <div className={styles.bareBar} role="alert" data-print="hide">
+        <span className={styles.errors}>{zip.message}</span>
+      </div>
+    ) : null;
   }
 
   if (!bundle) {
