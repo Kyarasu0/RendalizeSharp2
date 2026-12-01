@@ -24,6 +24,8 @@ export interface ZipState {
   updateCode: (path: string, text: string) => Promise<void>;
   // 画像などのファイルを、zip に足す(zip がないときは、新しく作る)
   addAsset: (path: string, bytes: Uint8Array) => Promise<void>;
+  // 白紙に近い状態から、新しい資料(zip)を作る(いまの zip は、置き換わる)
+  createNew: () => Promise<void>;
 }
 
 export const ZipContext = createContext<ZipState | null>(null);

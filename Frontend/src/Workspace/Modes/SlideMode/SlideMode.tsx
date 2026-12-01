@@ -28,6 +28,7 @@ import { shouldShowPageNumber } from "../../Functions/Slide/pageNumber";
 import { parseSpecOrName } from "../../Functions/Markdown/parseSpec";
 import { RotateHint } from "../../Components/1-Atoms/11-RotateHint/RotateHint";
 import { FitBox } from "../../Components/1-Atoms/10-FitBox/FitBox";
+import { ZipStatusBar } from "../../Components/3-Organisms/07-ZipStatusBar/ZipStatusBar";
 import styles from "./SlideMode.module.css";
 
 interface Props {
@@ -111,10 +112,20 @@ export const SlideMode = ({ parsed, onOpenEditor, altPalette }: Props) => {
     }
   };
 
+  // スライドの枠(縦横比のとおりの大きさ。画面の中央に置く。枠の外は、黒く塗る)
+  const frameWidth = slideSize.width * scale;
+  const frameHeight = slideSize.height * scale;
+  const frameStyle: CSSProperties = {
+    width: frameWidth,
+    height: frameHeight,
+    left: (viewport.width - frameWidth) / 2,
+    top: (viewport.height - frameHeight) / 2,
+  };
+
   const canvasStyle: CSSProperties = {
     width: slideSize.width,
     height: slideSize.height,
-    transform: `translate(-50%, -50%) scale(${scale})`,
+    transform: `scale(${scale})`,
   };
 
   const page = (
@@ -133,43 +144,48 @@ export const SlideMode = ({ parsed, onOpenEditor, altPalette }: Props) => {
       <style>{buildPageStyle(slideSize)}</style>
 
       <div className={styles.slideMode}>
-        {BackgroundComponent && <BackgroundComponent props={backgroundSpec.props} />}
+        {/* 枠の中に、背景、スライド、ページ番号、リモコン、zip のボタンを入れる(枠の外は、黒) */}
+        <div className={styles.frame} style={frameStyle}>
+          {BackgroundComponent && <BackgroundComponent props={backgroundSpec.props} />}
 
-        <div className={styles.canvas} style={canvasStyle}>
-          {TransitionComponent ? (
-            <TransitionComponent trigger={currentIndex}>{page}</TransitionComponent>
-          ) : (
-            page
+          <div className={styles.canvas} style={canvasStyle}>
+            {TransitionComponent ? (
+              <TransitionComponent trigger={currentIndex}>{page}</TransitionComponent>
+            ) : (
+              page
+            )}
+
+            {shouldShowPageNumber(setting.slide, currentIndex) && (
+              <div className={styles.pageNumber}>
+                <PageNumber
+                  current={currentIndex + 1}
+                  total={pageCount}
+                  size={setting.slide.pageNumberSize ?? DEFAULT_PAGE_NUMBER_SIZE}
+                />
+              </div>
+            )}
+          </div>
+
+          {RemoteComponent && (
+            <RemoteComponent
+              onPrevious={() => setPageIndex(applySlideCommand(currentIndex, { kind: "move", delta: -1 }, pageCount))}
+              onNext={() => setPageIndex(applySlideCommand(currentIndex, { kind: "move", delta: 1 }, pageCount))}
+              onOpenEditor={onOpenEditor}
+              onExportPdf={handleExportPdf}
+              onExportPptx={() => void handleExportPptx()}
+              isExporting={isExporting}
+              cursorOptions={cursorOptions}
+              cursorName={activeCursorName}
+              onSelectCursor={(name) => setCursorIndex(name === null ? -1 : cursorOptions.indexOf(name))}
+              onToggleAltPalette={altPalette?.toggle ?? null}
+              isAltPalette={altPalette?.isActive ?? false}
+              currentIndex={currentIndex}
+              pageCount={pageCount}
+            />
           )}
 
-          {shouldShowPageNumber(setting.slide, currentIndex) && (
-            <div className={styles.pageNumber}>
-              <PageNumber
-                current={currentIndex + 1}
-                total={pageCount}
-                size={setting.slide.pageNumberSize ?? DEFAULT_PAGE_NUMBER_SIZE}
-              />
-            </div>
-          )}
+          <ZipStatusBar onOpenEditor={onOpenEditor} />
         </div>
-
-        {RemoteComponent && (
-          <RemoteComponent
-            onPrevious={() => setPageIndex(applySlideCommand(currentIndex, { kind: "move", delta: -1 }, pageCount))}
-            onNext={() => setPageIndex(applySlideCommand(currentIndex, { kind: "move", delta: 1 }, pageCount))}
-            onOpenEditor={onOpenEditor}
-            onExportPdf={handleExportPdf}
-            onExportPptx={() => void handleExportPptx()}
-            isExporting={isExporting}
-            cursorOptions={cursorOptions}
-            cursorName={activeCursorName}
-            onSelectCursor={(name) => setCursorIndex(name === null ? -1 : cursorOptions.indexOf(name))}
-            onToggleAltPalette={altPalette?.toggle ?? null}
-            isAltPalette={altPalette?.isActive ?? false}
-            currentIndex={currentIndex}
-            pageCount={pageCount}
-          />
-        )}
 
         {CursorComponent && <CursorComponent />}
 

@@ -1,15 +1,18 @@
 import { FileArchive } from "lucide-react";
 import { useZip } from "../../../../Core/Contexts/ZipContext";
+import { ZipNewButton } from "../../1-Atoms/14-ZipNewButton/ZipNewButton";
 import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
 import styles from "./ZipHeaderControls.module.css";
 
 interface Props {
   // 狭い場所では、ボタンの文字と zip の名前を隠す
   isCompact?: boolean;
+  // 新規作成したあとに呼ぶ(エディタを開く)
+  onCreated: () => void;
 }
 
-// ヘッダーに置く、zip の操作(使っている zip の名前とクリア、アップロード)
-export const ZipHeaderControls = ({ isCompact = false }: Props) => {
+// ヘッダーに置く、zip の操作(使っている zip の名前とクリア、新規作成、アップロード)
+export const ZipHeaderControls = ({ isCompact = false, onCreated }: Props) => {
   const { bundle, clear } = useZip();
 
   return (
@@ -29,6 +32,7 @@ export const ZipHeaderControls = ({ isCompact = false }: Props) => {
         </span>
       )}
 
+      <ZipNewButton isCompact={isCompact} onCreated={onCreated} />
       <ZipUploadButton isCompact={isCompact} />
     </>
   );

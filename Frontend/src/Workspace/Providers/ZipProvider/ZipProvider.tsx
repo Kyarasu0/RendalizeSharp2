@@ -32,6 +32,10 @@ interface PendingData {
 // 画像だけを足して、zip を新しく作るときの名前
 const DEFAULT_ZIP_NAME = "rendalize-materials.zip";
 
+// 新規作成するときの、最初の md(最小限の骨組み)
+const NEW_MARKDOWN = "setting: Standard\n===\n#+ 新しい資料\n# ここに書きます\n";
+const NEW_ZIP_NAME = "new-document.zip";
+
 const toMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 // アップロードした zip を、読み込み、保存し、クリアできるようにする
@@ -232,9 +236,23 @@ export const ZipProvider = ({ children }: Props) => {
     [activate],
   );
 
+  // 新しい資料を作る(index.md だけの zip。保存もする)
+  const createNew = useCallback(async () => {
+    pendingRef.current = null;
+    const files = { "index.md": strToU8(NEW_MARKDOWN) };
+
+    await activate(NEW_ZIP_NAME, classifyZip(files), true);
+
+    try {
+      await saveZip({ fileName: NEW_ZIP_NAME, bytes: zipSync(files), isTrusted: false });
+    } catch (error) {
+      console.warn("zip を保存できませんでした", error);
+    }
+  }, [activate]);
+
   const value = useMemo<ZipState>(
-    () => ({ ...snapshot, upload, confirmPending, cancelPending, clear, updateCode, addAsset }),
-    [snapshot, upload, confirmPending, cancelPending, clear, updateCode, addAsset],
+    () => ({ ...snapshot, upload, confirmPending, cancelPending, clear, updateCode, addAsset, createNew }),
+    [snapshot, upload, confirmPending, cancelPending, clear, updateCode, addAsset, createNew],
   );
 
   return (

@@ -192,7 +192,7 @@ const Viewer = () => {
       ) : (
         <WebMode parsed={parsed} onOpenEditor={openEditor} />
       )}
-      <ZipStatusBar isAlertsOnly={mode !== "slide"} />
+      {mode !== "slide" && <ZipStatusBar isAlertsOnly />}
       <EffectsLayer keys={setting.keys} />
 
       {isEditorOpen && (

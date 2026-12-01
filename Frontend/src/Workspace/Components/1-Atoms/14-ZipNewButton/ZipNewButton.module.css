@@ -1,0 +1,75 @@
+.button,
+.largeButton {
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface);
+
+    /* 要素配置設定 */
+    display: inline-flex;
+
+    /* 配置基準設定 */
+    align-items: center;
+
+    /* 余白設定 */
+    padding: 0.3em 1em;
+    gap: 0.4em;
+
+    /* 文字設定 */
+    color: var(--color-primary);
+    font: inherit;
+    font-size: var(--font-size-small);
+    font-weight: 700;
+    white-space: nowrap;
+
+    /* 装飾設定 */
+    border: 1.5px solid var(--color-primary);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.button:hover,
+.largeButton:hover {
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface-muted);
+}
+
+/* 縦幅を大きくした形 */
+.largeButton {
+    /* 大きさ設定 */
+    min-height: 3rem;
+
+    /* 余白設定 */
+    padding: 0.7em 1.5em;
+    gap: 0.6em;
+
+    /* 文字設定 */
+    font-size: var(--font-size-body);
+
+    /* 装飾設定 */
+    box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.2);
+}
+
+.largeButton .icon {
+    /* 大きさ設定 */
+    width: 1.3em;
+    height: 1.3em;
+}
+
+.icon {
+    /* 大きさ設定 */
+    width: 1.1em;
+    height: 1.1em;
+}
+
+/* 見えなくても、読み上げには残す */
+.hiddenLabel {
+    /* 大きさ設定 */
+    width: 1px;
+    height: 1px;
+
+    /* 要素配置設定 */
+    position: absolute;
+
+    /* 装飾設定 */
+    overflow: hidden;
+    clip-path: inset(50%);
+}

@@ -1,18 +1,21 @@
 import { FileArchive, TriangleAlert } from "lucide-react";
 import { useZip } from "../../../../Core/Contexts/ZipContext";
+import { ZipNewButton } from "../../1-Atoms/14-ZipNewButton/ZipNewButton";
 import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
 import styles from "./ZipStatusBar.module.css";
 
 interface Props {
   // 確認と、読み込めなかった理由だけを出す(Web モードは、zip の操作をヘッダーに置くので、帯は出さない)
   isAlertsOnly?: boolean;
+  // 新規作成したあとに呼ぶ(エディタを開く)
+  onOpenEditor?: () => void;
 }
 
 // 画面の左下に出る帯(スライドモード)。
 //   zip を使っていないとき: zip をアップロードするボタン
 //   コードを含む zip を選んだとき: 読み込んでよいかの確認
 //   zip を使っているとき: 使っている zip の名前(紹介ページへ戻る、クリア)
-export const ZipStatusBar = ({ isAlertsOnly = false }: Props) => {
+export const ZipStatusBar = ({ isAlertsOnly = false, onOpenEditor }: Props) => {
   const zip = useZip();
   const { bundle, clear } = zip;
 
@@ -45,6 +48,7 @@ export const ZipStatusBar = ({ isAlertsOnly = false }: Props) => {
     return (
       <div className={styles.bareBar} data-print="hide">
         <ZipUploadButton isLarge />
+        {onOpenEditor && <ZipNewButton isLarge onCreated={onOpenEditor} />}
 
         {zip.message && <span className={styles.errors}>{zip.message}</span>}
       </div>

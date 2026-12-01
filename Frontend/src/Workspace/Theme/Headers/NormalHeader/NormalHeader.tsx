@@ -41,7 +41,7 @@ export const NormalHeader = ({ serviceName, sections, onOpenEditor }: HeaderProp
       </a>
 
       <div className={styles.actions}>
-        <ZipHeaderControls isCompact={isNarrow} />
+        <ZipHeaderControls isCompact={isNarrow} onCreated={onOpenEditor} />
 
         <button type="button" className={styles.iconButton} aria-label="エディタを開く" onClick={onOpenEditor}>
           <Pencil aria-hidden="true" />
