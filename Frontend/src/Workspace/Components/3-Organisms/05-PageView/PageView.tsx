@@ -12,15 +12,15 @@ import styles from "./PageView.module.css";
 interface Props {
   page: Page;
   id: string;
-  // スライドモードでは、Title がなくても、Title の場所を確保する
-  shouldReserveTitleSpace?: boolean;
+  // スライドモードで、ページ番号を出すときは、下に、ページ番号の場所を空ける
+  shouldReserveFooterSpace?: boolean;
 }
 
 const FALLBACK_LAYOUT_NAME = "columns";
 const FALLBACK_CARD_NAME = "NormalCard";
 
 // md の1ページを、Title、Layout、領域のカードで描く
-export const PageView = ({ page, id, shouldReserveTitleSpace = false }: Props) => {
+export const PageView = ({ page, id, shouldReserveFooterSpace = false }: Props) => {
   const { setting } = useTheme();
   const registry = useContentComponents();
   const regionCount = page.regions.length;
@@ -64,14 +64,15 @@ export const PageView = ({ page, id, shouldReserveTitleSpace = false }: Props) =
     );
   });
 
-  // \Page(title=hidden) のページは、Title の場所もなくして、全面を使う
-  const isTitleHidden = page.options.title === "hidden";
-  const hasTitleBand = !isTitleHidden && (page.title !== null || shouldReserveTitleSpace);
+  // Title があるページだけ、上に Title の場所を空ける。
+  // \Layout(..., title=hidden) か \Page(title=hidden) と書くと、Title があっても出さない
+  const isTitleHidden = page.layout?.options.title === "hidden" || page.options.title === "hidden";
+  const hasTitleBand = page.title !== null && !isTitleHidden;
 
   return (
     <section id={id} className={styles.page}>
       {hasTitleBand && (
-        <div className={shouldReserveTitleSpace ? styles.reservedTitleBand : styles.titleBand}>
+        <div className={styles.titleBand}>
           {page.title !== null && TitleComponent && <TitleComponent>{page.title}</TitleComponent>}
         </div>
       )}
@@ -83,6 +84,8 @@ export const PageView = ({ page, id, shouldReserveTitleSpace = false }: Props) =
           regions
         )}
       </div>
+
+      {shouldReserveFooterSpace && <div className={styles.footerBand} />}
     </section>
   );
 };

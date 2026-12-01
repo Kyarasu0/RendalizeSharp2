@@ -1,0 +1,38 @@
+.layer {
+    /* 要素配置設定 */
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    overflow: hidden;
+
+    /* 装飾設定 */
+    pointer-events: none;
+}
+
+.spark {
+    /* 大きさ設定 */
+    width: 1.4rem;
+    height: 1.4rem;
+
+    /* 要素配置設定 */
+    position: absolute;
+    transform: translate(-50%, -50%);
+
+    /* 文字設定 */
+    color: var(--color-accent);
+
+    /* アニメーション設定 */
+    animation: sparkle 0.7s ease-out forwards;
+}
+
+@keyframes sparkle {
+    from {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(-50%, -80%) scale(0.2) rotate(120deg);
+    }
+}

@@ -75,6 +75,13 @@ export interface RemoteProps {
   onExportPdf: () => void;
   onExportPptx: () => void;
   isExporting: boolean;
+  // カーソルの選択。cursorOptions は選べる名前の一覧(空なら、選ぶ部品を出さない)、cursorName はいま使っている名前(なしは null)
+  cursorOptions: string[];
+  cursorName: string | null;
+  onSelectCursor: (name: string | null) => void;
+  // 明暗の切り替え(切り替え先のパレットがないときは null)
+  onToggleAltPalette: (() => void) | null;
+  isAltPalette: boolean;
   currentIndex: number;
   pageCount: number;
 }

@@ -1,0 +1,23 @@
+.dot {
+    /* 大きさ設定 */
+    width: 1rem;
+    height: 1rem;
+    margin: -0.5rem 0 0 -0.5rem;
+
+    /* バックグラウンド設定 */
+    background-color: var(--color-red);
+
+    /* 要素配置設定 */
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 45;
+
+    /* 装飾設定 */
+    border-radius: 50%;
+    box-shadow:
+        0 0 0.6rem 0.2rem var(--color-red),
+        0 0 1.6rem 0.6rem var(--color-red);
+    opacity: 0;
+    pointer-events: none;
+}

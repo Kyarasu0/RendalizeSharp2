@@ -1,0 +1,20 @@
+.glow {
+    /* 大きさ設定 */
+    width: 8rem;
+    height: 8rem;
+    margin: -4rem 0 0 -4rem;
+
+    /* バックグラウンド設定 */
+    background: radial-gradient(circle, color-mix(in srgb, var(--color-primary) 55%, transparent), transparent 70%);
+
+    /* 要素配置設定 */
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 45;
+
+    /* 装飾設定 */
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+}

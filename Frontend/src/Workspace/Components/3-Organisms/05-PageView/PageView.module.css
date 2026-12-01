@@ -17,20 +17,18 @@
     margin: 0;
 }
 
-.reservedTitleBand {
+.footerBand {
     /* 大きさ設定 */
-    min-height: 4rem;
     flex: 0 0 auto;
-
-    /* 要素配置設定 */
-    display: flex;
-
-    /* 配置基準設定 */
-    align-items: center;
+    height: 1.75rem;
 }
 
 .body {
     /* 大きさ設定 */
     flex: 1 1 auto;
     min-height: 0;
+
+    /* その他 */
+    /* 領域を畳むかどうかは、画面ではなく、この枠の幅で決める(スライドは、画面が狭くても畳まない) */
+    container-type: inline-size;
 }

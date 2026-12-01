@@ -11,6 +11,8 @@
 | header | NormalHeader |
 | remote | NormalRemote |
 | transition | Fade |
+| cursor | TapRipple, Laser, Marker |
+| altColorPalette | Cyber |
 
 ## slide
 | 項目 | 値 |

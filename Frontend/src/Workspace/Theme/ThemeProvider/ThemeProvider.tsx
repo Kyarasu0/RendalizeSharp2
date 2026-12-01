@@ -19,6 +19,8 @@ import styles from "./ThemeProvider.module.css";
 
 interface Props {
   setting: Setting;
+  // true のとき、Setting の altColorPalette(明暗の切り替え先)の色を使う
+  isAltPalette?: boolean;
   children: ReactNode;
 }
 
@@ -36,7 +38,7 @@ const pickPalette = (
   return registry[FALLBACK_PALETTE_NAME] ?? {};
 };
 
-export const ThemeProvider = ({ setting, children }: Props) => {
+export const ThemeProvider = ({ setting, isAltPalette = false, children }: Props) => {
   // zip のパレットは、組み込みのパレットと同じ名前なら、zip のものを使う
   const zipBundle = useOptionalZip()?.bundle ?? null;
 
@@ -52,11 +54,15 @@ export const ThemeProvider = ({ setting, children }: Props) => {
   const theme = useMemo<Theme>(
     () => ({
       setting,
-      colorPalette: pickPalette(palettes.color, setting.theme.colorPalette, "colorPalette"),
+      colorPalette: pickPalette(
+        palettes.color,
+        isAltPalette && setting.theme.altColorPalette ? setting.theme.altColorPalette : setting.theme.colorPalette,
+        "colorPalette",
+      ),
       fontPalette: pickPalette(palettes.font, setting.theme.fontPalette, "fontPalette"),
       fontSizePalette: pickPalette(palettes.fontSize, setting.theme.fontSizePalette, "fontSizePalette"),
     }),
-    [setting, palettes],
+    [setting, palettes, isAltPalette],
   );
 
   // パレットを、CSS 変数にして、部品へ渡す

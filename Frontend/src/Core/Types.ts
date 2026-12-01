@@ -9,6 +9,8 @@ export type Props = Record<string, string>;
 export interface PageLayout {
   name: string;
   ratios: string[];
+  // 名前つきの引数(title=hidden など)
+  options: Props;
 }
 
 // 領域(`---` で区切られた1区画)

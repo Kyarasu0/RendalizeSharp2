@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applySlideCommand, resolveSlideKey } from "./moveSlide";
 import { parseAspectRatio } from "./parseAspectRatio";
+import { shouldShowPageNumber } from "./pageNumber";
 
 describe("parseAspectRatio", () => {
   it("16:9 や 4:3 を読む", () => {
@@ -50,5 +51,23 @@ describe("applySlideCommand", () => {
 
   it("ページが0のときも、0 を返す", () => {
     expect(applySlideCommand(0, { kind: "move", delta: 1 }, 0)).toBe(0);
+  });
+});
+
+describe("shouldShowPageNumber", () => {
+  it("pageNumber が on のとき、出す", () => {
+    expect(shouldShowPageNumber({ pageNumber: "on" }, 0)).toBe(true);
+    expect(shouldShowPageNumber({ pageNumber: "on" }, 3)).toBe(true);
+  });
+
+  it("pageNumber が on でないとき、出さない", () => {
+    expect(shouldShowPageNumber({}, 1)).toBe(false);
+    expect(shouldShowPageNumber({ pageNumber: "off" }, 1)).toBe(false);
+  });
+
+  it("pageNumberOnFirstPage が off のとき、最初のページだけ出さない", () => {
+    const setting = { pageNumber: "on", pageNumberOnFirstPage: "off" };
+    expect(shouldShowPageNumber(setting, 0)).toBe(false);
+    expect(shouldShowPageNumber(setting, 1)).toBe(true);
   });
 });

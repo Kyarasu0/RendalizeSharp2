@@ -1,4 +1,4 @@
-import { CircleCheck } from "lucide-react";
+import { SquareCheck } from "lucide-react";
 import type { ContentComponentProps } from "../../../../Core/ComponentTypes";
 import styles from "./CheckList.module.css";
 
@@ -7,7 +7,7 @@ export const CheckList = ({ items }: ContentComponentProps) => (
   <ul className={styles.checkList}>
     {(items ?? []).map((item, index) => (
       <li key={index} className={styles.item}>
-        <CircleCheck className={styles.icon} aria-hidden="true" />
+        <SquareCheck className={styles.icon} aria-hidden="true" />
         <span>{item}</span>
       </li>
     ))}
