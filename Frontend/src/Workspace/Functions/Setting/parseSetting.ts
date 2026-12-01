@@ -49,6 +49,7 @@ const toLineRules = (rows: TableRow[] = []): LineRule[] =>
       marker: withTrailingSpace(row.cells[0]),
       component: row.cells[1],
       group: isEnabled(row.cells[2]),
+      props: parseArguments(row.cells[3] ?? "").named,
     };
   });
 

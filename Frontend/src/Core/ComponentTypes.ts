@@ -4,6 +4,8 @@ import type { Props } from "./Types";
 // md から呼べるコンポーネント(Paragraph、Marker、CheckList、NormalCard など)
 export interface ContentComponentProps {
   props: Props;
+  // 中身の文字だけ(:Rocket: の Rocket のように、名前として使うとき)
+  text: string;
   children: ReactNode;
   // 行頭型の記号でまとめた、複数の行(リストなど)
   items: ReactNode[] | null;

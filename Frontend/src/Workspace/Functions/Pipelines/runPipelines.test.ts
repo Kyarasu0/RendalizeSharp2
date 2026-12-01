@@ -3,9 +3,10 @@ import type { LineRule, WrapRule } from "../../../Core/Types";
 import { runPipelines } from "./runPipelines";
 
 const lineRules: LineRule[] = [
-  { marker: "# ", component: "LineTitle", group: false },
-  { marker: "## ", component: "SubTitle", group: false },
-  { marker: "- ", component: "CheckList", group: true },
+  { marker: "# ", component: "LineTitle", group: false, props: {} },
+  { marker: "## ", component: "SubTitle", group: false, props: {} },
+  { marker: "- ", component: "CheckList", group: true, props: {} },
+  { marker: "+ ", component: "IconList", group: true, props: { icon: "Rocket" } },
 ];
 
 const wrapRules: WrapRule[] = [
@@ -31,6 +32,10 @@ describe("行頭型(line)", () => {
     const [list] = run("- A\n- B");
     expect(list).toMatchObject({ name: "CheckList" });
     expect(list.kind === "component" && list.items).toHaveLength(2);
+  });
+
+  it("記号ごとに決めた引数を、コンポーネントに渡す", () => {
+    expect(run("+ A\n+ B")).toMatchObject([{ name: "IconList", props: { icon: "Rocket" } }]);
   });
 
   it("空行で、まとまりを区切る", () => {

@@ -23,8 +23,9 @@ const SETTING = `# Setting: Standard
 ## line
 | 記号 | コンポーネント | まとめる |
 |---|---|---|
-| \`# \` | LineTitle | |
-| \`- \` | CheckList | ○ |
+| \`# \` | LineTitle | | |
+| \`- \` | CheckList | ○ | |
+| \`+ \` | IconList | ○ | icon=Rocket, color=red |
 
 ## wrap
 | 開始 | 終了 | コンポーネント | 引数 |
@@ -66,8 +67,9 @@ describe("parseSetting", () => {
 
   it("行頭型の記号と、まとめるかどうかを読む", () => {
     expect(setting.lineRules).toEqual([
-      { marker: "# ", component: "LineTitle", group: false },
-      { marker: "- ", component: "CheckList", group: true },
+      { marker: "# ", component: "LineTitle", group: false, props: {} },
+      { marker: "- ", component: "CheckList", group: true, props: {} },
+      { marker: "+ ", component: "IconList", group: true, props: { icon: "Rocket", color: "red" } },
     ]);
   });
 

@@ -52,7 +52,7 @@ export const PageView = ({ page, id, shouldReserveTitleSpace = false }: Props) =
       ComponentsRegistry[FALLBACK_CARD_NAME];
 
     return (
-      <CardComponent key={index} props={region.cardProps} items={null}>
+      <CardComponent key={index} props={region.cardProps} text="" items={null}>
         <RegionContent content={region.content} />
       </CardComponent>
     );

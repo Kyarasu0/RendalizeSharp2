@@ -117,7 +117,9 @@ export const runPipelines = (content: string, pipelineRules: PipelineRules): Con
   };
 
   const flushGroup = () => {
-    if (group) nodes.push(createComponentNode(group.rule.component, {}, [], group.items));
+    if (group) {
+      nodes.push(createComponentNode(group.rule.component, { ...group.rule.props }, [], group.items));
+    }
     group = null;
   };
 
@@ -183,7 +185,9 @@ export const runPipelines = (content: string, pipelineRules: PipelineRules): Con
     }
 
     flushGroup();
-    nodes.push(createComponentNode(match.rule.component, {}, parseInline(match.rest, rules)));
+    nodes.push(
+      createComponentNode(match.rule.component, { ...match.rule.props }, parseInline(match.rest, rules)),
+    );
   }
 
   // コードブロックが閉じられていないときは、そのまま残す
