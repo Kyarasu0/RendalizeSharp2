@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseArguments } from "./parseArguments";
 import { parseMarkdown } from "./parseMarkdown";
+import { parseSpec, parseSpecOrName, SpecError } from "./parseSpec";
 
 describe("parseArguments", () => {
   it("位置引数と名前つきの引数を分ける", () => {
@@ -86,5 +87,23 @@ describe("parseMarkdown", () => {
 
   it("空のページは捨てる", () => {
     expect(parseMarkdown("# A\n===\n\n===\n# B").pages).toHaveLength(2);
+  });
+});
+
+describe("parseSpec", () => {
+  it("名前だけ、名前と引数のどちらも読む", () => {
+    expect(parseSpec("Aurora")).toEqual({ name: "Aurora", props: {} });
+    expect(parseSpec("ImageBackground(src=a.png, dim=40%)")).toEqual({
+      name: "ImageBackground",
+      props: { src: "a.png", dim: "40%" },
+    });
+  });
+
+  it("読めない書き方は、エラーにする", () => {
+    expect(() => parseSpec("1abc")).toThrow(SpecError);
+  });
+
+  it("parseSpecOrName は、読めないとき、書いたままの文字を名前にする", () => {
+    expect(parseSpecOrName("???")).toEqual({ name: "???", props: {} });
   });
 });
