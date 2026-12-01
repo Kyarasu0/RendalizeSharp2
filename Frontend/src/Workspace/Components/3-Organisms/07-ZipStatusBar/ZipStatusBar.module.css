@@ -113,3 +113,23 @@
     /* 要素配置設定 */
     display: none;
 }
+
+/* ボタンだけのとき(外側の枠をつけない。ボタンの中にボタンがあるように見えるため) */
+.bareBar {
+    /* 要素配置設定 */
+    display: flex;
+    position: fixed;
+    bottom: var(--space-medium);
+    left: var(--space-medium);
+    z-index: 20;
+
+    /* 配置基準設定 */
+    align-items: center;
+
+    /* 余白設定 */
+    gap: var(--space-small);
+
+    /* 文字設定 */
+    color: var(--color-accent);
+    font-size: var(--font-size-small);
+}

@@ -20,9 +20,13 @@ const defaultStorage = (): StorageLike | null => {
 export const markdownEditKey = (scope: string): string => `md:${scope}`;
 export const settingEditKey = (settingName: string): string => `setting:${settingName}`;
 
+// 中身が空の編集は、編集として扱わない(空のまま復元されて、画面もエディタも白紙になるのを防ぐ)
+const isBlank = (text: string): boolean => text.trim() === "";
+
 export const loadEdit = (key: string, storage: StorageLike | null = defaultStorage()): string | null => {
   try {
-    return storage?.getItem(KEY_PREFIX + key) ?? null;
+    const saved = storage?.getItem(KEY_PREFIX + key) ?? null;
+    return saved === null || isBlank(saved) ? null : saved;
   } catch {
     return null;
   }
@@ -30,6 +34,11 @@ export const loadEdit = (key: string, storage: StorageLike | null = defaultStora
 
 export const saveEdit = (key: string, text: string, storage: StorageLike | null = defaultStorage()): void => {
   try {
+    if (isBlank(text)) {
+      storage?.removeItem(KEY_PREFIX + key);
+      return;
+    }
+
     storage?.setItem(KEY_PREFIX + key, text);
   } catch (error) {
     // 容量がいっぱいなどで保存できなくても、編集は続けられる

@@ -11,7 +11,8 @@
     flex-direction: column;
 
     /* 配置基準設定 */
-    justify-content: center;
+    /* はみ出すときは、上にはみ出さず、下に伸びる(縮める処理が、収める) */
+    justify-content: safe center;
 
     /* 余白設定 */
     padding: var(--space-large);

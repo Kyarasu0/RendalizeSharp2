@@ -16,7 +16,7 @@ interface Props {
 
 const DEFAULT_SERVICE_NAME = "Rendalize";
 
-// Web モード(ヘッダーの下に、スライドモードのスライドを、縦に並べる。見た目は、スライドと同じ)
+// Web モード(ヘッダーの下に、スライドモードのスライドを、縦に並べる。見た目は、スライドと同じ。ページ番号は出さない)
 export const WebMode = ({ parsed, onOpenEditor }: Props) => {
   const { setting } = useTheme();
   const backgroundSpec = parseSpecOrName(setting.theme.background);
@@ -40,7 +40,13 @@ export const WebMode = ({ parsed, onOpenEditor }: Props) => {
       <main className={styles.pages}>
         {parsed.pages.map((page, index) => (
           <ScaledSlide key={index} id={`page-${index + 1}`} size={slideSize}>
-            <SlideFace page={page} index={index} pageCount={pageCount} id={`web-page-${index + 1}`} />
+            <SlideFace
+              page={page}
+              index={index}
+              pageCount={pageCount}
+              id={`web-page-${index + 1}`}
+              shouldHidePageNumber
+            />
           </ScaledSlide>
         ))}
       </main>
