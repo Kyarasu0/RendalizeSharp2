@@ -3,8 +3,10 @@ import { BackgroundsRegistry } from "../../../Core/Registries/BackgroundsRegistr
 import { HeadersRegistry } from "../../../Core/Registries/HeadersRegistry";
 import type { ParsedMarkdown } from "../../../Core/Types";
 import { EditorButton } from "../../Components/1-Atoms/09-EditorButton/EditorButton";
-import { PageView } from "../../Components/3-Organisms/05-PageView/PageView";
+import { SlideFace } from "../../Components/3-Organisms/12-SlideFace/SlideFace";
+import { ScaledSlide } from "../../Components/3-Organisms/13-ScaledSlide/ScaledSlide";
 import { parseSpecOrName } from "../../Functions/Markdown/parseSpec";
+import { resolveSlideSize } from "../../Functions/Slide/slideSize";
 import styles from "./WebMode.module.css";
 
 interface Props {
@@ -14,14 +16,16 @@ interface Props {
 
 const DEFAULT_SERVICE_NAME = "Rendalize";
 
-// Web モード(ヘッダーの下に、全ページを縦に並べる)
+// Web モード(ヘッダーの下に、スライドモードのスライドを、縦に並べる。見た目は、スライドと同じ)
 export const WebMode = ({ parsed, onOpenEditor }: Props) => {
   const { setting } = useTheme();
   const backgroundSpec = parseSpecOrName(setting.theme.background);
   const BackgroundComponent = BackgroundsRegistry[backgroundSpec.name];
   const HeaderComponent = HeadersRegistry[setting.theme.header];
+  const slideSize = resolveSlideSize(setting.slide);
 
   const serviceName = parsed.meta.serviceName ?? setting.page.serviceName ?? DEFAULT_SERVICE_NAME;
+  const pageCount = parsed.pages.length;
 
   // タイトルのあるページを、ヘッダーのメニューにする
   const sections = parsed.pages.flatMap((page, index) =>
@@ -35,7 +39,9 @@ export const WebMode = ({ parsed, onOpenEditor }: Props) => {
 
       <main className={styles.pages}>
         {parsed.pages.map((page, index) => (
-          <PageView key={index} id={`page-${index + 1}`} page={page} />
+          <ScaledSlide key={index} id={`page-${index + 1}`} size={slideSize}>
+            <SlideFace page={page} index={index} pageCount={pageCount} id={`web-page-${index + 1}`} />
+          </ScaledSlide>
         ))}
       </main>
 
