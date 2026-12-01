@@ -130,7 +130,7 @@
     min-width: 0;
 
     /* 文字設定 */
-    font-size: var(--font-size-body);
+    font-size: var(--font-size-small);
     line-height: 1.4;
     overflow-wrap: anywhere;
 }
@@ -186,7 +186,7 @@
 
     /* 文字設定 */
     color: var(--color-text-muted);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--font-size-caption);
 }
 
