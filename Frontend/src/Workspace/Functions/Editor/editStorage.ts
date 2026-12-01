@@ -53,3 +53,20 @@ export const clearEdit = (key: string, storage: StorageLike | null = defaultStor
     // 消せなくても、困らない
   }
 };
+
+// 名前の先頭が同じ編集を、まとめて消す(zip をクリアするとき、その zip の編集を消す)
+export const clearEditsWithPrefix = (keyPrefix: string): void => {
+  try {
+    const storage = window.localStorage;
+    const targets: string[] = [];
+
+    for (let index = 0; index < storage.length; index += 1) {
+      const name = storage.key(index);
+      if (name !== null && name.startsWith(KEY_PREFIX + keyPrefix)) targets.push(name);
+    }
+
+    targets.forEach((name) => storage.removeItem(name));
+  } catch {
+    // 消せなくても、困らない
+  }
+};

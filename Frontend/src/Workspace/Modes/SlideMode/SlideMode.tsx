@@ -34,6 +34,8 @@ import styles from "./SlideMode.module.css";
 interface Props {
   parsed: ParsedMarkdown;
   onOpenEditor: () => void;
+  // いま開いている、作りかけの名前(なければ null)
+  draftName: string | null;
   // 明暗の切り替え(切り替え先のパレットが Setting にないときは null)
   altPalette: { isActive: boolean; toggle: () => void } | null;
 }
@@ -41,7 +43,7 @@ interface Props {
 const DEFAULT_PAGE_NUMBER_SIZE = "small";
 
 // スライドモード(1ページずつ、固定キャンバスを画面に合わせて表示する)
-export const SlideMode = ({ parsed, onOpenEditor, altPalette }: Props) => {
+export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props) => {
   const { setting } = useTheme();
   const [pageIndex, setPageIndex] = useState(0);
   const [isExporting, setIsExporting] = useState(false);
@@ -184,7 +186,7 @@ export const SlideMode = ({ parsed, onOpenEditor, altPalette }: Props) => {
             />
           )}
 
-          <ZipStatusBar onOpenEditor={onOpenEditor} />
+          <ZipStatusBar onOpenEditor={onOpenEditor} draftName={draftName} />
         </div>
 
         {CursorComponent && <CursorComponent />}

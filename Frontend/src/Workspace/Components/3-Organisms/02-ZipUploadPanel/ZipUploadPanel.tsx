@@ -2,6 +2,7 @@ import type { ChangeEvent } from "react";
 import { TriangleAlert, Upload } from "lucide-react";
 import type { ContentComponentProps } from "../../../../Core/ComponentTypes";
 import { useZip } from "../../../../Core/Contexts/ZipContext";
+import { ConfirmButton } from "../../2-Molecules/10-ConfirmButton/ConfirmButton";
 import styles from "./ZipUploadPanel.module.css";
 
 const MAX_LISTED_CODE_FILES = 5;
@@ -35,9 +36,18 @@ export const ZipUploadPanel = ({ children }: ContentComponentProps) => {
         </label>
 
         {zip.bundle && (
-          <button type="button" className={styles.clearButton} onClick={() => void zip.clear()}>
-            クリア
-          </button>
+          <ConfirmButton
+            label="クリア"
+            className={styles.clearButton}
+            title="zip をクリアします"
+            message={
+              <>
+                zip「{zip.bundle.fileName}」をクリアします。エディタの「ダウンロード」で保存していない編集は、消えます。
+              </>
+            }
+            confirmLabel="クリアする"
+            onConfirm={() => void zip.clear()}
+          />
         )}
       </div>
 

@@ -41,6 +41,8 @@ export interface HeaderProps {
   sections: HeaderSection[];
   // エディタを開く(ヘッダーのボタンから)
   onOpenEditor: () => void;
+  // いま開いている、作りかけの名前(なければ null)
+  draftName: string | null;
 }
 
 export type HeaderComponent = ComponentType<HeaderProps>;

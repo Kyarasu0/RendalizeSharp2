@@ -9,6 +9,7 @@ import { classifyZip } from "../../Functions/Zip/classifyZip";
 import type { ZipContents } from "../../Functions/Zip/classifyZip";
 import { createModuleHost } from "../../Functions/Zip/moduleHost";
 import { readZip } from "../../Functions/Zip/readZip";
+import { clearEditsWithPrefix, markdownEditKey } from "../../Functions/Editor/editStorage";
 import { clearZip, loadZip, saveZip } from "../../Functions/Zip/zipStorage";
 
 interface Props {
@@ -31,10 +32,6 @@ interface PendingData {
 
 // 画像だけを足して、zip を新しく作るときの名前
 const DEFAULT_ZIP_NAME = "rendalize-materials.zip";
-
-// 新規作成するときの、最初の md(最小限の骨組み)
-const NEW_MARKDOWN = "setting: Standard\n===\n#+ 新しい資料\n# ここに書きます\n";
-const NEW_ZIP_NAME = "new-document.zip";
 
 const toMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
@@ -171,6 +168,9 @@ export const ZipProvider = ({ children }: Props) => {
   }, []);
 
   const clear = useCallback(async () => {
+    // ダウンロードしていない編集も、一緒に消える(この zip の md の編集)
+    if (fileNameRef.current !== null) clearEditsWithPrefix(markdownEditKey(`zip:${fileNameRef.current}:`));
+
     pendingRef.current = null;
     contentsRef.current = null;
     fileNameRef.current = null;
@@ -236,23 +236,9 @@ export const ZipProvider = ({ children }: Props) => {
     [activate],
   );
 
-  // 新しい資料を作る(index.md だけの zip。保存もする)
-  const createNew = useCallback(async () => {
-    pendingRef.current = null;
-    const files = { "index.md": strToU8(NEW_MARKDOWN) };
-
-    await activate(NEW_ZIP_NAME, classifyZip(files), true);
-
-    try {
-      await saveZip({ fileName: NEW_ZIP_NAME, bytes: zipSync(files), isTrusted: false });
-    } catch (error) {
-      console.warn("zip を保存できませんでした", error);
-    }
-  }, [activate]);
-
   const value = useMemo<ZipState>(
-    () => ({ ...snapshot, upload, confirmPending, cancelPending, clear, updateCode, addAsset, createNew }),
-    [snapshot, upload, confirmPending, cancelPending, clear, updateCode, addAsset, createNew],
+    () => ({ ...snapshot, upload, confirmPending, cancelPending, clear, updateCode, addAsset }),
+    [snapshot, upload, confirmPending, cancelPending, clear, updateCode, addAsset],
   );
 
   return (
