@@ -1,14 +1,14 @@
-.remote {
+.visibleRemote,
+.hiddenRemote {
     /* バックグラウンド設定 */
     background-color: var(--color-surface);
 
     /* 要素配置設定 */
     display: flex;
     position: fixed;
-    bottom: var(--space-medium);
-    left: 50%;
+    top: var(--space-medium);
+    right: var(--space-medium);
     z-index: 20;
-    transform: translateX(-50%);
 
     /* 配置基準設定 */
     align-items: center;
@@ -20,6 +20,19 @@
     /* 装飾設定 */
     border: 1px solid var(--color-border);
     border-radius: 999px;
+
+    /* アニメーション設定 */
+    transition: opacity 0.25s;
+}
+
+.visibleRemote {
+    /* 装飾設定 */
+    opacity: 1;
+}
+
+.hiddenRemote {
+    /* 装飾設定 */
+    opacity: 0;
 }
 
 .button {
