@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_SETTING_NAME, SettingsRegistry } from "./Core/Registries/SettingsRegistry";
 import type { ParsedMarkdown } from "./Core/Types";
 import { parseMarkdown } from "./Workspace/Functions/Markdown/parseMarkdown";
+import { SlideMode } from "./Workspace/Modes/SlideMode/SlideMode";
 import { WebMode } from "./Workspace/Modes/WebMode/WebMode";
 import { ThemeProvider } from "./Workspace/Theme/ThemeProvider/ThemeProvider";
 
@@ -15,7 +16,10 @@ type LoadResult =
   | { file: string; status: "error"; message: string };
 
 export const App = () => {
-  const file = new URLSearchParams(window.location.search).get("file") ?? DEFAULT_FILE;
+  const searchParams = new URLSearchParams(window.location.search);
+  const file = searchParams.get("file") ?? DEFAULT_FILE;
+  // ?mode=slide でスライドモード。それ以外は Web モード
+  const mode = searchParams.get("mode") === "slide" ? "slide" : "web";
   const [result, setResult] = useState<LoadResult | null>(null);
 
   useEffect(() => {
@@ -57,7 +61,11 @@ export const App = () => {
 
   return (
     <ThemeProvider setting={setting}>
-      <WebMode parsed={result.parsed} />
+      {mode === "slide" ? (
+        <SlideMode parsed={result.parsed} />
+      ) : (
+        <WebMode parsed={result.parsed} />
+      )}
     </ThemeProvider>
   );
 };
