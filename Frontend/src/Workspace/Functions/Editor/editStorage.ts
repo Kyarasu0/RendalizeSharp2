@@ -1,0 +1,46 @@
+// エディタで編集した md と Setting を、ブラウザに自動で保存する(元のファイルは書き換えない)
+
+export interface StorageLike {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+  removeItem: (key: string) => void;
+}
+
+const KEY_PREFIX = "rendalize:edit:";
+
+// localStorage が使えないとき(プライベートモードなど)は、保存しない
+const defaultStorage = (): StorageLike | null => {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+};
+
+export const markdownEditKey = (scope: string): string => `md:${scope}`;
+export const settingEditKey = (settingName: string): string => `setting:${settingName}`;
+
+export const loadEdit = (key: string, storage: StorageLike | null = defaultStorage()): string | null => {
+  try {
+    return storage?.getItem(KEY_PREFIX + key) ?? null;
+  } catch {
+    return null;
+  }
+};
+
+export const saveEdit = (key: string, text: string, storage: StorageLike | null = defaultStorage()): void => {
+  try {
+    storage?.setItem(KEY_PREFIX + key, text);
+  } catch (error) {
+    // 容量がいっぱいなどで保存できなくても、編集は続けられる
+    console.warn("編集を保存できませんでした", error);
+  }
+};
+
+export const clearEdit = (key: string, storage: StorageLike | null = defaultStorage()): void => {
+  try {
+    storage?.removeItem(KEY_PREFIX + key);
+  } catch {
+    // 消せなくても、困らない
+  }
+};

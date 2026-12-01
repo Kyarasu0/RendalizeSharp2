@@ -20,6 +20,8 @@ export interface ZipState {
   confirmPending: () => Promise<void>;
   cancelPending: () => void;
   clear: () => Promise<void>;
+  // zip の中のコードを書き換える(部品を作り直して、zip も保存し直す)
+  updateCode: (path: string, text: string) => Promise<void>;
 }
 
 export const ZipContext = createContext<ZipState | null>(null);
