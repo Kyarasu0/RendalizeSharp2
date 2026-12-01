@@ -1,3 +1,11 @@
+/* 間隔と角の丸みの基準(色、フォント、文字サイズは、パレットから CSS 変数になる) */
+:root {
+    --space-small: 0.5rem;
+    --space-medium: 1rem;
+    --space-large: 2rem;
+    --radius-medium: 0.75rem;
+}
+
 /* リセット */
 *,
 *::before,

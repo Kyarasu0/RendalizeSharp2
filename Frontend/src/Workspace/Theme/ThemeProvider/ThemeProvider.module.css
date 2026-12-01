@@ -1,0 +1,13 @@
+.theme {
+    /* 大きさ設定 */
+    width: 100%;
+    min-height: 100vh;
+
+    /* バックグラウンド設定 */
+    background-color: var(--color-background);
+
+    /* 文字設定 */
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--font-size-body);
+}
