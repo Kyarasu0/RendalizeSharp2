@@ -27,7 +27,6 @@ import { isScreenAspect, parseAspectRatio } from "../../Functions/Slide/parseAsp
 import { shouldShowPageNumber } from "../../Functions/Slide/pageNumber";
 import { parseSpecOrName } from "../../Functions/Markdown/parseSpec";
 import { RotateHint } from "../../Components/1-Atoms/11-RotateHint/RotateHint";
-import { FitBox } from "../../Components/1-Atoms/10-FitBox/FitBox";
 import { ZipStatusBar } from "../../Components/3-Organisms/07-ZipStatusBar/ZipStatusBar";
 import styles from "./SlideMode.module.css";
 
@@ -137,13 +136,11 @@ export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props
   };
 
   const page = (
-    <FitBox resetKey={`${currentIndex}:${parsed.pages.length}:${slideSize.height}`}>
-      <PageView
-        page={parsed.pages[currentIndex]}
-        id={`page-${currentIndex + 1}`}
-        shouldReserveFooterSpace={shouldShowPageNumber(setting.slide, currentIndex)}
-      />
-    </FitBox>
+    <PageView
+      page={parsed.pages[currentIndex]}
+      id={`page-${currentIndex + 1}`}
+      shouldReserveFooterSpace={shouldShowPageNumber(setting.slide, currentIndex)}
+    />
   );
 
   return (

@@ -532,6 +532,7 @@ pageNumber: on
 * `pageNumberSize` 番号の大きさ
 * `pageNumberOnFirstPage` `off` で先頭は番号なし
 * `defaultCard` 標準のカード
+* `titleSize` 題名の大きさ(文字サイズパレットの名前)
 * `defaultLayout` 標準の並べ方
 * `serviceName` Web の名前
 ===

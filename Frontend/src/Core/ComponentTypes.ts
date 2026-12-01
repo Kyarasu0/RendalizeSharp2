@@ -26,6 +26,8 @@ export type LayoutComponent = ComponentType<LayoutProps>;
 // Title
 export interface TitleProps {
   children: ReactNode;
+  // 題名の文字の大きさ(CSS の値。Setting の titleSize から決まる。なければ、部品の標準の大きさ)
+  size?: string;
 }
 
 export type TitleComponent = ComponentType<TitleProps>;

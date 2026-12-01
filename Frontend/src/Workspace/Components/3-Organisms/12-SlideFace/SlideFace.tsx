@@ -1,7 +1,6 @@
 import { useTheme } from "../../../../Core/Contexts/ThemeContext";
 import type { Page } from "../../../../Core/Types";
 import { shouldShowPageNumber } from "../../../Functions/Slide/pageNumber";
-import { FitBox } from "../../1-Atoms/10-FitBox/FitBox";
 import { PageNumber } from "../../1-Atoms/03-PageNumber/PageNumber";
 import { PageView } from "../05-PageView/PageView";
 import styles from "./SlideFace.module.css";
@@ -20,7 +19,7 @@ interface Props {
 const DEFAULT_PAGE_NUMBER_SIZE = "small";
 
 // スライド1枚の、背景を除いた中身(ページ本体と、ページ番号)。
-// 1枚に収まらないときは、縮めて収める。親が、スライドの大きさの枠を用意する
+// 1枚に収まらないときは、本文を縮めて収める(PageView が行う)。親が、スライドの大きさの枠を用意する
 export const SlideFace = ({ page, index, pageCount, id, shouldHidePageNumber = false }: Props) => {
   const { setting } = useTheme();
   const shouldShowNumber = !shouldHidePageNumber && shouldShowPageNumber(setting.slide, index);
@@ -28,9 +27,7 @@ export const SlideFace = ({ page, index, pageCount, id, shouldHidePageNumber = f
   return (
     <>
       <div className={styles.content}>
-        <FitBox resetKey={`${id}:${page.title}:${page.regions.length}`}>
-          <PageView page={page} id={id} shouldReserveFooterSpace={shouldShowNumber} />
-        </FitBox>
+        <PageView page={page} id={id} shouldReserveFooterSpace={shouldShowNumber} />
       </div>
 
       {shouldShowNumber && (

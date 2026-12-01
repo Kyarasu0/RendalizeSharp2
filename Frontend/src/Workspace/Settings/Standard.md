@@ -19,6 +19,7 @@ pageNumberSize: small
 
 ## page
 defaultCard: NormalCard
+titleSize: heading
 defaultLayout: columns
 serviceName: Rendalize
 

@@ -4,7 +4,9 @@ import { useContentComponents } from "../../../../Core/Contexts/useContentCompon
 import { LayoutsRegistry } from "../../../../Core/Registries/LayoutsRegistry";
 import { TitlesRegistry } from "../../../../Core/Registries/TitlesRegistry";
 import type { Page } from "../../../../Core/Types";
+import { resolvePaletteValue } from "../../../Functions/Palette/resolvePaletteValue";
 import { resolveRatios } from "../../../Functions/Layout/resolveRatios";
+import { FitBox } from "../../1-Atoms/10-FitBox/FitBox";
 import { ErrorBoundary } from "../../1-Atoms/08-ErrorBoundary/ErrorBoundary";
 import { RegionContent } from "../04-RegionContent/RegionContent";
 import styles from "./PageView.module.css";
@@ -21,7 +23,7 @@ const FALLBACK_CARD_NAME = "NormalCard";
 
 // md の1ページを、Title、Layout、領域のカードで描く
 export const PageView = ({ page, id, shouldReserveFooterSpace = false }: Props) => {
-  const { setting } = useTheme();
+  const { setting, fontSizePalette } = useTheme();
   const registry = useContentComponents();
   const regionCount = page.regions.length;
   const layoutName = page.layout?.name ?? (regionCount > 1 ? setting.page.defaultLayout : undefined);
@@ -68,21 +70,28 @@ export const PageView = ({ page, id, shouldReserveFooterSpace = false }: Props) 
   // \Layout(..., title=hidden) か \Page(title=hidden) と書くと、Title があっても出さない
   const isTitleHidden = page.layout?.options.title === "hidden" || page.options.title === "hidden";
   const hasTitleBand = page.title !== null && !isTitleHidden;
+  // 題名の大きさは、Setting の titleSize(文字サイズパレットの名前か、1.5rem のような値)で決める
+  const titleSize = setting.page.titleSize
+    ? resolvePaletteValue(setting.page.titleSize, "font-size", fontSizePalette)
+    : undefined;
 
   return (
     <section id={id} className={styles.page}>
       {hasTitleBand && (
         <div className={styles.titleBand}>
-          {page.title !== null && TitleComponent && <TitleComponent>{page.title}</TitleComponent>}
+          {page.title !== null && TitleComponent && <TitleComponent size={titleSize}>{page.title}</TitleComponent>}
         </div>
       )}
 
+      {/* 本文だけを、1枚に収まらないときに縮める(題名とページ番号の余白は、いつも同じ大きさ) */}
       <div className={styles.body}>
-        {LayoutComponent && regionCount > 1 ? (
-          <LayoutComponent ratios={ratios} args={page.layout?.ratios ?? []} regions={regions} />
-        ) : (
-          regions
-        )}
+        <FitBox resetKey={`${id}:${page.title}:${regionCount}:${hasTitleBand}`}>
+          {LayoutComponent && regionCount > 1 ? (
+            <LayoutComponent ratios={ratios} args={page.layout?.ratios ?? []} regions={regions} />
+          ) : (
+            regions
+          )}
+        </FitBox>
       </div>
 
       {shouldReserveFooterSpace && <div className={styles.footerBand} />}
