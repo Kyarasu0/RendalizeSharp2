@@ -1,0 +1,74 @@
+.printSlides {
+    /* 要素配置設定 */
+    position: fixed;
+    top: 0;
+    left: -100000px;
+}
+
+.slide {
+    /* バックグラウンド設定 */
+    background-color: var(--color-background);
+
+    /* 要素配置設定 */
+    position: relative;
+    overflow: hidden;
+    break-after: page;
+    page-break-after: always;
+
+    /* 文字設定 */
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--font-size-body);
+
+    /* 装飾設定 */
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+
+.slide:last-child {
+    /* 要素配置設定 */
+    break-after: auto;
+    page-break-after: auto;
+}
+
+/* 背景は、position: fixed なので、変形をつけた枠の中に閉じ込めて、スライドごとに描く */
+.backgroundFrame {
+    /* 要素配置設定 */
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    transform: translateZ(0);
+}
+
+.content {
+    /* 大きさ設定 */
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+
+    /* 要素配置設定 */
+    display: flex;
+    position: relative;
+    z-index: 1;
+    flex-direction: column;
+
+    /* 余白設定 */
+    padding: var(--space-large);
+}
+
+.pageNumber {
+    /* 要素配置設定 */
+    position: absolute;
+    right: var(--space-large);
+    bottom: var(--space-medium);
+    z-index: 2;
+}
+
+/* 印刷では、画面の外ではなく、普通に並べる */
+@media print {
+    .printSlides {
+        /* 要素配置設定 */
+        position: static;
+    }
+}
