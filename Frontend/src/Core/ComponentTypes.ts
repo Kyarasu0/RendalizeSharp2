@@ -41,3 +41,21 @@ export type HeaderComponent = ComponentType<HeaderProps>;
 
 // 背景
 export type BackgroundComponent = ComponentType;
+
+// ページの切り替えの動き(trigger が変わると、動く)
+export interface TransitionProps {
+  trigger: number;
+  children: ReactNode;
+}
+
+export type TransitionComponent = ComponentType<TransitionProps>;
+
+// スライドモードの操作盤
+export interface RemoteProps {
+  onPrevious: () => void;
+  onNext: () => void;
+  currentIndex: number;
+  pageCount: number;
+}
+
+export type RemoteComponent = ComponentType<RemoteProps>;
