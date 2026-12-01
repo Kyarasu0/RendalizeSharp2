@@ -83,8 +83,8 @@
 
 .iconFrame {
     /* 大きさ設定 */
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--list-icon-size, 2.75rem);
+    height: var(--list-icon-size, 2.75rem);
     flex: 0 0 auto;
 
     /* バックグラウンド設定 */
@@ -131,15 +131,15 @@
     min-width: 0;
 
     /* 文字設定 */
-    font-size: var(--font-size-body);
+    font-size: var(--list-name-size, var(--font-size-body));
     font-weight: 700;
     line-height: 1.4;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 
 .date {
     /* 大きさ設定 */
-    flex: 0 1 auto;
+    flex: 0 0 auto;
     white-space: nowrap;
 
     /* バックグラウンド設定 */
@@ -151,7 +151,7 @@
     /* 文字設定 */
     color: var(--color-text-muted);
     font-family: var(--font-mono);
-    font-size: var(--font-size-caption);
+    font-size: var(--list-detail-size, var(--font-size-caption));
 
     /* 装飾設定 */
     border-radius: 0.25rem;
@@ -190,10 +190,18 @@
     /* 文字設定 */
     color: var(--color-text);
     font-family: var(--font-body);
-    font-size: var(--font-size-caption);
+    font-size: var(--list-detail-size, var(--font-size-caption));
     font-weight: 500;
 }
 
+
+.members {
+    /* 大きさ設定 */
+    flex: 0 0 auto;
+
+    /* 文字設定 */
+    white-space: nowrap;
+}
 
 .role {
     /* 大きさ設定 */
@@ -232,4 +240,13 @@
         /* 要素配置設定 */
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+/* 列が多いとき(1つの枠が小さい): 文字と画像を小さくする */
+.denseList {
+    composes: list;
+    /* 文字の大きさ(中の要素が使う) */
+    --list-name-size: calc(var(--font-size-small) * 0.9);
+    --list-detail-size: calc(var(--font-size-caption) * 0.8);
+    --list-icon-size: 2.1rem;
 }

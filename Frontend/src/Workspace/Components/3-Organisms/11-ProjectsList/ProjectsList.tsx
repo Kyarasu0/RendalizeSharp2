@@ -9,6 +9,8 @@ import { ProjectModal } from "../../2-Molecules/12-ProjectModal/ProjectModal";
 import styles from "./ProjectsList.module.css";
 
 const DEFAULT_COLUMNS = 2;
+// この列数以上は、1つの枠が小さいので、文字を小さくする
+const DENSE_COLUMNS = 3;
 
 interface Project {
   name: string;
@@ -26,7 +28,7 @@ const isProject = (value: unknown): value is Project =>
   value !== null &&
   typeof (value as Project).name === "string";
 
-// \ProjectsList(json=projects.json, columns=2) のように書く、作品の一覧。
+// \ProjectsList(json=projects.json, columns=2) のように書く、作品の一覧(summary=hidden で、一覧から概要を隠す。モーダルには出る)。
 // JSON は [{name, summary, role, startDate, memberCount, icon, color}, ...]。
 // icon は、zip の画像か、公開している画像。color は、パレットの名前か #色(左の帯の色)
 export const ProjectsList = ({ props }: ContentComponentProps) => {
@@ -53,7 +55,7 @@ export const ProjectsList = ({ props }: ContentComponentProps) => {
   return (
     <>
       <ul
-        className={styles.list}
+        className={columns >= DENSE_COLUMNS ? styles.denseList : styles.list}
         style={{ "--columns": columns } as CSSProperties}
       >
         {projects.map((project, index) => {
@@ -91,25 +93,22 @@ export const ProjectsList = ({ props }: ContentComponentProps) => {
                   )}
                 </span>
                 <strong className={styles.name}>{project.name}</strong>
-                {(project.startDate || project.memberCount !== undefined) && (
-                  <span className={styles.date}>
-                    {[
-                      project.startDate,
-                      project.memberCount !== undefined
-                        ? `${project.memberCount} member${project.memberCount > 1 ? "s" : ""}`
-                        : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
+                {project.startDate && (
+                  <span className={styles.date}>{project.startDate}</span>
                 )}
               </div>
 
-              {project.summary && (
+              {project.summary && props.summary !== "hidden" && (
                 <p className={styles.summary}>{project.summary}</p>
               )}
 
               <div className={styles.footer}>
+                {project.memberCount !== undefined && (
+                  <span className={styles.members}>
+                    {project.memberCount} member
+                    {project.memberCount > 1 ? "s" : ""}
+                  </span>
+                )}
                 {project.role && (
                   <span className={styles.role} title={project.role}>
                     Role: {project.role}
