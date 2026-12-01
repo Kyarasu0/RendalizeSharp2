@@ -80,9 +80,18 @@ const parsePage = (lines: string[]): Page => {
   let layout: PageLayout | null = null;
   let options: Props = {};
   const restLines: string[] = [];
+  let isInCodeBlock = false;
 
   for (const line of lines) {
     const trimmed = line.trim();
+
+    // コードブロックの中に書いた #+ や \Layout は、ページの設定として読まない
+    if (trimmed.startsWith(CODE_FENCE)) isInCodeBlock = !isInCodeBlock;
+    if (isInCodeBlock || trimmed.startsWith(CODE_FENCE)) {
+      restLines.push(line);
+      continue;
+    }
+
     const titleMatch = trimmed.match(TITLE_LINE);
     const layoutMatch = trimmed.match(LAYOUT_LINE);
     const pageMatch = trimmed.match(PAGE_LINE);

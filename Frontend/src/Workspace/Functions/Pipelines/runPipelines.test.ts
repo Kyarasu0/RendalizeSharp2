@@ -56,7 +56,7 @@ describe("行頭型(line)", () => {
 
   it("コードブロックの中は、変換しない", () => {
     expect(run("```\n# 見出しではない\n```")).toMatchObject([
-      { name: "Paragraph", children: [{ kind: "text", text: "```\n# 見出しではない\n```" }] },
+      { name: "CodeBlock", props: {}, children: [{ kind: "text", text: "# 見出しではない" }] },
     ]);
   });
 });
@@ -122,6 +122,20 @@ describe("挟み型(wrap)", () => {
   it("行頭型の中でも、挟み型を使える", () => {
     expect(run("# ==大事==な話")).toMatchObject([
       { name: "LineTitle", children: [{ name: "Marker" }, { kind: "text", text: "な話" }] },
+    ]);
+  });
+});
+
+describe("コードブロック", () => {
+  it("言語を props に、中身を本文にする", () => {
+    expect(run("```md\n===\n- a\n```")).toMatchObject([
+      { name: "CodeBlock", props: { language: "md" }, children: [{ kind: "text", text: "===\n- a" }] },
+    ]);
+  });
+
+  it("閉じていないときは、最後の行まで", () => {
+    expect(run("```\nabc")).toMatchObject([
+      { name: "CodeBlock", children: [{ kind: "text", text: "abc" }] },
     ]);
   });
 });
