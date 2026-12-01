@@ -38,17 +38,19 @@ setting: Cyber
 ## 4
 右下
 ===
-#+ データを読むカード
+#+ 年表と、小さなカード
 \Layout(columns, 50%, 50%)
 \NormalCard
 ## 年表
-\Timeline(json=Samples/Data/history.json, rows=5)
+\Timeline(json=Samples/Data/history.json, rows=5, end=Coming soon...)
 ---
 \NormalCard
-## 作品の一覧
-\ProjectsList(json=Samples/Data/projects.json, columns=1)
 ## 小さなカード
 \Stack{一つ目 ::: 二つ目 ::: ==三つ目==}
+===
+#+ 作品の一覧
+\NormalCard(background=none)
+\ProjectsList(json=Samples/Data/projects.json, columns=3)
 
 ===
 \Page(title=hidden)

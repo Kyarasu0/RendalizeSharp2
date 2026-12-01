@@ -8,7 +8,7 @@
     /* 余白設定 */
     margin: 0;
     padding: 0;
-    gap: var(--space-small) var(--space-large);
+    gap: var(--space-large);
 
     /* その他 */
     list-style: none;
@@ -16,39 +16,81 @@
 
 .event {
     /* 要素配置設定 */
-    display: grid;
-    grid-template-columns: auto auto 1fr;
-
-    /* 配置基準設定 */
-    align-items: center;
+    display: flex;
+    position: relative;
+    flex-direction: column;
 
     /* 余白設定 */
-    gap: var(--space-small);
-
-    /* 文字設定 */
-    line-height: 1.5;
+    padding-left: 3.75rem;
 }
 
-.dot {
+/* 丸の下から伸びる、縦の線 */
+.event::before {
     /* 大きさ設定 */
-    width: 0.8rem;
-    height: 0.8rem;
+    width: 2px;
+    height: calc(100% + var(--space-large));
+
+    /* バックグラウンド設定 */
+    background-color: var(--color-border);
+    content: "";
+
+    /* 要素配置設定 */
+    position: absolute;
+    top: 0;
+    left: 1.25rem;
+}
+
+.circle {
+    /* 大きさ設定 */
+    width: 1rem;
+    height: 1rem;
+
+    /* バックグラウンド設定 */
+    background-color: var(--event-color);
+
+    /* 要素配置設定 */
+    position: absolute;
+    top: 0;
+    left: 0.75rem;
+    z-index: 1;
 
     /* 装飾設定 */
+    border: 1px solid var(--color-border);
     border-radius: 50%;
+
+    /* アニメーション設定 */
+    transition: transform 0.3s ease;
+}
+
+.event:hover .circle {
+    /* アニメーション設定 */
+    transform: scale(1.2);
 }
 
 .year {
+    /* 余白設定 */
+    margin-bottom: 0.25rem;
+
     /* 文字設定 */
-    color: var(--color-text-muted);
-    font-size: var(--font-size-small);
-    font-weight: 700;
-    white-space: nowrap;
+    color: var(--event-color);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
 }
 
 .label {
     /* 文字設定 */
+    font-size: 1rem;
+    font-weight: 500;
     overflow-wrap: anywhere;
+}
+
+.endLabel {
+    /* 文字設定 */
+    color: var(--event-color);
+    font-size: 1rem;
+    font-weight: 500;
 }
 
 .message {

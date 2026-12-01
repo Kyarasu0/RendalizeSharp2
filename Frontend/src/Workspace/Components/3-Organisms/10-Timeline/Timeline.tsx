@@ -18,7 +18,8 @@ const isEvent = (value: unknown): value is TimelineEvent =>
   typeof (value as TimelineEvent).year === "string" &&
   typeof (value as TimelineEvent).label === "string";
 
-// \Timeline(json=events.json, rows=5) のように書く、年表。JSON は [{year, label, color}, ...]
+// \Timeline(json=events.json, rows=5, end=Coming soon...) のように書く、年表。
+// JSON は [{year, label, color}, ...]。end を書くと、最後に「続く」の行が付く
 export const Timeline = ({ props }: ContentComponentProps) => {
   const { data, isDone, error } = useJson(props.json);
 
@@ -32,12 +33,24 @@ export const Timeline = ({ props }: ContentComponentProps) => {
   return (
     <ol className={styles.timeline} style={{ "--rows": rows } as CSSProperties}>
       {data.filter(isEvent).map((event, index) => (
-        <li key={index} className={styles.event}>
-          <span className={styles.dot} style={{ backgroundColor: resolveCssColor(event.color) }} />
+        <li
+          key={index}
+          className={styles.event}
+          style={{ "--event-color": resolveCssColor(event.color) } as CSSProperties}
+        >
+          <span className={styles.circle} />
           <span className={styles.year}>{event.year}</span>
           <span className={styles.label}>{event.label}</span>
         </li>
       ))}
+
+      {props.end && (
+        <li className={styles.event} style={{ "--event-color": "var(--color-primary)" } as CSSProperties}>
+          <span className={styles.circle} />
+          <span className={styles.year} />
+          <span className={styles.endLabel}>{props.end}</span>
+        </li>
+      )}
     </ol>
   );
 };
