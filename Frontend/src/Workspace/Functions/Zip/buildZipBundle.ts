@@ -6,6 +6,7 @@ import { parsePalette } from "../Palette/parsePalette";
 import { parseSetting } from "../Setting/parseSetting";
 import { guessMimeType, pickMainMarkdown } from "./assets";
 import type { ZipContents } from "./classifyZip";
+import type { ZipFiles } from "./readZip";
 import { compileComponents } from "./compileComponents";
 import type { ModuleHost } from "./compileComponents";
 
@@ -22,6 +23,11 @@ export interface ZipBundle {
   assetUrls: Record<string, string>;
   components: Record<string, ContentComponent>;
   css: string;
+  // 編集に使う、もとの文字(Setting の名前 → md、コードの path → 本文)
+  settingSources: Record<string, string>;
+  codeSources: Record<string, string>;
+  // 展開した、すべてのファイル
+  sourceFiles: ZipFiles;
   // 読み込めなかったものの、理由(読み込めたものは、そのまま使う)
   errors: string[];
   // zip にコードが入っているか
@@ -90,6 +96,9 @@ export const buildZipBundle = (
     assetUrls,
     components: compiled.components,
     css: compiled.css,
+    settingSources: contents.settings,
+    codeSources: contents.codeFiles,
+    sourceFiles: contents.sourceFiles,
     errors: [...errors, ...compiled.errors],
     hasCode,
   };

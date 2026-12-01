@@ -15,6 +15,8 @@ export interface ZipContents {
   styleFiles: Record<string, string>;
   // 画像、フォント、音、JSON など(path → 中身)
   assets: ZipFiles;
+  // 展開した、すべてのファイル(編集して、zip に戻すときに使う)
+  sourceFiles: ZipFiles;
 }
 
 const CODE_EXTENSIONS = [".tsx", ".ts", ".jsx", ".js"];
@@ -51,6 +53,7 @@ export const classifyZip = (files: ZipFiles): ZipContents => {
     codeFiles: {},
     styleFiles: {},
     assets: {},
+    sourceFiles: files,
   };
 
   for (const [path, data] of Object.entries(files)) {

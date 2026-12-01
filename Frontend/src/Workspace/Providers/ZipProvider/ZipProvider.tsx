@@ -1,3 +1,4 @@
+import { strToU8, zipSync } from "fflate";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ZipContext } from "../../../Core/Contexts/ZipContext";
@@ -39,6 +40,9 @@ export const ZipProvider = ({ children }: Props) => {
     message: null,
   });
   const pendingRef = useRef<PendingData | null>(null);
+  // 使っている zip の中身(コードを書き換えるときに使う)
+  const contentsRef = useRef<ZipContents | null>(null);
+  const fileNameRef = useRef<string | null>(null);
   const blobUrlsRef = useRef<string[]>([]);
 
   const revokeBlobUrls = useCallback(() => {
@@ -56,6 +60,8 @@ export const ZipProvider = ({ children }: Props) => {
   const activate = useCallback(
     (fileName: string, contents: ZipContents, shouldRunCode: boolean) => {
       revokeBlobUrls();
+      contentsRef.current = contents;
+      fileNameRef.current = fileName;
       const bundle = buildZipBundle(fileName, contents, {
         createUrl,
         moduleHost: createModuleHost(),
@@ -152,6 +158,8 @@ export const ZipProvider = ({ children }: Props) => {
 
   const clear = useCallback(async () => {
     pendingRef.current = null;
+    contentsRef.current = null;
+    fileNameRef.current = null;
     revokeBlobUrls();
 
     try {
@@ -163,9 +171,33 @@ export const ZipProvider = ({ children }: Props) => {
     setSnapshot({ status: "idle", bundle: null, pending: null, message: null });
   }, [revokeBlobUrls]);
 
+  // コードを書き換えて、部品を作り直し、zip も保存し直す(確認が済んだ zip だけ)
+  const updateCode = useCallback(
+    async (path: string, text: string) => {
+      const contents = contentsRef.current;
+      const fileName = fileNameRef.current;
+      if (!contents || fileName === null || !(path in contents.codeFiles)) return;
+
+      const updated: ZipContents = {
+        ...contents,
+        codeFiles: { ...contents.codeFiles, [path]: text },
+        sourceFiles: { ...contents.sourceFiles, [path]: strToU8(text) },
+      };
+
+      activate(fileName, updated, true);
+
+      try {
+        await saveZip({ fileName, bytes: zipSync(updated.sourceFiles), isTrusted: true });
+      } catch (error) {
+        console.warn("zip を保存できませんでした", error);
+      }
+    },
+    [activate],
+  );
+
   const value = useMemo<ZipState>(
-    () => ({ ...snapshot, upload, confirmPending, cancelPending, clear }),
-    [snapshot, upload, confirmPending, cancelPending, clear],
+    () => ({ ...snapshot, upload, confirmPending, cancelPending, clear, updateCode }),
+    [snapshot, upload, confirmPending, cancelPending, clear, updateCode],
   );
 
   return (
