@@ -41,19 +41,30 @@ export const findAssetUrl = (assetUrls: Record<string, string>, reference: strin
   return matchedPath ? assetUrls[matchedPath] : undefined;
 };
 
-// ?file= で指定された名前の md を、zip の中から探す(指定がなければ、最初に表示する md)
+// ?file= で指定された名前の md の path を、zip の中から探す(指定がなければ、最初に表示する md)
+export const findZipMarkdownPath = (
+  markdowns: Record<string, string>,
+  mainMarkdown: string | null,
+  requested: string | null,
+): string | null => {
+  if (requested === null) return mainMarkdown;
+
+  return (
+    Object.keys(markdowns).find(
+      (candidate) => candidate === requested || candidate.split("/").pop() === requested,
+    ) ?? null
+  );
+};
+
+// ?file= で指定された名前の md を、zip の中から探す
 export const findZipMarkdown = (
   markdowns: Record<string, string>,
   mainMarkdown: string | null,
   requested: string | null,
 ): string | null => {
-  if (requested === null) return mainMarkdown ? markdowns[mainMarkdown] : null;
+  const path = findZipMarkdownPath(markdowns, mainMarkdown, requested);
 
-  const path = Object.keys(markdowns).find(
-    (candidate) => candidate === requested || candidate.split("/").pop() === requested,
-  );
-
-  return path ? markdowns[path] : null;
+  return path !== null ? (markdowns[path] ?? null) : null;
 };
 
 const MAIN_MARKDOWN_NAMES = ["index.md", "main.md", "introduction.md"];
