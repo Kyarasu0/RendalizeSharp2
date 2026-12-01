@@ -2,9 +2,9 @@ import type { LineRule, Setting, WrapRule } from "../../../Core/Types";
 import { parseArguments } from "../Markdown/parseArguments";
 import { parseTables } from "../Markdown/parseTables";
 import type { TableRow } from "../Markdown/parseTables";
+import { isEnabled } from "./isEnabled";
 
 const DEFAULT_SETTING_NAME = "Setting";
-const TRUE_VALUES = ["○", "on", "true", "yes", "1"];
 
 export class SettingParseError extends Error {
   readonly line: number;
@@ -48,7 +48,7 @@ const toLineRules = (rows: TableRow[] = []): LineRule[] =>
     return {
       marker: withTrailingSpace(row.cells[0]),
       component: row.cells[1],
-      group: TRUE_VALUES.includes((row.cells[2] ?? "").toLowerCase()),
+      group: isEnabled(row.cells[2]),
     };
   });
 

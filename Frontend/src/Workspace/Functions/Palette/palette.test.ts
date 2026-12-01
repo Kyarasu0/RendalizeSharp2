@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parsePalette, PaletteParseError } from "./parsePalette";
 import { resolveColor } from "./resolveColor";
+import { resolvePaletteValue } from "./resolvePaletteValue";
 import { toCssVariables } from "./toCssVariables";
 
 describe("parsePalette", () => {
@@ -38,6 +39,14 @@ describe("resolveColor", () => {
 
   it("パレットにない名前も、そのまま使う", () => {
     expect(resolveColor("tomato", colorPalette)).toBe("tomato");
+  });
+});
+
+describe("resolvePaletteValue", () => {
+  it("文字サイズの名前は、CSS 変数にして、rem の値はそのまま使う", () => {
+    const fontSizePalette = { small: "0.875rem" };
+    expect(resolvePaletteValue("small", "font-size", fontSizePalette)).toBe("var(--font-size-small)");
+    expect(resolvePaletteValue("1.2rem", "font-size", fontSizePalette)).toBe("1.2rem");
   });
 });
 
