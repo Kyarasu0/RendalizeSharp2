@@ -164,7 +164,7 @@
 
     /* 文字設定 */
     color: var(--color-text-muted);
-    font-size: var(--font-size-small);
+    font-size: var(--list-summary-size, var(--font-size-small));
     line-height: 1.6;
 
     /* 装飾設定 */
@@ -246,7 +246,8 @@
 .denseList {
     composes: list;
     /* 文字の大きさ(中の要素が使う) */
-    --list-name-size: calc(var(--font-size-small) * 0.9);
-    --list-detail-size: calc(var(--font-size-caption) * 0.8);
-    --list-icon-size: 2.1rem;
+    --list-name-size: calc(var(--font-size-body) * 0.95);
+    --list-detail-size: calc(var(--font-size-caption) * 0.75);
+    --list-summary-size: calc(var(--font-size-caption) * 0.9);
+    --list-icon-size: 2.5rem;
 }
