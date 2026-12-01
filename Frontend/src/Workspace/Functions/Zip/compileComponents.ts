@@ -1,0 +1,118 @@
+import { transform } from "sucrase";
+import type { ContentComponent } from "../../../Core/ComponentTypes";
+
+// zip の部品が import してよいもの(名前 → 中身)
+export type ModuleHost = Record<string, unknown>;
+
+export interface CompiledComponents {
+  components: Record<string, ContentComponent>;
+  // 部品が import した CSS
+  css: string;
+  // 読み込めなかったファイルの、理由
+  errors: string[];
+}
+
+const COMPONENT_EXTENSIONS = [".tsx", ".jsx"];
+const RESOLVE_SUFFIXES = ["", ".tsx", ".ts", ".jsx", ".js", "/index.tsx", "/index.ts", "/index.jsx", "/index.js"];
+const COMPONENT_NAME = /^[A-Z][A-Za-z0-9]*$/;
+
+// ./a/../b の、相対パスを整える
+const joinPath = (fromPath: string, request: string): string => {
+  const segments = fromPath.split("/").slice(0, -1);
+
+  for (const part of request.split("/")) {
+    if (part === "..") segments.pop();
+    else if (part !== "." && part !== "") segments.push(part);
+  }
+
+  return segments.join("/");
+};
+
+const toMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+// zip の中の TSX(と TS、JS)を、ブラウザで変換して動かし、export した部品を取り出す
+export const compileComponents = (
+  codeFiles: Record<string, string>,
+  styleFiles: Record<string, string>,
+  host: ModuleHost,
+): CompiledComponents => {
+  const moduleCache = new Map<string, Record<string, unknown>>();
+  const importedStyles = new Set<string>();
+  const errors: string[] = [];
+  const components: Record<string, ContentComponent> = {};
+
+  const evaluate = (path: string): Record<string, unknown> => {
+    const cached = moduleCache.get(path);
+    if (cached) return cached;
+
+    const module = { exports: {} as Record<string, unknown> };
+    // 循環して import されたときは、途中までの結果を返す
+    moduleCache.set(path, module.exports);
+
+    try {
+      const { code } = transform(codeFiles[path], {
+        transforms: ["typescript", "jsx", "imports"],
+        jsxRuntime: "automatic",
+        production: true,
+        filePath: path,
+      });
+
+      new Function("require", "exports", "module", code)(
+        (request: string) => requireFrom(path, request),
+        module.exports,
+        module,
+      );
+    } catch (error) {
+      moduleCache.delete(path);
+      throw error;
+    }
+
+    moduleCache.set(path, module.exports);
+    return module.exports;
+  };
+
+  const requireFrom = (fromPath: string, request: string): unknown => {
+    if (request in host) return host[request];
+
+    if (request.startsWith(".")) {
+      const base = joinPath(fromPath, request);
+
+      if (base in styleFiles) {
+        importedStyles.add(base);
+        return {};
+      }
+
+      const target = RESOLVE_SUFFIXES.map((suffix) => base + suffix).find((candidate) => candidate in codeFiles);
+      if (target) return evaluate(target);
+
+      throw new Error(`「${request}」が zip の中に見つかりません`);
+    }
+
+    throw new Error(
+      `「${request}」は使えません(使えるのは ${Object.keys(host).join("、")} と、zip の中のファイルだけです)`,
+    );
+  };
+
+  // .tsx と .jsx を、部品の入り口にする(1つが壊れても、ほかは動かす)
+  for (const path of Object.keys(codeFiles)) {
+    if (!COMPONENT_EXTENSIONS.some((extension) => path.endsWith(extension))) continue;
+
+    try {
+      const exported = evaluate(path);
+
+      for (const [name, value] of Object.entries(exported)) {
+        if (typeof value === "function" && COMPONENT_NAME.test(name)) {
+          components[name] = value as ContentComponent;
+        }
+      }
+    } catch (error) {
+      errors.push(`${path}: ${toMessage(error)}`);
+    }
+  }
+
+  return {
+    components,
+    css: [...importedStyles].map((path) => styleFiles[path]).join("\n"),
+    errors,
+  };
+};
