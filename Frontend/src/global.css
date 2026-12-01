@@ -24,6 +24,12 @@ body,
 body {
     /* 余白設定 */
     margin: 0;
+
+    /* 文字設定 */
+    /* 日本語は文節の切れ目で、英語は単語の切れ目で改行する(どうしても入りきらないときだけ、途中で折る) */
+    line-break: strict;
+    overflow-wrap: break-word;
+    word-break: auto-phrase;
 }
 
 /* 印刷では、操作用の部品(リモコン、エディタ、効果の層など)を隠す */
