@@ -1,32 +1,68 @@
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { RemoteProps } from "../../../../Core/ComponentTypes";
+import { isPointerNear } from "../../../Functions/Interaction/isPointerNear";
 import styles from "./NormalRemote.module.css";
 
-// スライドモードの操作盤(前へ、次へ、今のページ)
-export const NormalRemote = ({ onPrevious, onNext, currentIndex, pageCount }: RemoteProps) => (
-  <nav className={styles.remote} aria-label="スライドの操作">
-    <button
-      type="button"
-      className={styles.button}
-      aria-label="前のページ"
-      disabled={currentIndex <= 0}
-      onClick={onPrevious}
-    >
-      <ChevronLeft aria-hidden="true" />
-    </button>
+// カーソルがリモコンからこの距離(px)以内にあるときだけ、リモコンを見せる
+const NEAR_DISTANCE_PX = 120;
 
-    <span className={styles.counter}>
-      {currentIndex + 1} / {pageCount}
-    </span>
+// スライドモードの操作盤(右上。カーソルが近いときだけ表示する)
+export const NormalRemote = ({ onPrevious, onNext, currentIndex, pageCount }: RemoteProps) => {
+  const remoteRef = useRef<HTMLElement>(null);
+  const [isPointerClose, setIsPointerClose] = useState(false);
+  const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false);
 
-    <button
-      type="button"
-      className={styles.button}
-      aria-label="次のページ"
-      disabled={currentIndex >= pageCount - 1}
-      onClick={onNext}
+  // カーソル(タッチを含む)の位置を見て、近いかどうかを決める
+  useEffect(() => {
+    const updateCloseness = (event: PointerEvent) => {
+      const box = remoteRef.current?.getBoundingClientRect();
+      if (box) setIsPointerClose(isPointerNear(box, event.clientX, event.clientY, NEAR_DISTANCE_PX));
+    };
+
+    window.addEventListener("pointermove", updateCloseness);
+    window.addEventListener("pointerdown", updateCloseness);
+
+    return () => {
+      window.removeEventListener("pointermove", updateCloseness);
+      window.removeEventListener("pointerdown", updateCloseness);
+    };
+  }, []);
+
+  const isVisible = isPointerClose || hasKeyboardFocus;
+
+  return (
+    <nav
+      ref={remoteRef}
+      className={isVisible ? styles.visibleRemote : styles.hiddenRemote}
+      aria-label="スライドの操作"
+      // キーボードで選んだときも、見えるようにする(クリックで残ったフォーカスでは見せ続けない)
+      onFocus={(event) => setHasKeyboardFocus(event.target.matches(":focus-visible"))}
+      onBlur={() => setHasKeyboardFocus(false)}
     >
-      <ChevronRight aria-hidden="true" />
-    </button>
-  </nav>
-);
+      <button
+        type="button"
+        className={styles.button}
+        aria-label="前のページ"
+        disabled={currentIndex <= 0}
+        onClick={onPrevious}
+      >
+        <ChevronLeft aria-hidden="true" />
+      </button>
+
+      <span className={styles.counter}>
+        {currentIndex + 1} / {pageCount}
+      </span>
+
+      <button
+        type="button"
+        className={styles.button}
+        aria-label="次のページ"
+        disabled={currentIndex >= pageCount - 1}
+        onClick={onNext}
+      >
+        <ChevronRight aria-hidden="true" />
+      </button>
+    </nav>
+  );
+};
