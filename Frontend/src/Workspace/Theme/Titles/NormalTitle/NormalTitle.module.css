@@ -1,13 +1,19 @@
 .title {
+    /* 配置設定 */
+    width: fit-content;
+
     /* 余白設定 */
     margin: 0;
-    padding-left: var(--space-medium);
+    padding: 0 var(--space-small);
 
     /* 文字設定 */
     font-family: var(--font-title);
     font-size: var(--title-size, var(--font-size-heading));
     font-weight: 700;
 
-    /* 装飾設定 */
-    border-left: 0.4rem solid var(--color-primary);
+    /* 色設定(黄色を薄めて、白い文字に埋もれないようにする) */
+    --title-marker: color-mix(in srgb, var(--color-yellow) 55%, transparent);
+
+    /* 装飾設定(黄色のマーカーを、文字の下半分に引く) */
+    background: linear-gradient(transparent 58%, var(--title-marker) 58%, var(--title-marker) 92%, transparent 92%);
 }

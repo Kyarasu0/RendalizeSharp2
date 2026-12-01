@@ -8,7 +8,8 @@ import styles from "./ColorIcon.module.css";
 
 const DEFAULT_COLOR = "yellow";
 
-// 色のついた箱に、アイコンと文字を入れる(\ColorIcon(icon=Lightbulb, color=yellow){ひらめき})
+// 色のついた箱に、アイコンと文字を入れる(\ColorIcon(icon=Lightbulb, color=yellow){ひらめき})。
+// style=outline のときは、白い箱に、色の枠とアイコンにする
 export const ColorIcon = ({ props, children }: ContentComponentProps) => {
   const { colorPalette } = useTheme();
 
@@ -17,7 +18,7 @@ export const ColorIcon = ({ props, children }: ContentComponentProps) => {
   } as CSSProperties;
 
   return (
-    <span className={styles.colorIcon} style={boxStyle}>
+    <span className={props.style === "outline" ? styles.outlineIcon : styles.colorIcon} style={boxStyle}>
       {renderIcon(props.icon, styles.icon, Sparkles)}
       <span>{children}</span>
     </span>

@@ -15,7 +15,7 @@
     justify-content: safe center;
 
     /* 余白設定 */
-    padding: var(--space-large);
+    padding: var(--card-padding, var(--space-large));
 
     /* 文字設定 */
     color: var(--card-color);
