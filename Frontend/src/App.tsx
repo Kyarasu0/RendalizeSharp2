@@ -5,6 +5,7 @@ import {
   SettingSourcesRegistry,
   SettingsRegistry,
 } from "./Core/Registries/SettingsRegistry";
+import { EffectsLayer } from "./Workspace/Components/3-Organisms/06-EffectsLayer/EffectsLayer";
 import { ZipStatusBar } from "./Workspace/Components/3-Organisms/07-ZipStatusBar/ZipStatusBar";
 import { buildEditedZip } from "./Workspace/Functions/Editor/buildEditedZip";
 import { downloadFile } from "./Workspace/Functions/Editor/downloadFile";
@@ -160,6 +161,7 @@ const Viewer = () => {
         <WebMode parsed={parsed} onOpenEditor={openEditor} />
       )}
       <ZipStatusBar />
+      <EffectsLayer keys={setting.keys} />
 
       {isEditorOpen && (
         <Suspense fallback={null}>
