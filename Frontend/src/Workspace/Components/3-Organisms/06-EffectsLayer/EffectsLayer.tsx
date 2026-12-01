@@ -74,7 +74,7 @@ export const EffectsLayer = ({ keys }: Props) => {
   }, []);
 
   return (
-    <div className={styles.layer} aria-hidden="true">
+    <div className={styles.layer} aria-hidden="true" data-print="hide">
       {runs.flatMap((run) =>
         activeSteps(run).map((step, stepIndex) => {
           const EffectComponent = EffectsRegistry[step.name];

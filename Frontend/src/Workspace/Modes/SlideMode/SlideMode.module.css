@@ -24,6 +24,14 @@
     transform-origin: center;
 }
 
+/* 印刷では、画面用のスライドは出さない(PrintSlides を、1スライド1ページで出す) */
+@media print {
+    .slideMode {
+        /* 要素配置設定 */
+        display: none;
+    }
+}
+
 .pageNumber {
     /* 要素配置設定 */
     position: absolute;

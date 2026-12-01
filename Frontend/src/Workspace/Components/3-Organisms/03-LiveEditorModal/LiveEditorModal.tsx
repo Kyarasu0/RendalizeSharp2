@@ -92,6 +92,7 @@ export const LiveEditorModal = ({
         className={isPeeking ? styles.peekingPanel : styles.panel}
         role="dialog"
         aria-label="エディタ"
+        data-print="hide"
       >
         <header className={styles.header}>
           <div className={styles.tabs} role="tablist">
@@ -133,6 +134,7 @@ export const LiveEditorModal = ({
         type="button"
         className={styles.eyeButton}
         aria-label="押している間、エディタを透明にして、スライドを見る"
+        data-print="hide"
         onPointerEnter={startPeeking}
         onPointerLeave={stopPeeking}
         onPointerDown={startPeeking}

@@ -9,7 +9,7 @@ export const ZipStatusBar = () => {
   if (!bundle) return null;
 
   return (
-    <div className={styles.statusBar} role="status">
+    <div className={styles.statusBar} role="status" data-print="hide">
       <FileArchive className={styles.icon} aria-hidden="true" />
       <span className={styles.fileName}>{bundle.fileName}</span>
 

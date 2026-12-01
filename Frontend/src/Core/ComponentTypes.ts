@@ -65,6 +65,10 @@ export interface RemoteProps {
   onPrevious: () => void;
   onNext: () => void;
   onOpenEditor: () => void;
+  // PDF(印刷)と、PPTX の書き出し。isExporting は、PPTX を作っている間
+  onExportPdf: () => void;
+  onExportPptx: () => void;
+  isExporting: boolean;
   currentIndex: number;
   pageCount: number;
 }
