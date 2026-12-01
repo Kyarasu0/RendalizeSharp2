@@ -41,6 +41,23 @@ export const findAssetUrl = (assetUrls: Record<string, string>, reference: strin
   return matchedPath ? assetUrls[matchedPath] : undefined;
 };
 
+// 効果などで指定された画像や音の場所を、使える URL にする
+//   zip の中のファイル → その blob: URL / https などの URL → そのまま / それ以外 → 公開しているファイル
+export const resolveAssetSrc = (
+  src: string | undefined,
+  assetUrls: Record<string, string> | undefined,
+  baseUrl: string,
+): string | null => {
+  if (!src || src.trim() === "") return null;
+
+  const zipUrl = assetUrls ? findAssetUrl(assetUrls, src) : undefined;
+  if (zipUrl) return zipUrl;
+
+  if (/^(https?:|blob:|data:image\/)/i.test(src)) return src;
+
+  return baseUrl + src.trim().replace(/^\/+/, "");
+};
+
 // ?file= で指定された名前の md の path を、zip の中から探す(指定がなければ、最初に表示する md)
 export const findZipMarkdownPath = (
   markdowns: Record<string, string>,

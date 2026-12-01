@@ -3,6 +3,7 @@ import { findEffectForKey, findReservedKeys } from "../Interaction/bindEffectKey
 import { computeDrumRollHits } from "./computeDrumRollHits";
 import { activeSteps, finishStep, startRun } from "./effectRuns";
 import { EffectPlanError, parseEffectPlan } from "./parseEffectPlan";
+import { parsePercent } from "./parsePercent";
 
 describe("parseEffectPlan", () => {
   it("1つの効果と、その引数を読む", () => {
@@ -40,6 +41,23 @@ describe("parseEffectPlan", () => {
   it("効果の名前として読めないときは、エラーにする", () => {
     expect(() => parseEffectPlan("1abc")).toThrow(EffectPlanError);
     expect(() => parseEffectPlan("Confetti(")).toThrow(EffectPlanError);
+  });
+});
+
+describe("parsePercent", () => {
+  it("% と数を、0〜1 にする", () => {
+    expect(parsePercent("50%", 0)).toBe(0.5);
+    expect(parsePercent("0.25", 0)).toBe(0.25);
+  });
+
+  it("0〜1 の外は、端に寄せる", () => {
+    expect(parsePercent("150%", 0)).toBe(1);
+    expect(parsePercent("-10%", 0.5)).toBe(0);
+  });
+
+  it("読めないとき、書いていないときは、既定の値にする", () => {
+    expect(parsePercent("abc", 0.3)).toBe(0.3);
+    expect(parsePercent(undefined, 0.7)).toBe(0.7);
   });
 });
 

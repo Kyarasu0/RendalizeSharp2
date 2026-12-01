@@ -3,7 +3,7 @@ import * as jsxRuntime from "react/jsx-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { findAssetUrl, findZipMarkdown, guessMimeType, pickMainMarkdown } from "./assets";
+import { findAssetUrl, findZipMarkdown, guessMimeType, pickMainMarkdown, resolveAssetSrc } from "./assets";
 import { buildZipBundle } from "./buildZipBundle";
 import { classifyZip } from "./classifyZip";
 import { compileComponents } from "./compileComponents";
@@ -191,6 +191,15 @@ describe("assets", () => {
     expect(findAssetUrl(urls, "./images/a.png")).toBe("blob:a");
     expect(findAssetUrl(urls, "a.png")).toBe("blob:a");
     expect(findAssetUrl(urls, "missing.png")).toBeUndefined();
+  });
+
+  it("効果などの画像の場所を、使える URL にする", () => {
+    const urls = { "images/a.png": "blob:a" };
+    expect(resolveAssetSrc("a.png", urls, "/base/")).toBe("blob:a");
+    expect(resolveAssetSrc("https://example.com/b.png", urls, "/base/")).toBe("https://example.com/b.png");
+    expect(resolveAssetSrc("Samples/Images/star.svg", undefined, "/base/")).toBe("/base/Samples/Images/star.svg");
+    expect(resolveAssetSrc("javascript:alert(1)", undefined, "/base/")).toBe("/base/javascript:alert(1)");
+    expect(resolveAssetSrc(undefined, urls, "/base/")).toBeNull();
   });
 
   it("?file= の名前の md を、zip の中から探す", () => {
