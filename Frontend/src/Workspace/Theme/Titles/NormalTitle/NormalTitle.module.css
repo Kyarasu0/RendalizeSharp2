@@ -11,6 +11,9 @@
     font-size: var(--title-size, var(--font-size-heading));
     font-weight: 700;
 
+    /* 色設定(黄色を薄めて、白い文字に埋もれないようにする) */
+    --title-marker: color-mix(in srgb, var(--color-yellow) 55%, transparent);
+
     /* 装飾設定(黄色のマーカーを、文字の下半分に引く) */
-    background: linear-gradient(transparent 58%, var(--color-yellow) 58%, var(--color-yellow) 92%, transparent 92%);
+    background: linear-gradient(transparent 58%, var(--title-marker) 58%, var(--title-marker) 92%, transparent 92%);
 }
