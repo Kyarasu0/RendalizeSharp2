@@ -44,7 +44,7 @@ export const ZipStatusBar = ({ isAlertsOnly = false }: Props) => {
   if (!bundle) {
     return (
       <div className={styles.bareBar} data-print="hide">
-        <ZipUploadButton />
+        <ZipUploadButton isLarge />
 
         {zip.message && <span className={styles.errors}>{zip.message}</span>}
       </div>
