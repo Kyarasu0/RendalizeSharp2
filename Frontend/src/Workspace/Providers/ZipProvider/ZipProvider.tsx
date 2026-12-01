@@ -1,0 +1,177 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { ZipContext } from "../../../Core/Contexts/ZipContext";
+import type { PendingZip, ZipState, ZipStatus } from "../../../Core/Contexts/ZipContext";
+import { buildZipBundle } from "../../Functions/Zip/buildZipBundle";
+import type { ZipBundle } from "../../Functions/Zip/buildZipBundle";
+import { classifyZip } from "../../Functions/Zip/classifyZip";
+import type { ZipContents } from "../../Functions/Zip/classifyZip";
+import { createModuleHost } from "../../Functions/Zip/moduleHost";
+import { readZip } from "../../Functions/Zip/readZip";
+import { clearZip, loadZip, saveZip } from "../../Functions/Zip/zipStorage";
+
+interface Props {
+  children: ReactNode;
+}
+
+interface Snapshot {
+  status: ZipStatus;
+  bundle: ZipBundle | null;
+  pending: PendingZip | null;
+  message: string | null;
+}
+
+// 確認待ちの zip(確認が済むまで、コードは動かさない)
+interface PendingData {
+  fileName: string;
+  bytes: Uint8Array;
+  contents: ZipContents;
+}
+
+const toMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+// アップロードした zip を、読み込み、保存し、クリアできるようにする
+export const ZipProvider = ({ children }: Props) => {
+  const [snapshot, setSnapshot] = useState<Snapshot>({
+    status: "loading",
+    bundle: null,
+    pending: null,
+    message: null,
+  });
+  const pendingRef = useRef<PendingData | null>(null);
+  const blobUrlsRef = useRef<string[]>([]);
+
+  const revokeBlobUrls = useCallback(() => {
+    blobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    blobUrlsRef.current = [];
+  }, []);
+
+  const createUrl = useCallback((bytes: Uint8Array, mimeType: string): string => {
+    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: mimeType }));
+    blobUrlsRef.current.push(url);
+    return url;
+  }, []);
+
+  // zip の中身を、表示に使える形にして、使い始める
+  const activate = useCallback(
+    (fileName: string, contents: ZipContents, shouldRunCode: boolean) => {
+      revokeBlobUrls();
+      const bundle = buildZipBundle(fileName, contents, {
+        createUrl,
+        moduleHost: createModuleHost(),
+        shouldRunCode,
+      });
+      setSnapshot({ status: "ready", bundle, pending: null, message: null });
+    },
+    [createUrl, revokeBlobUrls],
+  );
+
+  // 起動したときに、保存した zip があれば、読み込む
+  useEffect(() => {
+    let isCancelled = false;
+
+    loadZip()
+      .then((stored) => {
+        if (isCancelled) return;
+
+        if (!stored) {
+          setSnapshot({ status: "idle", bundle: null, pending: null, message: null });
+          return;
+        }
+
+        activate(stored.fileName, classifyZip(readZip(stored.bytes)), stored.isTrusted);
+      })
+      .catch((error: unknown) => {
+        if (isCancelled) return;
+        // 読めない保存は、捨てる
+        void clearZip().catch(() => undefined);
+        setSnapshot({ status: "idle", bundle: null, pending: null, message: toMessage(error) });
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [activate]);
+
+  const upload = useCallback(
+    async (file: File) => {
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const contents = classifyZip(readZip(bytes));
+        const codeFileNames = Object.keys(contents.codeFiles);
+
+        // コードを含むときは、確認が済むまで動かさない
+        if (codeFileNames.length > 0) {
+          pendingRef.current = { fileName: file.name, bytes, contents };
+          setSnapshot((current) => ({
+            ...current,
+            status: "awaiting-confirmation",
+            pending: { fileName: file.name, codeFileNames },
+            message: null,
+          }));
+          return;
+        }
+
+        await saveZip({ fileName: file.name, bytes, isTrusted: false });
+        activate(file.name, contents, true);
+      } catch (error) {
+        setSnapshot((current) => ({
+          ...current,
+          status: current.bundle ? "ready" : "idle",
+          message: toMessage(error),
+        }));
+      }
+    },
+    [activate],
+  );
+
+  const confirmPending = useCallback(async () => {
+    const pending = pendingRef.current;
+    if (!pending) return;
+
+    pendingRef.current = null;
+
+    try {
+      await saveZip({ fileName: pending.fileName, bytes: pending.bytes, isTrusted: true });
+    } catch (error) {
+      // 保存できなくても、今回は使える
+      console.warn("zip を保存できませんでした", error);
+    }
+
+    activate(pending.fileName, pending.contents, true);
+  }, [activate]);
+
+  const cancelPending = useCallback(() => {
+    pendingRef.current = null;
+    setSnapshot((current) => ({
+      ...current,
+      status: current.bundle ? "ready" : "idle",
+      pending: null,
+    }));
+  }, []);
+
+  const clear = useCallback(async () => {
+    pendingRef.current = null;
+    revokeBlobUrls();
+
+    try {
+      await clearZip();
+    } catch (error) {
+      console.warn("保存した zip を消せませんでした", error);
+    }
+
+    setSnapshot({ status: "idle", bundle: null, pending: null, message: null });
+  }, [revokeBlobUrls]);
+
+  const value = useMemo<ZipState>(
+    () => ({ ...snapshot, upload, confirmPending, cancelPending, clear }),
+    [snapshot, upload, confirmPending, cancelPending, clear],
+  );
+
+  return (
+    <ZipContext.Provider value={value}>
+      {snapshot.bundle && snapshot.bundle.css !== "" && <style>{snapshot.bundle.css}</style>}
+      {children}
+    </ZipContext.Provider>
+  );
+};

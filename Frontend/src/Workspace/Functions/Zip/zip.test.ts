@@ -3,7 +3,7 @@ import * as jsxRuntime from "react/jsx-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { findAssetUrl, guessMimeType, pickMainMarkdown } from "./assets";
+import { findAssetUrl, findZipMarkdown, guessMimeType, pickMainMarkdown } from "./assets";
 import { buildZipBundle } from "./buildZipBundle";
 import { classifyZip } from "./classifyZip";
 import { compileComponents } from "./compileComponents";
@@ -191,6 +191,14 @@ describe("assets", () => {
     expect(findAssetUrl(urls, "./images/a.png")).toBe("blob:a");
     expect(findAssetUrl(urls, "a.png")).toBe("blob:a");
     expect(findAssetUrl(urls, "missing.png")).toBeUndefined();
+  });
+
+  it("?file= の名前の md を、zip の中から探す", () => {
+    const markdowns = { "index.md": "A", "docs/page.md": "B" };
+    expect(findZipMarkdown(markdowns, "index.md", null)).toBe("A");
+    expect(findZipMarkdown(markdowns, "index.md", "page.md")).toBe("B");
+    expect(findZipMarkdown(markdowns, "index.md", "docs/page.md")).toBe("B");
+    expect(findZipMarkdown(markdowns, "index.md", "none.md")).toBeNull();
   });
 
   it("最初に表示する md を決める", () => {

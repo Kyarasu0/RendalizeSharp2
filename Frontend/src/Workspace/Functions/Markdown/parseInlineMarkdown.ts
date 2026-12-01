@@ -1,12 +1,16 @@
 export type InlineToken =
   | { kind: "text"; text: string }
   | { kind: "code"; text: string }
+  | { kind: "image"; src: string; alt: string }
   | { kind: "bold" | "italic" | "delete"; children: InlineToken[] }
   | { kind: "link"; href: string; children: InlineToken[] };
 
 // 開いてよいリンク(javascript: などは開かない)
 const SAFE_HREF = /^(https?:|mailto:|#|\/|\.\.?\/)/i;
 const LINK = /^\[([^\]]+)\]\(([^)\s]+)\)/;
+const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)\)/;
+// 画像として読んでよい場所(https の URL と、zip の中のファイルのような、名前だけの指定)
+const SAFE_SRC = /^(https?:\/\/|(?![a-z][a-z0-9+.-]*:))/i;
 const ESCAPABLE = "*`[~\\";
 
 const DELIMITERS: { open: string; kind: "bold" | "italic" | "delete" }[] = [
@@ -43,6 +47,21 @@ export const parseInlineMarkdown = (text: string): InlineToken[] => {
         flushBuffer();
         tokens.push({ kind: "code", text: text.slice(index + 1, closeIndex) });
         index = closeIndex + 1;
+        continue;
+      }
+    }
+
+    // ![説明](画像の場所)
+    if (character === "!") {
+      const imageMatch = text.slice(index).match(IMAGE);
+      if (imageMatch) {
+        flushBuffer();
+        if (SAFE_SRC.test(imageMatch[2])) {
+          tokens.push({ kind: "image", src: imageMatch[2], alt: imageMatch[1] });
+        } else {
+          tokens.push({ kind: "text", text: imageMatch[1] });
+        }
+        index += imageMatch[0].length;
         continue;
       }
     }

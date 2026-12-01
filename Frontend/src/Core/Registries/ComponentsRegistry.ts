@@ -9,6 +9,7 @@ import { IconList } from "../../Workspace/Components/2-Molecules/02-IconList/Ico
 import { BulletList } from "../../Workspace/Components/2-Molecules/03-BulletList/BulletList";
 import { ColorIcon } from "../../Workspace/Components/2-Molecules/04-ColorIcon/ColorIcon";
 import { NormalCard } from "../../Workspace/Components/3-Organisms/01-NormalCard/NormalCard";
+import { ZipUploadPanel } from "../../Workspace/Components/3-Organisms/02-ZipUploadPanel/ZipUploadPanel";
 
 // md から呼べるコンポーネント(名前 → 部品)
 const builtInComponents: Record<string, ContentComponent> = {
@@ -22,6 +23,7 @@ const builtInComponents: Record<string, ContentComponent> = {
   BulletList,
   ColorIcon,
   NormalCard,
+  ZipUploadPanel,
 };
 
 // 使う人が Extensions/ に置いた部品を、自動で足す(export した関数の名前で呼べる)
