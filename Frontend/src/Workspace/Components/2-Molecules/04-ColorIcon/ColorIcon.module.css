@@ -1,0 +1,28 @@
+.colorIcon {
+    /* バックグラウンド設定 */
+    background-color: var(--box-color);
+
+    /* 要素配置設定 */
+    display: inline-flex;
+
+    /* 配置基準設定 */
+    align-items: center;
+
+    /* 余白設定 */
+    padding: 0.25em 0.8em;
+    gap: 0.5em;
+
+    /* 文字設定 */
+    color: var(--color-text);
+    font-weight: 700;
+
+    /* 装飾設定 */
+    border-radius: 999px;
+}
+
+.icon {
+    /* 大きさ設定 */
+    flex: 0 0 auto;
+    width: 1.2em;
+    height: 1.2em;
+}
