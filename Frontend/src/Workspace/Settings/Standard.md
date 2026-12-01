@@ -13,7 +13,7 @@ cursor: TapRipple, Laser, Marker
 altColorPalette: Cyber
 
 ## slide
-aspectRatio: 16:9
+aspectRatio: screen
 pageNumber: on
 pageNumberSize: small
 

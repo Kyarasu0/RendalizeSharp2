@@ -13,7 +13,7 @@ cursor: Sparkle, Glow, TapRipple, Marker
 altColorPalette: Standard
 
 ## slide
-aspectRatio: 16:9
+aspectRatio: screen
 pageNumber: on
 pageNumberSize: small
 

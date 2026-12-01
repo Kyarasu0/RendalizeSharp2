@@ -527,7 +527,7 @@ pageNumber: on
 * `cursor` 選べるカーソル
 ---
 ## slide と page
-* `aspectRatio` 縦横比(`16:9`)
+* `aspectRatio` 縦横比(`16:9`、`4:3`)。`screen` は画面いっぱい
 * `pageNumber` `on` か `off`
 * `pageNumberSize` 番号の大きさ
 * `pageNumberOnFirstPage` `off` で先頭は番号なし

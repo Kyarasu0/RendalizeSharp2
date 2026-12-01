@@ -23,7 +23,7 @@ import { applySlideCommand, resolveSlideKey } from "../../Functions/Slide/moveSl
 import { SLIDE_DESIGN_WIDTH } from "../../Functions/Slide/slideSize";
 import { isPortraitNarrow } from "../../Functions/Slide/isPortraitNarrow";
 import { selectCursorOptions } from "../../Functions/Slide/cursors";
-import { parseAspectRatio } from "../../Functions/Slide/parseAspectRatio";
+import { isScreenAspect, parseAspectRatio } from "../../Functions/Slide/parseAspectRatio";
 import { shouldShowPageNumber } from "../../Functions/Slide/pageNumber";
 import { parseSpecOrName } from "../../Functions/Markdown/parseSpec";
 import { RotateHint } from "../../Components/1-Atoms/11-RotateHint/RotateHint";
@@ -84,7 +84,13 @@ export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props
 
   const currentIndex = Math.min(pageIndex, pageCount - 1);
   const aspectRatio = parseAspectRatio(setting.slide.aspectRatio);
-  const slideSize = computeSlideSize(aspectRatio, SLIDE_DESIGN_WIDTH);
+  // 書き出し(PDF、PPTX)の大きさ。画面いっぱいのときは、16:9
+  const exportSize = computeSlideSize(aspectRatio, SLIDE_DESIGN_WIDTH);
+  // 画面に出すスライドの大きさ。画面いっぱいのときは、画面の形にそのまま合わせる(黒い帯が出ない)
+  const slideSize =
+    isScreenAspect(setting.slide.aspectRatio) && viewport.width > 0
+      ? { width: SLIDE_DESIGN_WIDTH, height: (SLIDE_DESIGN_WIDTH * viewport.height) / viewport.width }
+      : exportSize;
   const scale = Math.min(viewport.width / slideSize.width, viewport.height / slideSize.height);
 
   const backgroundSpec = parseSpecOrName(setting.theme.background);
@@ -143,7 +149,7 @@ export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props
   return (
     <>
       {/* 印刷するときの、1ページの大きさ(スライド1枚の大きさ) */}
-      <style>{buildPageStyle(slideSize)}</style>
+      <style>{buildPageStyle(exportSize)}</style>
 
       <div className={styles.slideMode}>
         {/* 枠の中に、背景、スライド、ページ番号、リモコン、zip のボタンを入れる(枠の外は、黒) */}
@@ -194,7 +200,7 @@ export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props
         {isPortraitNarrow(viewport.width, viewport.height) && <RotateHint />}
       </div>
 
-      <PrintSlides parsed={parsed} size={slideSize} />
+      <PrintSlides parsed={parsed} size={exportSize} />
     </>
   );
 };
