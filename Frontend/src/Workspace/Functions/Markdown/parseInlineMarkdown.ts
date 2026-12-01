@@ -1,0 +1,88 @@
+export type InlineToken =
+  | { kind: "text"; text: string }
+  | { kind: "code"; text: string }
+  | { kind: "bold" | "italic" | "delete"; children: InlineToken[] }
+  | { kind: "link"; href: string; children: InlineToken[] };
+
+// 開いてよいリンク(javascript: などは開かない)
+const SAFE_HREF = /^(https?:|mailto:|#|\/|\.\.?\/)/i;
+const LINK = /^\[([^\]]+)\]\(([^)\s]+)\)/;
+const ESCAPABLE = "*`[~\\";
+
+const DELIMITERS: { open: string; kind: "bold" | "italic" | "delete" }[] = [
+  { open: "**", kind: "bold" },
+  { open: "~~", kind: "delete" },
+  { open: "*", kind: "italic" },
+];
+
+// 文中の **太字**、*斜体*、~~取り消し~~、`コード`、[リンク](URL) だけを読む(見出しやリストは読まない)
+export const parseInlineMarkdown = (text: string): InlineToken[] => {
+  const tokens: InlineToken[] = [];
+  let buffer = "";
+  let index = 0;
+
+  const flushBuffer = () => {
+    if (buffer !== "") tokens.push({ kind: "text", text: buffer });
+    buffer = "";
+  };
+
+  while (index < text.length) {
+    const character = text[index];
+
+    // \ で、記号をただの文字にする
+    if (character === "\\" && ESCAPABLE.includes(text[index + 1] ?? "")) {
+      buffer += text[index + 1];
+      index += 2;
+      continue;
+    }
+
+    // `コード`
+    if (character === "`") {
+      const closeIndex = text.indexOf("`", index + 1);
+      if (closeIndex > index + 1) {
+        flushBuffer();
+        tokens.push({ kind: "code", text: text.slice(index + 1, closeIndex) });
+        index = closeIndex + 1;
+        continue;
+      }
+    }
+
+    // [リンク](URL)
+    if (character === "[") {
+      const linkMatch = text.slice(index).match(LINK);
+      if (linkMatch) {
+        flushBuffer();
+        const children = parseInlineMarkdown(linkMatch[1]);
+        if (SAFE_HREF.test(linkMatch[2])) {
+          tokens.push({ kind: "link", href: linkMatch[2], children });
+        } else {
+          tokens.push(...children);
+        }
+        index += linkMatch[0].length;
+        continue;
+      }
+    }
+
+    // **太字**、~~取り消し~~、*斜体*
+    const delimiter = DELIMITERS.find((candidate) => text.startsWith(candidate.open, index));
+    if (delimiter) {
+      const contentStart = index + delimiter.open.length;
+      const closeIndex = text.indexOf(delimiter.open, contentStart);
+      const inner = closeIndex > 0 ? text.slice(contentStart, closeIndex) : "";
+
+      // 中身が空のとき、前後に空白があるときは、記号として扱わない
+      if (inner !== "" && !/^\s/.test(inner) && !/\s$/.test(inner)) {
+        flushBuffer();
+        tokens.push({ kind: delimiter.kind, children: parseInlineMarkdown(inner) });
+        index = closeIndex + delimiter.open.length;
+        continue;
+      }
+    }
+
+    buffer += character;
+    index++;
+  }
+
+  flushBuffer();
+  return tokens;
+};
