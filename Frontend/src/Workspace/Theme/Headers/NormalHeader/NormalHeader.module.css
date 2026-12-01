@@ -39,6 +39,20 @@
     text-overflow: ellipsis;
 }
 
+.actions {
+    /* 大きさ設定 */
+    flex: 0 0 auto;
+
+    /* 要素配置設定 */
+    display: flex;
+
+    /* 配置基準設定 */
+    align-items: center;
+
+    /* 余白設定 */
+    gap: var(--space-small);
+}
+
 .menuButton {
     /* 大きさ設定 */
     width: 2.75rem;
