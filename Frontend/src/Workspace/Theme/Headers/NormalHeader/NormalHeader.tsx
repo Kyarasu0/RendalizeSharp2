@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import type { HeaderProps } from "../../../../Core/ComponentTypes";
+import { ZipUploadButton } from "../../../Components/1-Atoms/13-ZipUploadButton/ZipUploadButton";
+import { useViewportSize } from "../../../Functions/Interaction/useViewportSize";
 import styles from "./NormalHeader.module.css";
 
-// Web モードの上部(左にサービス名、右に3本線のボタン。押すと、章の一覧が開く。一覧は、スクロールで見られる)
+const NARROW_WIDTH_PX = 600;
+
+// Web モードの上部(左にサービス名、右に zip のボタンと3本線のボタン。3本線を押すと、章の一覧が開く。一覧は、スクロールで見られる)
 export const NormalHeader = ({ serviceName, sections }: HeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  // 狭い画面では、zip のボタンを、アイコンだけにする
+  const isNarrow = useViewportSize().width < NARROW_WIDTH_PX;
 
   // 外を押すか、Esc で閉じる
   useEffect(() => {
@@ -34,8 +40,10 @@ export const NormalHeader = ({ serviceName, sections }: HeaderProps) => {
         {serviceName}
       </a>
 
-      {sections.length > 0 && (
-        <>
+      <div className={styles.actions}>
+        <ZipUploadButton isCompact={isNarrow} />
+
+        {sections.length > 0 && (
           <button
             type="button"
             className={styles.menuButton}
@@ -45,22 +53,22 @@ export const NormalHeader = ({ serviceName, sections }: HeaderProps) => {
           >
             {isMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </button>
+        )}
+      </div>
 
-          {isMenuOpen && (
-            <nav className={styles.menu} aria-label="章の一覧">
-              {sections.map((section) => (
-                <a
-                  key={section.id}
-                  className={styles.link}
-                  href={`#${section.id}`}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {section.title}
-                </a>
-              ))}
-            </nav>
-          )}
-        </>
+      {isMenuOpen && sections.length > 0 && (
+        <nav className={styles.menu} aria-label="章の一覧">
+          {sections.map((section) => (
+            <a
+              key={section.id}
+              className={styles.link}
+              href={`#${section.id}`}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              {section.title}
+            </a>
+          ))}
+        </nav>
       )}
     </header>
   );

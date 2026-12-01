@@ -1,6 +1,6 @@
-import type { ChangeEvent } from "react";
-import { FileArchive, TriangleAlert, Upload } from "lucide-react";
+import { FileArchive, TriangleAlert } from "lucide-react";
 import { useZip } from "../../../../Core/Contexts/ZipContext";
+import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
 import styles from "./ZipStatusBar.module.css";
 
 // 画面の左下に、いつも出る帯。
@@ -10,14 +10,6 @@ import styles from "./ZipStatusBar.module.css";
 export const ZipStatusBar = () => {
   const zip = useZip();
   const { bundle, clear } = zip;
-
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    // 同じファイルをもう一度選べるように、選択を空に戻す
-    event.target.value = "";
-
-    if (file) void zip.upload(file);
-  };
 
   if (zip.status === "loading") return null;
 
@@ -39,16 +31,7 @@ export const ZipStatusBar = () => {
   if (!bundle) {
     return (
       <div className={styles.statusBar} data-print="hide">
-        <label className={styles.primaryButton}>
-          <Upload className={styles.buttonIcon} aria-hidden="true" />
-          <span>zip をアップロード</span>
-          <input
-            className={styles.fileInput}
-            type="file"
-            accept=".zip,application/zip"
-            onChange={handleFileChange}
-          />
-        </label>
+        <ZipUploadButton />
 
         {zip.message && <span className={styles.errors}>{zip.message}</span>}
       </div>
