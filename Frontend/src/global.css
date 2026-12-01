@@ -1,0 +1,19 @@
+/* リセット */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    /* 大きさ設定 */
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    /* 余白設定 */
+    margin: 0;
+}
