@@ -1,0 +1,43 @@
+import type { ComponentType, ReactNode } from "react";
+import type { Props } from "./Types";
+
+// md から呼べるコンポーネント(Paragraph、Marker、CheckList、NormalCard など)
+export interface ContentComponentProps {
+  props: Props;
+  children: ReactNode;
+  // 行頭型の記号でまとめた、複数の行(リストなど)
+  items: ReactNode[] | null;
+}
+
+export type ContentComponent = ComponentType<ContentComponentProps>;
+
+// レイアウト(領域を並べる)
+export interface LayoutProps {
+  ratios: number[];
+  regions: ReactNode[];
+}
+
+export type LayoutComponent = ComponentType<LayoutProps>;
+
+// Title
+export interface TitleProps {
+  children: ReactNode;
+}
+
+export type TitleComponent = ComponentType<TitleProps>;
+
+// ヘッダー(Web モード)
+export interface HeaderSection {
+  id: string;
+  title: string;
+}
+
+export interface HeaderProps {
+  serviceName: string;
+  sections: HeaderSection[];
+}
+
+export type HeaderComponent = ComponentType<HeaderProps>;
+
+// 背景
+export type BackgroundComponent = ComponentType;
