@@ -20,10 +20,12 @@ import { exportPptx } from "../../Functions/Export/exportPptx";
 import { isClickableTarget, isTypingTarget } from "../../Functions/Interaction/isTypingTarget";
 import { useViewportSize } from "../../Functions/Interaction/useViewportSize";
 import { applySlideCommand, resolveSlideKey } from "../../Functions/Slide/moveSlide";
+import { isPortraitNarrow } from "../../Functions/Slide/isPortraitNarrow";
 import { selectCursorOptions } from "../../Functions/Slide/cursors";
 import { parseAspectRatio } from "../../Functions/Slide/parseAspectRatio";
 import { shouldShowPageNumber } from "../../Functions/Slide/pageNumber";
 import { parseSpecOrName } from "../../Functions/Markdown/parseSpec";
+import { RotateHint } from "../../Components/1-Atoms/11-RotateHint/RotateHint";
 import { FitBox } from "../../Components/1-Atoms/10-FitBox/FitBox";
 import styles from "./SlideMode.module.css";
 
@@ -171,6 +173,8 @@ export const SlideMode = ({ parsed, onOpenEditor, altPalette }: Props) => {
         )}
 
         {CursorComponent && <CursorComponent />}
+
+        {isPortraitNarrow(viewport.width, viewport.height) && <RotateHint />}
       </div>
 
       <PrintSlides parsed={parsed} size={slideSize} />
