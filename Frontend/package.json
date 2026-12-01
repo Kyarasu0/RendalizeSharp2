@@ -15,6 +15,7 @@
     "@codemirror/lang-markdown": "^6.5.3",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
+    "canvas-confetti": "^1.9.4",
     "codemirror": "^6.0.2",
     "fflate": "^0.8.3",
     "lucide-react": "^1.85.0",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

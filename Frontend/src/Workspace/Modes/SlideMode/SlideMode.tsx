@@ -7,6 +7,7 @@ import { TransitionsRegistry } from "../../../Core/Registries/TransitionsRegistr
 import type { ParsedMarkdown } from "../../../Core/Types";
 import { PageNumber } from "../../Components/1-Atoms/03-PageNumber/PageNumber";
 import { PageView } from "../../Components/3-Organisms/05-PageView/PageView";
+import { isClickableTarget, isTypingTarget } from "../../Functions/Interaction/isTypingTarget";
 import { useViewportSize } from "../../Functions/Interaction/useViewportSize";
 import { applySlideCommand, resolveSlideKey } from "../../Functions/Slide/moveSlide";
 import { parseAspectRatio } from "../../Functions/Slide/parseAspectRatio";
@@ -21,15 +22,6 @@ interface Props {
 // 固定キャンバスの幅(この大きさで組んで、画面に合わせて拡大縮小する)
 const SLIDE_DESIGN_WIDTH = 960;
 const DEFAULT_PAGE_NUMBER_SIZE = "small";
-
-// 文字を入力しているときは、キー操作でページを動かさない
-const isTypingTarget = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
-
-// ボタンやリンクの上でのスペースは、クリックとして扱う
-const isClickableTarget = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement && ["BUTTON", "A"].includes(target.tagName);
 
 // スライドモード(1ページずつ、固定キャンバスを画面に合わせて表示する)
 export const SlideMode = ({ parsed, onOpenEditor }: Props) => {
