@@ -13,6 +13,7 @@ export interface PipelineRules {
 
 const PARAGRAPH_COMPONENT = "Paragraph";
 const CODE_BLOCK_COMPONENT = "CodeBlock";
+const LINE_BREAK_COMPONENT = "LineBreak";
 const CODE_FENCE = "```";
 const STRUCTURE_SYMBOLS = ["{", "}"];
 
@@ -64,6 +65,14 @@ const parseInline = (text: string, rules: PipelineRules): ContentNode[] => {
           ),
         );
         index += call.length;
+        continue;
+      }
+
+      // \n は、改行(\name(...) のように、部品の呼び出しとして読めるものは、そちらを先に見る)
+      if (text[index + 1] === "n") {
+        flushBuffer();
+        nodes.push(createComponentNode(LINE_BREAK_COMPONENT, {}, []));
+        index += 2;
         continue;
       }
 

@@ -126,6 +126,42 @@ describe("挟み型(wrap)", () => {
   });
 });
 
+describe("\\n(改行)", () => {
+  it("\\n を、LineBreak にする", () => {
+    expect(run("1行目\\n2行目")).toMatchObject([
+      {
+        children: [
+          { kind: "text", text: "1行目" },
+          { name: "LineBreak" },
+          { kind: "text", text: "2行目" },
+        ],
+      },
+    ]);
+  });
+
+  it("リストの項目の中でも、使える", () => {
+    expect(run("- a\\nb")).toMatchObject([{ name: "CheckList", items: [[{ text: "a" }, { name: "LineBreak" }, { text: "b" }]] }]);
+  });
+
+  it("\\name(引数) のように、部品の呼び出しとして読めるものは、改行にしない", () => {
+    expect(run("\\name(x=1)")).toMatchObject([{ children: [{ name: "name", props: { x: "1" } }] }]);
+  });
+
+  it("\\n のあとに文字が続いても、改行になる", () => {
+    expect(run("\\nabc")).toMatchObject([
+      { children: [{ name: "LineBreak" }, { kind: "text", text: "abc" }] },
+    ]);
+  });
+
+  it("\\\\n は、\\ と n という文字にする(改行にしない)", () => {
+    expect(run("a\\\\nb")).toMatchObject([{ children: [{ kind: "text", text: "a\\nb" }] }]);
+  });
+
+  it("インラインコードの中は、改行にしない", () => {
+    expect(run("`a\\nb`")).toMatchObject([{ children: [{ kind: "text", text: "`a\\nb`" }] }]);
+  });
+});
+
 describe("コードブロック", () => {
   it("言語を props に、中身を本文にする", () => {
     expect(run("```md\n===\n- a\n```")).toMatchObject([

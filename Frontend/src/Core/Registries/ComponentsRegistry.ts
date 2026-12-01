@@ -3,6 +3,7 @@ import { Marker } from "../../Workspace/Components/1-Atoms/01-Marker/Marker";
 import { LineTitle } from "../../Workspace/Components/1-Atoms/02-LineTitle/LineTitle";
 import { SubTitle } from "../../Workspace/Components/1-Atoms/04-SubTitle/SubTitle";
 import { Paragraph } from "../../Workspace/Components/1-Atoms/05-Paragraph/Paragraph";
+import { LineBreak } from "../../Workspace/Components/1-Atoms/14-LineBreak/LineBreak";
 import { CodeBlock } from "../../Workspace/Components/1-Atoms/12-CodeBlock/CodeBlock";
 import { Icon } from "../../Workspace/Components/1-Atoms/07-Icon/Icon";
 import { CheckList } from "../../Workspace/Components/2-Molecules/01-CheckList/CheckList";
@@ -24,6 +25,7 @@ const builtInComponents: Record<string, ContentComponent> = {
   Marker,
   Icon,
   CodeBlock,
+  LineBreak,
   CheckList,
   IconList,
   BulletList,
