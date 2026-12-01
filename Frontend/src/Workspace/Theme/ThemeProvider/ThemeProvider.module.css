@@ -6,6 +6,10 @@
     /* バックグラウンド設定 */
     background-color: var(--color-background);
 
+    /* 要素配置設定 */
+    position: relative;
+    isolation: isolate;
+
     /* 文字設定 */
     color: var(--color-text);
     font-family: var(--font-body);
