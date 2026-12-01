@@ -43,8 +43,12 @@ export interface HeaderProps {
 
 export type HeaderComponent = ComponentType<HeaderProps>;
 
-// 背景
-export type BackgroundComponent = ComponentType;
+// 背景(Setting に ImageBackground(src=a.png) のように書いた引数を受け取る)
+export interface BackgroundProps {
+  props: Props;
+}
+
+export type BackgroundComponent = ComponentType<BackgroundProps>;
 
 // ページの切り替えの動き(trigger が変わると、動く)
 export interface TransitionProps {

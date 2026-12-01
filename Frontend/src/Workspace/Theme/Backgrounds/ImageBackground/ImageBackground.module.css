@@ -1,0 +1,28 @@
+.imageBackground {
+    /* バックグラウンド設定 */
+    background-image: var(--background-image);
+    background-position: center;
+    background-size: cover;
+
+    /* 要素配置設定 */
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+
+    /* 装飾設定 */
+    pointer-events: none;
+}
+
+/* 画像の上に、背景色を重ねて、文字を読みやすくする */
+.imageBackground::after {
+    /* バックグラウンド設定 */
+    background-color: var(--color-background);
+    content: "";
+
+    /* 要素配置設定 */
+    position: absolute;
+    inset: 0;
+
+    /* 装飾設定 */
+    opacity: var(--dim);
+}
