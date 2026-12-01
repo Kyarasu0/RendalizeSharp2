@@ -1,0 +1,82 @@
+.codeBlock {
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface-muted);
+
+    /* 余白設定 */
+    margin: 0 0 var(--space-small);
+
+    /* 装飾設定 */
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+    overflow: hidden;
+}
+
+.header {
+    /* 要素配置設定 */
+    display: flex;
+
+    /* 配置基準設定 */
+    align-items: center;
+    justify-content: space-between;
+
+    /* 余白設定 */
+    padding: 0.2rem 0.5rem 0.2rem var(--space-medium);
+
+    /* 文字設定 */
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+
+    /* 装飾設定 */
+    border-bottom: 1px solid var(--color-border);
+}
+
+.copyButton {
+    /* 大きさ設定 */
+    width: 1.75rem;
+    height: 1.75rem;
+
+    /* バックグラウンド設定 */
+    background: none;
+
+    /* 要素配置設定 */
+    display: flex;
+
+    /* 配置基準設定 */
+    align-items: center;
+    justify-content: center;
+
+    /* 文字設定 */
+    color: var(--color-text-muted);
+
+    /* 装飾設定 */
+    border: none;
+    border-radius: 0.4rem;
+    cursor: pointer;
+}
+
+.copyButton:hover {
+    /* バックグラウンド設定 */
+    background-color: var(--color-border);
+}
+
+.copyButton svg {
+    /* 大きさ設定 */
+    width: 1rem;
+    height: 1rem;
+}
+
+.pre {
+    /* 余白設定 */
+    margin: 0;
+    padding: var(--space-small) var(--space-medium);
+
+    /* 文字設定 */
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

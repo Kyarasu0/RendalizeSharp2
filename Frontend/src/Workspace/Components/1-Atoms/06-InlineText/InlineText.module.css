@@ -16,10 +16,12 @@
 .image {
     /* 大きさ設定 */
     max-width: 100%;
+    max-height: 16rem;
     height: auto;
 
     /* 装飾設定 */
     border-radius: var(--radius-medium);
+    object-fit: contain;
 }
 
 .link {

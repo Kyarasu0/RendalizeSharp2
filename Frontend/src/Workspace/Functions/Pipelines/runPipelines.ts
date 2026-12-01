@@ -12,6 +12,7 @@ export interface PipelineRules {
 }
 
 const PARAGRAPH_COMPONENT = "Paragraph";
+const CODE_BLOCK_COMPONENT = "CodeBlock";
 const CODE_FENCE = "```";
 const STRUCTURE_SYMBOLS = ["{", "}"];
 
@@ -123,8 +124,13 @@ export const runPipelines = (content: string, pipelineRules: PipelineRules): Con
     group = null;
   };
 
+  // コードブロック(```言語 から ``` まで)は、CodeBlock にする(閉じていないときは、最後の行まで)
   const pushFence = (lines: string[]) => {
-    nodes.push(createComponentNode(PARAGRAPH_COMPONENT, {}, [createTextNode(lines.join("\n"))]));
+    const language = lines[0].trim().slice(CODE_FENCE.length).trim();
+    const isClosed = lines.length > 1 && lines[lines.length - 1].trim().startsWith(CODE_FENCE);
+    const body = lines.slice(1, isClosed ? -1 : undefined).join("\n");
+
+    nodes.push(createComponentNode(CODE_BLOCK_COMPONENT, language ? { language } : {}, [createTextNode(body)]));
   };
 
   for (const line of content.split("\n")) {

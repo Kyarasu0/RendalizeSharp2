@@ -111,4 +111,12 @@ describe("parseSpec", () => {
   it("parseSpecOrName は、読めないとき、書いたままの文字を名前にする", () => {
     expect(parseSpecOrName("???")).toEqual({ name: "???", props: {} });
   });
+
+  it("コードブロックの中の #+ や \\Layout は、ページの設定にしない", () => {
+    const { pages } = parseMarkdown("#+ 本物の題\n```md\n#+ 例の題\n\\Layout(columns, 50%, 50%)\n```");
+
+    expect(pages[0].title).toBe("本物の題");
+    expect(pages[0].layout).toBeNull();
+    expect(pages[0].regions[0].content).toContain("#+ 例の題");
+  });
 });
