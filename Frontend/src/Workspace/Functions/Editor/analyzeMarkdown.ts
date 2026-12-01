@@ -66,6 +66,30 @@ const scanInline = (line: string): Token[] => {
   return tokens;
 };
 
+const ENTRY_SEPARATOR = /:(\s|$)/;
+const ENTRY_VALUE_SPEC = /([A-Za-z][A-Za-z0-9]*)(\([^)]*\))?\s*$/;
+
+// Setting やパレットの「項目: 値」「記号: 部品(引数)」の行から、項目と、部品の名前と引数を拾う
+const scanEntry = (line: string): Token[] => {
+  const separatorIndex = line.search(ENTRY_SEPARATOR);
+  const index = separatorIndex >= 0 ? separatorIndex : line.indexOf(":");
+  if (index <= 0 || line.startsWith("|")) return [];
+
+  const tokens: Token[] = [{ from: 0, to: index + 1, type: "metaKey" }];
+
+  const valueStart = index + 1;
+  const specMatch = line.slice(valueStart).match(ENTRY_VALUE_SPEC);
+  if (specMatch && specMatch.index !== undefined) {
+    const nameFrom = valueStart + specMatch.index;
+    tokens.push({ from: nameFrom, to: nameFrom + specMatch[1].length, type: "call" });
+    if (specMatch[2]) {
+      tokens.push({ from: nameFrom + specMatch[1].length, to: nameFrom + specMatch[1].length + specMatch[2].length, type: "args" });
+    }
+  }
+
+  return tokens;
+};
+
 // 文書を、行ごとに読む
 export const analyzeMarkdown = (text: string, options: AnalyzeOptions): LineInfo[] => {
   const lines = text.split("\n");
@@ -110,6 +134,9 @@ export const analyzeMarkdown = (text: string, options: AnalyzeOptions): LineInfo
     } else if (metaMatch) {
       tokens.push({ from: 0, to: metaMatch[1].length + 1, type: "metaKey" });
     }
+
+    // Setting とパレットでは、「項目: 値」の行を、項目と部品に色分けする
+    if (!options.shouldSplitPages && !headingMatch && !markerMatch) tokens.push(...scanEntry(line));
 
     tokens.push(...scanInline(line));
     infos.push({ kind: "normal", page, tokens });

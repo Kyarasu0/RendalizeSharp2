@@ -18,7 +18,7 @@ setting: Cyber
 #+ 見本
 \NormalCard(align=center)
 # ==Rendalize== を、自分好みに
-:Sparkles: 色も、フォントも、背景も、表で選べます。
+:Sparkles: 色も、フォントも、背景も、設定で選べます。
 ===
 #+ 格子
 \Layout(grid, 2)

@@ -4,11 +4,19 @@ export interface TableRow {
   line: number;
 }
 
+// 表ではない行(「項目: 値」「記号: 部品」のような、1行で書く設定)
+export interface EntryLine {
+  text: string;
+  line: number;
+}
+
 export interface ParsedTables {
   // 先頭の「# 見出し」の文字
   title: string | null;
   // 「## 見出し」ごとの、表の行
   sections: Record<string, TableRow[]>;
+  // 「## 見出し」ごとの、表ではない行(空行と、コードブロックの中は除く)
+  entries: Record<string, EntryLine[]>;
 }
 
 const TABLE_LINE = /^\s*\|.*\|\s*$/;
@@ -32,6 +40,8 @@ const splitCells = (line: string): string[] => {
 // md の「## 見出し」と、その下の表を読む(表の1行目は見出し行なので、読み飛ばす)
 export const parseTables = (markdown: string): ParsedTables => {
   const sections: Record<string, TableRow[]> = {};
+  const entries: Record<string, EntryLine[]> = {};
+  let isInCodeBlock = false;
   let title: string | null = null;
   let currentSection = "";
   let isInTable = false;
@@ -54,8 +64,20 @@ export const parseTables = (markdown: string): ParsedTables => {
         return;
       }
 
+      if (line.trim().startsWith("```")) {
+        isInCodeBlock = !isInCodeBlock;
+        isInTable = false;
+        return;
+      }
+
       if (!TABLE_LINE.test(line)) {
         isInTable = false;
+
+        if (!isInCodeBlock && line.trim() !== "") {
+          entries[currentSection] ??= [];
+          entries[currentSection].push({ text: line.trim(), line: index + 1 });
+        }
+
         return;
       }
 
@@ -74,5 +96,5 @@ export const parseTables = (markdown: string): ParsedTables => {
       sections[currentSection].push({ cells, line: index + 1 });
     });
 
-  return { title, sections };
+  return { title, sections, entries };
 };

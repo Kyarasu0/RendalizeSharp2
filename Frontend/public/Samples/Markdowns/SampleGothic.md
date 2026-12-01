@@ -12,4 +12,4 @@ setting: Gothic
 - 色は、`Standard` パレット
 - フォントは、`JKGothic` パレット
 
-\ColorIcon(icon=Type, color=blue){フォントは、パレットの表で選びます}
+\ColorIcon(icon=Type, color=blue){フォントは、パレットで選びます}
