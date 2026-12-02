@@ -16,6 +16,10 @@ export interface ZipState {
   pending: PendingZip | null;
   // 読み込めなかったときの、理由
   message: string | null;
+  // ブラウザに保存してある zip の名前(選び直せる)
+  savedNames: string[];
+  // 保存してある zip を選んで、使い始める
+  select: (fileName: string) => Promise<void>;
   upload: (file: File) => Promise<void>;
   confirmPending: () => Promise<void>;
   cancelPending: () => void;
