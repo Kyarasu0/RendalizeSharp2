@@ -48,10 +48,11 @@ const editorTheme = EditorView.theme({
     borderLeft: "2px solid var(--color-primary)",
     marginLeft: "-1px",
   },
-  // 選んでいる文字の背景
-  "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground": {
-    backgroundColor: "color-mix(in srgb, var(--color-primary) 30%, transparent)",
-  },
+  // 選んでいる文字の背景(CodeMirror の初期の薄い色に負けないよう、濃くして、!important をつける)
+  "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
+    {
+      backgroundColor: "color-mix(in srgb, var(--color-primary) 55%, transparent) !important",
+    },
 });
 
 // CodeMirror で、md や TSX を編集する
