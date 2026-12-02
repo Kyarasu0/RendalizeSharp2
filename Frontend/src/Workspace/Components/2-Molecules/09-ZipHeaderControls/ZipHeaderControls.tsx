@@ -1,6 +1,7 @@
 import { FileArchive } from "lucide-react";
 import { useZip } from "../../../../Core/Contexts/ZipContext";
 import { ConfirmButton } from "../10-ConfirmButton/ConfirmButton";
+import { ZipSelect } from "../../1-Atoms/16-ZipSelect/ZipSelect";
 import { ZipNewButton } from "../../1-Atoms/14-ZipNewButton/ZipNewButton";
 import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
 import styles from "./ZipHeaderControls.module.css";
@@ -14,14 +15,14 @@ interface Props {
 
 // ヘッダーに置く、zip の操作(使っている zip の名前とクリア、新規作成、アップロード)
 export const ZipHeaderControls = ({ isCompact = false, onCreated }: Props) => {
-  const { bundle, clear } = useZip();
+  const { bundle, clear, savedNames } = useZip();
 
   return (
     <>
       {bundle && (
         <span className={styles.chip} role="status">
           <FileArchive className={styles.icon} aria-hidden="true" />
-          {!isCompact && <span className={styles.fileName}>{bundle.fileName}</span>}
+          {!isCompact && savedNames.length === 0 && <span className={styles.fileName}>{bundle.fileName}</span>}
           {bundle.errors.length > 0 && (
             <span className={styles.errors} title={bundle.errors.join("\n")}>
               エラー {bundle.errors.length} 件
@@ -42,6 +43,7 @@ export const ZipHeaderControls = ({ isCompact = false, onCreated }: Props) => {
         </span>
       )}
 
+      <ZipSelect isCompact={isCompact} isLarge />
       <ZipNewButton isCompact={isCompact} isLarge onCreated={onCreated} />
       <ZipUploadButton isCompact={isCompact} isLarge />
     </>
