@@ -7,6 +7,7 @@ import { ZipSelect } from "../../1-Atoms/16-ZipSelect/ZipSelect";
 import { ZipNewButton } from "../../1-Atoms/14-ZipNewButton/ZipNewButton";
 import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
 import { navigateToFile } from "../../../Functions/Interaction/useLocationSearch";
+import { useIsRootPath } from "../../../Functions/Interaction/useLocationSearch";
 import { usePointerNear } from "../../../Functions/Interaction/usePointerNear";
 import styles from "./ZipStatusBar.module.css";
 
@@ -32,6 +33,7 @@ export const ZipStatusBar = ({
   draftName = null,
 }: Props) => {
   const zip = useZip();
+  const isRoot = useIsRootPath();
   const { bundle, clear } = zip;
   const { ref: barRef, isNear } = usePointerNear<HTMLDivElement>(NEAR_DISTANCE_PX);
 
@@ -97,7 +99,7 @@ export const ZipStatusBar = ({
       data-print="hide"
     >
       <FileArchive className={styles.icon} aria-hidden="true" />
-      {zip.savedNames.length > 1 ? (
+      {isRoot && zip.savedNames.length > 1 ? (
         <ZipSelect opensUpward />
       ) : (
         <span className={styles.fileName}>{bundle.fileName}</span>
@@ -111,14 +113,6 @@ export const ZipStatusBar = ({
         </span>
       )}
 
-      {bundle.mainMarkdown !== null && (
-        <a
-          className={styles.link}
-          href={`${import.meta.env.BASE_URL}?file=${encodeURIComponent(bundle.mainMarkdown.split("/").pop() ?? bundle.mainMarkdown)}`}
-        >
-          zip のページ
-        </a>
-      )}
       <a className={styles.link} href={import.meta.env.BASE_URL}>
         紹介ページ
       </a>

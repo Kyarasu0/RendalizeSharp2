@@ -22,7 +22,7 @@ export const ZipMarkdownSelect = ({
   const { bundle } = useZip();
   const requestedFile = new URLSearchParams(useLocationSearch()).get("file");
 
-  if (!bundle) return null;
+  if (!bundle || requestedFile !== null) return null;
 
   const paths = Object.keys(bundle.markdowns).sort();
   if (paths.length < 2) return null;

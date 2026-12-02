@@ -210,7 +210,9 @@ export const ZipProvider = ({ children }: Props) => {
           contents,
           stored.isTrusted || Object.keys(contents.codeFiles).length === 0,
         );
-        showMainMarkdownInUrl(contents);
+        // md が2つ以上あるときは、ルートに残して、md の一覧から選べるようにする
+        if (Object.keys(contents.markdowns).length < 2)
+          showMainMarkdownInUrl(contents);
       } catch (error) {
         setSnapshot((current) => ({ ...current, message: toMessage(error) }));
       }

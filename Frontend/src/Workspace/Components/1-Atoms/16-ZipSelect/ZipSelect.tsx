@@ -1,5 +1,6 @@
 import { FileArchive } from "lucide-react";
 import { useZip } from "../../../../Core/Contexts/ZipContext";
+import { useIsRootPath } from "../../../Functions/Interaction/useLocationSearch";
 import { PickerMenu } from "../../2-Molecules/13-PickerMenu/PickerMenu";
 
 interface Props {
@@ -11,15 +12,16 @@ interface Props {
   opensUpward?: boolean;
 }
 
-// ブラウザに保存してある zip を選んで、使い始めるメニュー(保存した zip がなければ、何も出さない)
+// ブラウザに保存してある zip を選んで、使い始めるメニュー(保存した zip がなければ、またルート以外では、何も出さない)
 export const ZipSelect = ({
   isCompact = false,
   isLarge = false,
   opensUpward = false,
 }: Props) => {
   const { savedNames, bundle, select } = useZip();
+  const isRoot = useIsRootPath();
 
-  if (savedNames.length === 0) return null;
+  if (!isRoot || savedNames.length === 0) return null;
 
   return (
     <PickerMenu
