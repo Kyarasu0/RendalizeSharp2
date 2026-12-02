@@ -15,17 +15,27 @@ import {
 } from "../../Functions/Export/exportLayout";
 import { exportPdf } from "../../Functions/Export/exportPdf";
 import { exportPptx } from "../../Functions/Export/exportPptx";
-import { isClickableTarget, isTypingTarget } from "../../Functions/Interaction/isTypingTarget";
+import {
+  isClickableTarget,
+  isTypingTarget,
+} from "../../Functions/Interaction/isTypingTarget";
 import { useViewportSize } from "../../Functions/Interaction/useViewportSize";
-import { applySlideCommand, resolveSlideKey } from "../../Functions/Slide/moveSlide";
+import {
+  applySlideCommand,
+  resolveSlideKey,
+} from "../../Functions/Slide/moveSlide";
 import { SLIDE_DESIGN_WIDTH } from "../../Functions/Slide/slideSize";
 import { isPortraitNarrow } from "../../Functions/Slide/isPortraitNarrow";
 import { selectCursorOptions } from "../../Functions/Slide/cursors";
-import { isScreenAspect, parseAspectRatio } from "../../Functions/Slide/parseAspectRatio";
+import {
+  isScreenAspect,
+  parseAspectRatio,
+} from "../../Functions/Slide/parseAspectRatio";
 import { shouldShowPageNumber } from "../../Functions/Slide/pageNumber";
 import { parseSpecOrName } from "../../Functions/Markdown/parseSpec";
 import { RotateHint } from "../../Components/1-Atoms/11-RotateHint/RotateHint";
 import { ZipStatusBar } from "../../Components/3-Organisms/07-ZipStatusBar/ZipStatusBar";
+import { navigateToMode } from "../../Functions/Interaction/useLocationSearch";
 import styles from "./SlideMode.module.css";
 
 interface Props {
@@ -40,7 +50,12 @@ interface Props {
 const DEFAULT_PAGE_NUMBER_SIZE = "small";
 
 // スライドモード(1ページずつ、固定キャンバスを画面に合わせて表示する)
-export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props) => {
+export const SlideMode = ({
+  parsed,
+  onOpenEditor,
+  draftName,
+  altPalette,
+}: Props) => {
   const { setting } = useTheme();
   const themeParts = useThemeParts();
   const [pageIndex, setPageIndex] = useState(0);
@@ -87,30 +102,46 @@ export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props
   // 画面に出すスライドの大きさ。画面いっぱいのときは、画面の形にそのまま合わせる(黒い帯が出ない)
   const slideSize =
     isScreenAspect(setting.slide.aspectRatio) && viewport.width > 0
-      ? { width: SLIDE_DESIGN_WIDTH, height: (SLIDE_DESIGN_WIDTH * viewport.height) / viewport.width }
+      ? {
+          width: SLIDE_DESIGN_WIDTH,
+          height: (SLIDE_DESIGN_WIDTH * viewport.height) / viewport.width,
+        }
       : exportSize;
-  const scale = Math.min(viewport.width / slideSize.width, viewport.height / slideSize.height);
+  const scale = Math.min(
+    viewport.width / slideSize.width,
+    viewport.height / slideSize.height,
+  );
 
   const backgroundSpec = parseSpecOrName(setting.theme.background);
   const BackgroundComponent = themeParts.backgrounds[backgroundSpec.name];
   const TransitionComponent = themeParts.transitions[setting.theme.transition];
   const RemoteComponent = themeParts.remotes[setting.theme.remote];
 
-  const activeCursorName = cursorIndex >= 0 ? (cursorOptions[cursorIndex] ?? null) : null;
-  const CursorComponent = activeCursorName ? themeParts.cursors[activeCursorName] : null;
+  const activeCursorName =
+    cursorIndex >= 0 ? (cursorOptions[cursorIndex] ?? null) : null;
+  const CursorComponent = activeCursorName
+    ? themeParts.cursors[activeCursorName]
+    : null;
 
   const documentTitle = parsed.pages[0].title;
 
   // PDF は、ブラウザの印刷で保存する(印刷用の並びは、PrintSlides が用意している)
-  const handleExportPdf = () => exportPdf(toFileName(documentTitle, "pdf").replace(/\.pdf$/, ""));
+  const handleExportPdf = () =>
+    exportPdf(toFileName(documentTitle, "pdf").replace(/\.pdf$/, ""));
 
   // PPTX は、画面の外に並べたスライドを、1枚ずつ画像にして貼り付ける
   const handleExportPptx = async () => {
     setIsExporting(true);
 
     try {
-      const slides = [...document.querySelectorAll<HTMLElement>("[data-slide]")];
-      await exportPptx(slides, computePptxSize(aspectRatio), toFileName(documentTitle, "pptx"));
+      const slides = [
+        ...document.querySelectorAll<HTMLElement>("[data-slide]"),
+      ];
+      await exportPptx(
+        slides,
+        computePptxSize(aspectRatio),
+        toFileName(documentTitle, "pptx"),
+      );
     } catch (error) {
       console.error("PPTX を書き出せませんでした", error);
     } finally {
@@ -138,7 +169,10 @@ export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props
     <PageView
       page={parsed.pages[currentIndex]}
       id={`page-${currentIndex + 1}`}
-      shouldReserveFooterSpace={shouldShowPageNumber(setting.slide, currentIndex)}
+      shouldReserveFooterSpace={shouldShowPageNumber(
+        setting.slide,
+        currentIndex,
+      )}
     />
   );
 
@@ -150,11 +184,15 @@ export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props
       <div className={styles.slideMode}>
         {/* 枠の中に、背景、スライド、ページ番号、リモコン、zip のボタンを入れる(枠の外は、黒) */}
         <div className={styles.frame} style={frameStyle}>
-          {BackgroundComponent && <BackgroundComponent props={backgroundSpec.props} />}
+          {BackgroundComponent && (
+            <BackgroundComponent props={backgroundSpec.props} />
+          )}
 
           <div className={styles.canvas} style={canvasStyle}>
             {TransitionComponent ? (
-              <TransitionComponent trigger={currentIndex}>{page}</TransitionComponent>
+              <TransitionComponent trigger={currentIndex}>
+                {page}
+              </TransitionComponent>
             ) : (
               page
             )}
@@ -164,7 +202,9 @@ export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props
                 <PageNumber
                   current={currentIndex + 1}
                   total={pageCount}
-                  size={setting.slide.pageNumberSize ?? DEFAULT_PAGE_NUMBER_SIZE}
+                  size={
+                    setting.slide.pageNumberSize ?? DEFAULT_PAGE_NUMBER_SIZE
+                  }
                 />
               </div>
             )}
@@ -172,15 +212,34 @@ export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props
 
           {RemoteComponent && (
             <RemoteComponent
-              onPrevious={() => setPageIndex(applySlideCommand(currentIndex, { kind: "move", delta: -1 }, pageCount))}
-              onNext={() => setPageIndex(applySlideCommand(currentIndex, { kind: "move", delta: 1 }, pageCount))}
+              onPrevious={() =>
+                setPageIndex(
+                  applySlideCommand(
+                    currentIndex,
+                    { kind: "move", delta: -1 },
+                    pageCount,
+                  ),
+                )
+              }
+              onNext={() =>
+                setPageIndex(
+                  applySlideCommand(
+                    currentIndex,
+                    { kind: "move", delta: 1 },
+                    pageCount,
+                  ),
+                )
+              }
               onOpenEditor={onOpenEditor}
+              onSwitchMode={() => navigateToMode("web")}
               onExportPdf={handleExportPdf}
               onExportPptx={() => void handleExportPptx()}
               isExporting={isExporting}
               cursorOptions={cursorOptions}
               cursorName={activeCursorName}
-              onSelectCursor={(name) => setCursorIndex(name === null ? -1 : cursorOptions.indexOf(name))}
+              onSelectCursor={(name) =>
+                setCursorIndex(name === null ? -1 : cursorOptions.indexOf(name))
+              }
               onToggleAltPalette={altPalette?.toggle ?? null}
               isAltPalette={altPalette?.isActive ?? false}
               currentIndex={currentIndex}

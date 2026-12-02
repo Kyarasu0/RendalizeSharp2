@@ -2,6 +2,7 @@ import { FileArchive, TriangleAlert } from "lucide-react";
 import { useZip } from "../../../../Core/Contexts/ZipContext";
 import { DraftControls } from "../../2-Molecules/11-DraftControls/DraftControls";
 import { ConfirmButton } from "../../2-Molecules/10-ConfirmButton/ConfirmButton";
+import { ZipMarkdownSelect } from "../../1-Atoms/17-ZipMarkdownSelect/ZipMarkdownSelect";
 import { ZipSelect } from "../../1-Atoms/16-ZipSelect/ZipSelect";
 import { ZipNewButton } from "../../1-Atoms/14-ZipNewButton/ZipNewButton";
 import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
@@ -90,6 +91,8 @@ export const ZipStatusBar = ({
       ) : (
         <span className={styles.fileName}>{bundle.fileName}</span>
       )}
+
+      <ZipMarkdownSelect />
 
       {bundle.errors.length > 0 && (
         <span className={styles.errors} title={bundle.errors.join("\n")}>

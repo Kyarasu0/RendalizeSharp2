@@ -21,6 +21,17 @@ export const navigateToSearch = (search: string): void => {
   window.dispatchEvent(new Event(NAVIGATE_EVENT));
 };
 
+// ?mode= を切り替える(slide ならスライドモード、web なら Web モード)。?file= などは、そのまま残す
+export const navigateToMode = (mode: "slide" | "web"): void => {
+  const params = new URLSearchParams(window.location.search);
+
+  if (mode === "slide") params.set("mode", "slide");
+  else params.delete("mode");
+
+  const search = params.toString();
+  navigateToSearch(search === "" ? "" : `?${search}`);
+};
+
 // ?file= を、指定した名前に変える(null なら、?file= を消して、ホームに戻る)。?mode= などは、そのまま残す
 export const navigateToFile = (file: string | null): void => {
   const params = new URLSearchParams(window.location.search);
