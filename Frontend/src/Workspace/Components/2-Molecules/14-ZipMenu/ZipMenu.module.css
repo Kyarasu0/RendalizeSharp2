@@ -1,0 +1,209 @@
+.root {
+  /* 要素配置設定 */
+  display: inline-block;
+  position: relative;
+}
+
+.button {
+  /* 大きさ設定 */
+  min-height: 3rem;
+
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface);
+
+  /* 要素配置設定 */
+  display: inline-flex;
+
+  /* 配置基準設定 */
+  align-items: center;
+
+  /* 余白設定 */
+  padding: 0.5em 1em 0.5em 1.2em;
+  gap: 0.6em;
+
+  /* 文字設定 */
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  white-space: nowrap;
+
+  /* 装飾設定 */
+  border: 1.5px solid var(--color-primary);
+  border-radius: 999px;
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.2);
+  cursor: pointer;
+}
+
+.button:hover {
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface-muted);
+}
+
+.icon {
+  /* 大きさ設定 */
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.chevron {
+  /* 大きさ設定 */
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+}
+
+.fileInput {
+  /* 要素配置設定 */
+  display: none;
+}
+
+/* 見えなくても、読み上げには残す */
+.hiddenLabel {
+  /* 大きさ設定 */
+  width: 1px;
+  height: 1px;
+
+  /* 要素配置設定 */
+  position: absolute;
+
+  /* 装飾設定 */
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.list {
+  /* 大きさ設定 */
+  min-width: 15rem;
+  max-width: 22rem;
+
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface);
+
+  /* 要素配置設定 */
+  display: flex;
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 60;
+  flex-direction: column;
+
+  /* 余白設定 */
+  padding: 0.35rem;
+  gap: 0.1rem;
+
+  /* 装飾設定 */
+  border: 1px solid var(--color-border);
+  border-radius: 0.9rem;
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.2);
+}
+
+.current,
+.heading {
+  /* 余白設定 */
+  margin: 0;
+  padding: 0.4em 0.8em;
+
+  /* 文字設定 */
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.heading {
+  /* 余白設定 */
+  margin-top: 0.3rem;
+
+  /* 装飾設定 */
+  border-top: 1px solid var(--color-border);
+}
+
+.item,
+.activeItem,
+.dangerItem {
+  /* バックグラウンド設定 */
+  background: none;
+
+  /* 要素配置設定 */
+  display: flex;
+
+  /* 配置基準設定 */
+  align-items: center;
+
+  /* 余白設定 */
+  padding: 0.6em 0.8em;
+  gap: 0.6em;
+
+  /* 文字設定 */
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  text-align: left;
+  white-space: nowrap;
+
+  /* 装飾設定 */
+  border: none;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.item:hover,
+.dangerItem:hover {
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface-muted);
+}
+
+.activeItem {
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface-muted);
+
+  /* 文字設定 */
+  font-weight: 700;
+}
+
+.dangerItem {
+  /* 余白設定 */
+  margin-top: 0.3rem;
+
+  /* 文字設定 */
+  color: var(--color-accent);
+
+  /* 装飾設定 */
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 0.6rem 0.6rem;
+}
+
+.itemIcon {
+  /* 大きさ設定 */
+  width: 1.2em;
+  height: 1.2em;
+  flex: 0 0 auto;
+
+  /* 文字設定 */
+  color: var(--color-primary);
+}
+
+.dangerItem .itemIcon {
+  /* 文字設定 */
+  color: var(--color-accent);
+}
+
+.check {
+  /* 大きさ設定 */
+  width: 1.2em;
+  flex: 0 0 auto;
+
+  /* 文字設定 */
+  color: var(--color-primary);
+}
+
+.check svg {
+  /* 大きさ設定 */
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.itemLabel {
+  /* 装飾設定 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

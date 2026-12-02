@@ -1,66 +1,29 @@
 import { useZip } from "../../../../Core/Contexts/ZipContext";
-import { ConfirmButton } from "../10-ConfirmButton/ConfirmButton";
 import { ZipMarkdownSelect } from "../../1-Atoms/17-ZipMarkdownSelect/ZipMarkdownSelect";
-import { ZipSelect } from "../../1-Atoms/16-ZipSelect/ZipSelect";
-import { ZipNewButton } from "../../1-Atoms/14-ZipNewButton/ZipNewButton";
-import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
-import {
-  navigateToFile,
-  useIsRootPath,
-} from "../../../Functions/Interaction/useLocationSearch";
+import { ZipMenu } from "../14-ZipMenu/ZipMenu";
 import styles from "./ZipHeaderControls.module.css";
 
 interface Props {
-  // 狭い場所では、ボタンの文字と zip の名前を隠す
+  // 狭い場所では、ボタンの文字を隠す
   isCompact?: boolean;
   // 新規作成したあとに呼ぶ(エディタを開く)
   onCreated: () => void;
 }
 
-// ヘッダーに置く、zip の操作(使っている zip の名前とクリア、新規作成、アップロード)
+// ヘッダーに置く、zip の操作(zip の操作メニューと、zip の中の md を選ぶメニュー)
 export const ZipHeaderControls = ({ isCompact = false, onCreated }: Props) => {
-  const { bundle, clear, savedNames } = useZip();
-  const isRoot = useIsRootPath();
+  const { bundle } = useZip();
 
   return (
     <>
-      {bundle && (
-        <span className={styles.chip} role="status">
-          {!isCompact && !(isRoot && savedNames.length > 0) && (
-            <span className={styles.fileName}>{bundle.fileName}</span>
-          )}
-          {bundle.errors.length > 0 && (
-            <span className={styles.errors} title={bundle.errors.join("\n")}>
-              エラー {bundle.errors.length} 件
-            </span>
-          )}
-          <ConfirmButton
-            label="クリア"
-            className={styles.clearButton}
-            title="zip をクリアします"
-            message={
-              <>
-                zip「{bundle.fileName}
-                」をクリアします。エディタの「ダウンロード」で保存していない編集は、消えます。
-              </>
-            }
-            confirmLabel="クリアする"
-            onConfirm={() => {
-              void clear();
-              navigateToFile(null);
-            }}
-          />
+      {bundle && bundle.errors.length > 0 && (
+        <span className={styles.errors} title={bundle.errors.join("\n")}>
+          エラー {bundle.errors.length} 件
         </span>
       )}
 
-      <ZipSelect isCompact={isCompact} isLarge />
+      <ZipMenu isCompact={isCompact} onCreated={onCreated} />
       <ZipMarkdownSelect isCompact={isCompact} isLarge />
-      {isRoot && (
-        <>
-          <ZipNewButton isCompact={isCompact} isLarge onCreated={onCreated} />
-          <ZipUploadButton isCompact={isCompact} isLarge />
-        </>
-      )}
     </>
   );
 };

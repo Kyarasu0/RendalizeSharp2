@@ -89,6 +89,63 @@
   height: 1.5rem;
 }
 
+/* モードを切り替えるボタン(アイコンだけだと、ほかのボタンと見分けにくいので、文字をつける) */
+.modeButton {
+  /* 大きさ設定 */
+  min-height: 2.75rem;
+  flex: 0 0 auto;
+
+  /* バックグラウンド設定 */
+  background: none;
+
+  /* 要素配置設定 */
+  display: flex;
+
+  /* 配置基準設定 */
+  align-items: center;
+
+  /* 余白設定 */
+  padding: 0.4em 1em;
+  gap: 0.5em;
+
+  /* 文字設定 */
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  white-space: nowrap;
+
+  /* 装飾設定 */
+  border: 1.5px solid var(--color-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.modeButton:hover {
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface-muted);
+}
+
+.modeButton svg {
+  /* 大きさ設定 */
+  width: 1.3em;
+  height: 1.3em;
+}
+
+/* 見えなくても、読み上げには残す */
+.hiddenLabel {
+  /* 大きさ設定 */
+  width: 1px;
+  height: 1px;
+
+  /* 要素配置設定 */
+  position: absolute;
+
+  /* 装飾設定 */
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* 章の一覧(縦に並べて、多いときはスクロールする) */
 .menu {
   /* 大きさ設定 */
