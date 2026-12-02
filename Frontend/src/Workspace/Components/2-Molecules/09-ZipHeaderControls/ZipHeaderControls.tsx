@@ -1,4 +1,3 @@
-import { FileArchive } from "lucide-react";
 import { useZip } from "../../../../Core/Contexts/ZipContext";
 import { ConfirmButton } from "../10-ConfirmButton/ConfirmButton";
 import { ZipMarkdownSelect } from "../../1-Atoms/17-ZipMarkdownSelect/ZipMarkdownSelect";
@@ -27,7 +26,6 @@ export const ZipHeaderControls = ({ isCompact = false, onCreated }: Props) => {
     <>
       {bundle && (
         <span className={styles.chip} role="status">
-          <FileArchive className={styles.icon} aria-hidden="true" />
           {!isCompact && !(isRoot && savedNames.length > 0) && (
             <span className={styles.fileName}>{bundle.fileName}</span>
           )}
