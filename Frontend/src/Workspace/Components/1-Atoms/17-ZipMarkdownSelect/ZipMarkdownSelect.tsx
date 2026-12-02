@@ -1,16 +1,24 @@
-import type { ChangeEvent } from "react";
+import { FileText } from "lucide-react";
 import { useZip } from "../../../../Core/Contexts/ZipContext";
 import { findZipMarkdownPath } from "../../../Functions/Zip/assets";
-import { navigateToFile, useLocationSearch } from "../../../Functions/Interaction/useLocationSearch";
-import styles from "../16-ZipSelect/ZipSelect.module.css";
+import {
+  navigateToFile,
+  useLocationSearch,
+} from "../../../Functions/Interaction/useLocationSearch";
+import { PickerMenu } from "../../2-Molecules/13-PickerMenu/PickerMenu";
 
 interface Props {
   isCompact?: boolean;
   isLarge?: boolean;
+  opensUpward?: boolean;
 }
 
-// 使っている zip の中の md を選ぶプルダウン(md が2つ以上あるときだけ出す)
-export const ZipMarkdownSelect = ({ isCompact = false, isLarge = false }: Props) => {
+// 使っている zip の中の md を選ぶメニュー(md が2つ以上あるときだけ出す)
+export const ZipMarkdownSelect = ({
+  isCompact = false,
+  isLarge = false,
+  opensUpward = false,
+}: Props) => {
   const { bundle } = useZip();
   const requestedFile = new URLSearchParams(useLocationSearch()).get("file");
 
@@ -21,27 +29,25 @@ export const ZipMarkdownSelect = ({ isCompact = false, isLarge = false }: Props)
 
   // ?file= がないときは、ホームの紹介ページを見ているので、zip の md は選ばれていない
   const currentPath =
-    requestedFile === null ? null : findZipMarkdownPath(bundle.markdowns, bundle.mainMarkdown, requestedFile);
-
-  const handleChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    const path = event.target.value;
-    if (path !== "") navigateToFile(path.split("/").pop() ?? path);
-  };
+    requestedFile === null
+      ? null
+      : findZipMarkdownPath(
+          bundle.markdowns,
+          bundle.mainMarkdown,
+          requestedFile,
+        );
 
   return (
-    <select
-      className={`${isLarge ? styles.largeSelect : styles.select} ${isCompact ? styles.compact : ""}`}
-      aria-label="zip の中の md を選ぶ"
-      title="zip の中の md を選ぶ"
-      value={currentPath ?? ""}
-      onChange={handleChange}
-    >
-      {currentPath === null && <option value="">md を選ぶ</option>}
-      {paths.map((path) => (
-        <option key={path} value={path}>
-          {path}
-        </option>
-      ))}
-    </select>
+    <PickerMenu
+      icon={<FileText aria-hidden="true" />}
+      placeholder="md を選ぶ"
+      options={paths.map((path) => ({ value: path, label: path }))}
+      value={currentPath}
+      onSelect={(path) => navigateToFile(path.split("/").pop() ?? path)}
+      ariaLabel="zip の中の md を選ぶ"
+      isLarge={isLarge}
+      isCompact={isCompact}
+      opensUpward={opensUpward}
+    />
   );
 };

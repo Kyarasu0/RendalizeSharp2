@@ -1,0 +1,195 @@
+.root {
+  /* 要素配置設定 */
+  display: inline-block;
+  position: relative;
+}
+
+.button,
+.largeButton {
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface);
+
+  /* 要素配置設定 */
+  display: inline-flex;
+
+  /* 配置基準設定 */
+  align-items: center;
+
+  /* 余白設定 */
+  padding: 0.35em 0.7em 0.35em 0.9em;
+  gap: 0.5em;
+
+  /* 文字設定 */
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  white-space: nowrap;
+
+  /* 装飾設定 */
+  border: 1.5px solid var(--color-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.button:hover,
+.largeButton:hover {
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface-muted);
+}
+
+/* 縦幅を大きくした形 */
+.largeButton {
+  /* 大きさ設定 */
+  min-height: 3rem;
+
+  /* 余白設定 */
+  padding: 0.5em 1em 0.5em 1.2em;
+  gap: 0.6em;
+
+  /* 文字設定 */
+  font-size: var(--font-size-body);
+
+  /* 装飾設定 */
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.2);
+}
+
+.icon {
+  /* 要素配置設定 */
+  display: inline-flex;
+
+  /* 文字設定 */
+  color: var(--color-primary);
+}
+
+.icon svg {
+  /* 大きさ設定 */
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.label {
+  /* 大きさ設定 */
+  max-width: 11rem;
+
+  /* 装飾設定 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compact .label {
+  /* 大きさ設定 */
+  max-width: 5rem;
+}
+
+.chevron {
+  /* 大きさ設定 */
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+
+  /* 文字設定 */
+  color: var(--color-text-muted);
+}
+
+.list,
+.upwardList {
+  /* 大きさ設定 */
+  min-width: 100%;
+  max-width: 22rem;
+
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface);
+
+  /* 要素配置設定 */
+  position: absolute;
+  right: 0;
+  z-index: 60;
+
+  /* 余白設定 */
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+
+  /* 装飾設定 */
+  border: 1px solid var(--color-border);
+  border-radius: 0.9rem;
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.2);
+}
+
+.list {
+  /* 要素配置設定 */
+  top: calc(100% + 0.5rem);
+}
+
+.upwardList {
+  /* 要素配置設定 */
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  right: auto;
+}
+
+.option,
+.activeOption {
+  /* バックグラウンド設定 */
+  background: none;
+
+  /* 大きさ設定 */
+  width: 100%;
+
+  /* 要素配置設定 */
+  display: flex;
+
+  /* 配置基準設定 */
+  align-items: center;
+
+  /* 余白設定 */
+  padding: 0.55em 0.8em 0.55em 0.4em;
+  gap: 0.4em;
+
+  /* 文字設定 */
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  text-align: left;
+  white-space: nowrap;
+
+  /* 装飾設定 */
+  border: none;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.option:hover {
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface-muted);
+}
+
+.activeOption {
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface-muted);
+
+  /* 文字設定 */
+  font-weight: 700;
+}
+
+.check {
+  /* 大きさ設定 */
+  width: 1.2em;
+  flex: 0 0 auto;
+
+  /* 文字設定 */
+  color: var(--color-primary);
+}
+
+.check svg {
+  /* 大きさ設定 */
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.optionLabel {
+  /* 装飾設定 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
