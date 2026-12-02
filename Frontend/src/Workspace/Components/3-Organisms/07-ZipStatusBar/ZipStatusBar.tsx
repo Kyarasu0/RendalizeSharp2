@@ -7,7 +7,11 @@ import { ZipSelect } from "../../1-Atoms/16-ZipSelect/ZipSelect";
 import { ZipNewButton } from "../../1-Atoms/14-ZipNewButton/ZipNewButton";
 import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
 import { navigateToFile } from "../../../Functions/Interaction/useLocationSearch";
+import { usePointerNear } from "../../../Functions/Interaction/usePointerNear";
 import styles from "./ZipStatusBar.module.css";
+
+// 帯から、このくらい近づいたら見せる
+const NEAR_DISTANCE_PX = 120;
 
 interface Props {
   // 確認と、読み込めなかった理由だけを出す(Web モードは、zip の操作をヘッダーに置くので、帯は出さない)
@@ -21,7 +25,7 @@ interface Props {
 // 画面の左下に出る帯(スライドモード)。
 //   zip を使っていないとき: zip をアップロードするボタン
 //   コードを含む zip を選んだとき: 読み込んでよいかの確認
-//   zip を使っているとき: 使っている zip の名前(紹介ページへ戻る、クリア)
+//   zip を使っているとき: 使っている zip の名前(紹介ページへ戻る、クリア)。カーソルが近づいたときだけ見える
 export const ZipStatusBar = ({
   isAlertsOnly = false,
   onOpenEditor,
@@ -29,6 +33,7 @@ export const ZipStatusBar = ({
 }: Props) => {
   const zip = useZip();
   const { bundle, clear } = zip;
+  const { ref: barRef, isNear } = usePointerNear<HTMLDivElement>(NEAR_DISTANCE_PX);
 
   if (zip.status === "loading") return null;
 
@@ -85,7 +90,12 @@ export const ZipStatusBar = ({
   }
 
   return (
-    <div className={styles.statusBar} role="status" data-print="hide">
+    <div
+      ref={barRef}
+      className={isNear ? styles.statusBar : styles.hiddenStatusBar}
+      role="status"
+      data-print="hide"
+    >
       <FileArchive className={styles.icon} aria-hidden="true" />
       {zip.savedNames.length > 1 ? (
         <ZipSelect opensUpward />
