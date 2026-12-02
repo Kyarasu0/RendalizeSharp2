@@ -71,7 +71,15 @@ export const ZipStatusBar = ({ isAlertsOnly = false, onOpenEditor, draftName = n
         </span>
       )}
 
-      <a className={styles.link} href={`${import.meta.env.BASE_URL}?file=Introduction.md`}>
+      {bundle.mainMarkdown !== null && (
+        <a
+          className={styles.link}
+          href={`${import.meta.env.BASE_URL}?file=${encodeURIComponent(bundle.mainMarkdown.split("/").pop() ?? bundle.mainMarkdown)}`}
+        >
+          zip のページ
+        </a>
+      )}
+      <a className={styles.link} href={import.meta.env.BASE_URL}>
         紹介ページ
       </a>
 

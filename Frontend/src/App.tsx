@@ -61,9 +61,12 @@ const Viewer = () => {
   const [isAltPalette, setIsAltPalette] = useState(false);
   const codeTimerRef = useRef<number | null>(null);
 
-  // zip を使っているときは、zip の md を先に探す(?file= がなければ、zip の最初の md)
+  // zip を使っているときは、?file= で指した md を、zip の中から先に探す(?file= がなければ、ホームの紹介ページを出す)
   const zipMarkdownPath = useMemo(
-    () => (bundle ? findZipMarkdownPath(bundle.markdowns, bundle.mainMarkdown, requestedFile) : null),
+    () =>
+      bundle && requestedFile !== null
+        ? findZipMarkdownPath(bundle.markdowns, bundle.mainMarkdown, requestedFile)
+        : null,
     [bundle, requestedFile],
   );
   const zipMarkdown = bundle && zipMarkdownPath !== null ? bundle.markdowns[zipMarkdownPath] : null;
