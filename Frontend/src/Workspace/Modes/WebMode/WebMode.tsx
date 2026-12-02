@@ -5,6 +5,7 @@ import { SlideFace } from "../../Components/3-Organisms/12-SlideFace/SlideFace";
 import { ScaledSlide } from "../../Components/3-Organisms/13-ScaledSlide/ScaledSlide";
 import { parseSpecOrName } from "../../Functions/Markdown/parseSpec";
 import { resolveSlideSize } from "../../Functions/Slide/slideSize";
+import { navigateToMode } from "../../Functions/Interaction/useLocationSearch";
 import styles from "./WebMode.module.css";
 
 interface Props {
@@ -25,7 +26,8 @@ export const WebMode = ({ parsed, onOpenEditor, draftName }: Props) => {
   const HeaderComponent = themeParts.headers[setting.theme.header];
   const slideSize = resolveSlideSize(setting.slide);
 
-  const serviceName = parsed.meta.serviceName ?? setting.page.serviceName ?? DEFAULT_SERVICE_NAME;
+  const serviceName =
+    parsed.meta.serviceName ?? setting.page.serviceName ?? DEFAULT_SERVICE_NAME;
   const pageCount = parsed.pages.length;
 
   // タイトルのあるページを、ヘッダーのメニューにする。
@@ -36,17 +38,25 @@ export const WebMode = ({ parsed, onOpenEditor, draftName }: Props) => {
   const sections =
     titledSections.length > 0 || parsed.pages.length <= 1
       ? titledSections
-      : parsed.pages.map((_, index) => ({ id: `page-${index + 1}`, title: `ページ ${index + 1}` }));
+      : parsed.pages.map((_, index) => ({
+          id: `page-${index + 1}`,
+          title: `ページ ${index + 1}`,
+        }));
 
   return (
     <div id="top" className={styles.webMode}>
-      {BackgroundComponent && <BackgroundComponent props={backgroundSpec.props} />}
-      {HeaderComponent && <HeaderComponent
+      {BackgroundComponent && (
+        <BackgroundComponent props={backgroundSpec.props} />
+      )}
+      {HeaderComponent && (
+        <HeaderComponent
           serviceName={serviceName}
           sections={sections}
           onOpenEditor={onOpenEditor}
           draftName={draftName}
-        />}
+          onSwitchMode={() => navigateToMode("slide")}
+        />
+      )}
 
       <main className={styles.pages}>
         {parsed.pages.map((page, index) => (
@@ -61,7 +71,6 @@ export const WebMode = ({ parsed, onOpenEditor, draftName }: Props) => {
           </ScaledSlide>
         ))}
       </main>
-
     </div>
   );
 };

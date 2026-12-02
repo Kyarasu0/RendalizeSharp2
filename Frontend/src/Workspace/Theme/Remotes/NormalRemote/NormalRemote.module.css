@@ -1,169 +1,169 @@
 .visibleRemote,
 .hiddenRemote {
-    /* バックグラウンド設定 */
-    background-color: var(--color-surface);
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface);
 
-    /* 要素配置設定 */
-    display: flex;
-    position: fixed;
-    top: var(--space-medium);
-    right: var(--space-medium);
-    z-index: 20;
+  /* 要素配置設定 */
+  display: flex;
+  position: fixed;
+  top: var(--space-medium);
+  right: var(--space-medium);
+  z-index: 20;
 
-    /* 配置基準設定 */
-    align-items: center;
+  /* 配置基準設定 */
+  align-items: center;
 
-    /* 余白設定 */
-    padding: var(--space-small);
-    gap: var(--space-small);
+  /* 余白設定 */
+  padding: var(--space-small);
+  gap: var(--space-small);
 
-    /* 装飾設定 */
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
+  /* 装飾設定 */
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
 
-    /* アニメーション設定 */
-    transition: opacity 0.25s;
+  /* アニメーション設定 */
+  transition: opacity 0.25s;
 }
 
 .visibleRemote {
-    /* 装飾設定 */
-    opacity: 1;
+  /* 装飾設定 */
+  opacity: 1;
 }
 
 .hiddenRemote {
-    /* 装飾設定 */
-    opacity: 0;
+  /* 装飾設定 */
+  opacity: 0;
 }
 
 .button {
-    /* 大きさ設定 */
-    width: 2.5rem;
-    height: 2.5rem;
+  /* 大きさ設定 */
+  width: 2.5rem;
+  height: 2.5rem;
 
-    /* バックグラウンド設定 */
-    background: none;
+  /* バックグラウンド設定 */
+  background: none;
 
-    /* 要素配置設定 */
-    display: flex;
+  /* 要素配置設定 */
+  display: flex;
 
-    /* 配置基準設定 */
-    align-items: center;
-    justify-content: center;
+  /* 配置基準設定 */
+  align-items: center;
+  justify-content: center;
 
-    /* 文字設定 */
-    color: var(--color-text);
+  /* 文字設定 */
+  color: var(--color-text);
 
-    /* 装飾設定 */
-    border: none;
-    border-radius: 50%;
-    cursor: pointer;
+  /* 装飾設定 */
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
 
-    /* アニメーション設定 */
-    transition: background-color 0.2s;
+  /* アニメーション設定 */
+  transition: background-color 0.2s;
 }
 
 .button:hover:not(:disabled) {
-    /* バックグラウンド設定 */
-    background-color: var(--color-surface-muted);
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface-muted);
 }
 
 .button:disabled {
-    /* 装飾設定 */
-    cursor: default;
-    opacity: 0.3;
+  /* 装飾設定 */
+  cursor: default;
+  opacity: 0.3;
 }
 
 .counter {
-    /* 余白設定 */
-    padding: 0 var(--space-small);
+  /* 余白設定 */
+  padding: 0 var(--space-small);
 
-    /* 文字設定 */
-    color: var(--color-text-muted);
-    font-size: var(--font-size-small);
+  /* 文字設定 */
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
 }
 
 .cursorMenuArea {
-    /* 要素配置設定 */
-    position: relative;
+  /* 要素配置設定 */
+  position: relative;
 }
 
 .cursorMenu {
-    /* バックグラウンド設定 */
-    background-color: var(--color-surface);
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface);
 
-    /* 要素配置設定 */
-    position: absolute;
-    top: calc(100% + var(--space-medium));
-    right: 0;
-    z-index: 21;
+  /* 要素配置設定 */
+  position: absolute;
+  top: calc(100% + var(--space-medium));
+  right: 0;
+  z-index: 21;
 
-    /* 余白設定 */
-    margin: 0;
-    padding: 0.25rem;
+  /* 余白設定 */
+  margin: 0;
+  padding: 0.25rem;
 
-    /* 装飾設定 */
-    min-width: 9rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-medium);
-    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.18);
+  /* 装飾設定 */
+  min-width: 9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.18);
 
-    /* その他 */
-    list-style: none;
+  /* その他 */
+  list-style: none;
 }
 
 .cursorOption,
 .activeCursorOption {
-    /* 大きさ設定 */
-    width: 100%;
+  /* 大きさ設定 */
+  width: 100%;
 
-    /* バックグラウンド設定 */
-    background: none;
+  /* バックグラウンド設定 */
+  background: none;
 
-    /* 要素配置設定 */
-    display: flex;
+  /* 要素配置設定 */
+  display: flex;
 
-    /* 配置基準設定 */
-    align-items: center;
+  /* 配置基準設定 */
+  align-items: center;
 
-    /* 余白設定 */
-    padding: 0.4rem 0.6rem;
-    gap: 0.4rem;
+  /* 余白設定 */
+  padding: 0.4rem 0.6rem;
+  gap: 0.4rem;
 
-    /* 文字設定 */
-    color: var(--color-text);
-    font: inherit;
-    font-size: var(--font-size-small);
-    text-align: left;
+  /* 文字設定 */
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-small);
+  text-align: left;
 
-    /* 装飾設定 */
-    border: none;
-    border-radius: 0.5rem;
-    cursor: pointer;
+  /* 装飾設定 */
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
 }
 
 .cursorOption:hover,
 .activeCursorOption:hover {
-    /* バックグラウンド設定 */
-    background-color: var(--color-surface-muted);
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface-muted);
 }
 
 .activeCursorOption {
-    /* 文字設定 */
-    font-weight: 700;
+  /* 文字設定 */
+  font-weight: 700;
 }
 
 .cursorCheck {
-    /* 大きさ設定 */
-    width: 1rem;
-    height: 1rem;
-    flex: 0 0 auto;
+  /* 大きさ設定 */
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
 
-    /* 文字設定 */
-    color: var(--color-primary);
+  /* 文字設定 */
+  color: var(--color-primary);
 }
 
 .cursorCheck svg {
-    /* 大きさ設定 */
-    width: 100%;
-    height: 100%;
+  /* 大きさ設定 */
+  width: 100%;
+  height: 100%;
 }

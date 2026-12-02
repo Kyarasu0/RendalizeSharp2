@@ -45,6 +45,8 @@ export interface HeaderProps {
   onOpenEditor: () => void;
   // いま開いている、作りかけの名前(なければ null)
   draftName: string | null;
+  // スライドモードに切り替える
+  onSwitchMode: () => void;
 }
 
 export type HeaderComponent = ComponentType<HeaderProps>;
@@ -77,6 +79,8 @@ export interface RemoteProps {
   onPrevious: () => void;
   onNext: () => void;
   onOpenEditor: () => void;
+  // Web モードに切り替える
+  onSwitchMode: () => void;
   // PDF(印刷)と、PPTX の書き出し。isExporting は、PPTX を作っている間
   onExportPdf: () => void;
   onExportPptx: () => void;

@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, FileText, MousePointer2, Moon, Pencil, Presentation, Sun } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  Globe,
+  MousePointer2,
+  Moon,
+  Pencil,
+  Presentation,
+  Sun,
+} from "lucide-react";
 import type { RemoteProps } from "../../../../Core/ComponentTypes";
 import { isPointerNear } from "../../../Functions/Interaction/isPointerNear";
 import styles from "./NormalRemote.module.css";
@@ -12,6 +23,7 @@ export const NormalRemote = ({
   onPrevious,
   onNext,
   onOpenEditor,
+  onSwitchMode,
   onExportPdf,
   onExportPptx,
   isExporting,
@@ -32,7 +44,10 @@ export const NormalRemote = ({
   useEffect(() => {
     const updateCloseness = (event: PointerEvent) => {
       const box = remoteRef.current?.getBoundingClientRect();
-      if (box) setIsPointerClose(isPointerNear(box, event.clientX, event.clientY, NEAR_DISTANCE_PX));
+      if (box)
+        setIsPointerClose(
+          isPointerNear(box, event.clientX, event.clientY, NEAR_DISTANCE_PX),
+        );
     };
 
     window.addEventListener("pointermove", updateCloseness);
@@ -49,7 +64,8 @@ export const NormalRemote = ({
     if (!isCursorMenuOpen) return;
 
     const closeOnOutside = (event: PointerEvent) => {
-      if (!remoteRef.current?.contains(event.target as Node)) setIsCursorMenuOpen(false);
+      if (!remoteRef.current?.contains(event.target as Node))
+        setIsCursorMenuOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setIsCursorMenuOpen(false);
@@ -78,7 +94,9 @@ export const NormalRemote = ({
       aria-label="スライドの操作"
       data-print="hide"
       // キーボードで選んだときも、見えるようにする(クリックで残ったフォーカスでは見せ続けない)
-      onFocus={(event) => setHasKeyboardFocus(event.target.matches(":focus-visible"))}
+      onFocus={(event) =>
+        setHasKeyboardFocus(event.target.matches(":focus-visible"))
+      }
       onBlur={() => setHasKeyboardFocus(false)}
     >
       <button
@@ -120,17 +138,27 @@ export const NormalRemote = ({
           </button>
 
           {isCursorMenuOpen && (
-            <ul className={styles.cursorMenu} role="listbox" aria-label="カーソル">
+            <ul
+              className={styles.cursorMenu}
+              role="listbox"
+              aria-label="カーソル"
+            >
               {[null, ...cursorOptions].map((name) => (
                 <li key={name ?? "none"} role="presentation">
                   <button
                     type="button"
                     role="option"
                     aria-selected={name === cursorName}
-                    className={name === cursorName ? styles.activeCursorOption : styles.cursorOption}
+                    className={
+                      name === cursorName
+                        ? styles.activeCursorOption
+                        : styles.cursorOption
+                    }
                     onClick={() => selectCursor(name)}
                   >
-                    <span className={styles.cursorCheck}>{name === cursorName && <Check aria-hidden="true" />}</span>
+                    <span className={styles.cursorCheck}>
+                      {name === cursorName && <Check aria-hidden="true" />}
+                    </span>
                     {name ?? "なし"}
                   </button>
                 </li>
@@ -147,15 +175,39 @@ export const NormalRemote = ({
           aria-label="明るさ(色)を切り替える"
           onClick={onToggleAltPalette}
         >
-          {isAltPalette ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          {isAltPalette ? (
+            <Sun aria-hidden="true" />
+          ) : (
+            <Moon aria-hidden="true" />
+          )}
         </button>
       )}
 
-      <button type="button" className={styles.button} aria-label="エディタを開く" onClick={onOpenEditor}>
+      <button
+        type="button"
+        className={styles.button}
+        aria-label="エディタを開く"
+        onClick={onOpenEditor}
+      >
         <Pencil aria-hidden="true" />
       </button>
 
-      <button type="button" className={styles.button} aria-label="PDF にする(印刷から保存)" onClick={onExportPdf}>
+      <button
+        type="button"
+        className={styles.button}
+        aria-label="Web モードで見る"
+        title="Web モードで見る"
+        onClick={onSwitchMode}
+      >
+        <Globe aria-hidden="true" />
+      </button>
+
+      <button
+        type="button"
+        className={styles.button}
+        aria-label="PDF にする(印刷から保存)"
+        onClick={onExportPdf}
+      >
         <FileText aria-hidden="true" />
       </button>
 

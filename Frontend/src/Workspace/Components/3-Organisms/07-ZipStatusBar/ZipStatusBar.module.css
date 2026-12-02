@@ -1,136 +1,136 @@
 .statusBar {
-    /* バックグラウンド設定 */
-    background-color: var(--color-surface);
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface);
 
-    /* 要素配置設定 */
-    display: flex;
-    position: fixed;
-    bottom: var(--space-medium);
-    left: var(--space-medium);
-    z-index: 20;
+  /* 要素配置設定 */
+  display: flex;
+  position: fixed;
+  bottom: var(--space-medium);
+  left: var(--space-medium);
+  z-index: 20;
 
-    /* 配置基準設定 */
-    align-items: center;
+  /* 配置基準設定 */
+  align-items: center;
 
-    /* 余白設定 */
-    padding: var(--space-small) var(--space-medium);
-    gap: var(--space-medium);
+  /* 余白設定 */
+  padding: var(--space-small) var(--space-medium);
+  gap: var(--space-medium);
 
-    /* 文字設定 */
-    color: var(--color-text-muted);
-    font-size: var(--font-size-body);
+  /* 文字設定 */
+  color: var(--color-text-muted);
+  font-size: var(--font-size-body);
 
-    /* 装飾設定 */
-    border: 1px solid var(--color-border);
-    border-radius: 1rem;
-    box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.12);
+  /* 装飾設定 */
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.12);
 }
 
 .icon {
-    /* 大きさ設定 */
-    width: 1.2em;
-    height: 1.2em;
+  /* 大きさ設定 */
+  width: 1.2em;
+  height: 1.2em;
 
-    /* 文字設定 */
-    color: var(--color-primary);
+  /* 文字設定 */
+  color: var(--color-primary);
 }
 
 .fileName {
-    /* 文字設定 */
-    color: var(--color-text);
-    font-weight: 700;
+  /* 文字設定 */
+  color: var(--color-text);
+  font-weight: 700;
 }
 
 .errors {
-    /* 文字設定 */
-    color: var(--color-accent);
+  /* 文字設定 */
+  color: var(--color-accent);
 }
 
 .link {
-    /* 文字設定 */
-    color: var(--color-primary);
+  /* 文字設定 */
+  color: var(--color-primary);
 }
 
 .clearButton {
-    /* バックグラウンド設定 */
-    background: none;
+  /* バックグラウンド設定 */
+  background: none;
 
-    /* 余白設定 */
-    padding: 0.5em 1.1em;
+  /* 余白設定 */
+  padding: 0.5em 1.1em;
 
-    /* 文字設定 */
-    color: var(--color-text);
-    font: inherit;
+  /* 文字設定 */
+  color: var(--color-text);
+  font: inherit;
 
-    /* 装飾設定 */
-    border: 1px solid var(--color-border);
-    border-radius: 0.6rem;
-    cursor: pointer;
+  /* 装飾設定 */
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  cursor: pointer;
 }
 
 .warningIcon {
-    /* 大きさ設定 */
-    width: 1.2em;
-    height: 1.2em;
-    flex: 0 0 auto;
+  /* 大きさ設定 */
+  width: 1.2em;
+  height: 1.2em;
+  flex: 0 0 auto;
 
-    /* 文字設定 */
-    color: var(--color-accent);
+  /* 文字設定 */
+  color: var(--color-accent);
 }
 
 .buttonIcon {
-    /* 大きさ設定 */
-    width: 1.1em;
-    height: 1.1em;
+  /* 大きさ設定 */
+  width: 1.1em;
+  height: 1.1em;
 }
 
 .primaryButton {
-    /* バックグラウンド設定 */
-    background-color: var(--color-primary);
+  /* バックグラウンド設定 */
+  background-color: var(--color-primary);
 
-    /* 要素配置設定 */
-    display: inline-flex;
+  /* 要素配置設定 */
+  display: inline-flex;
 
-    /* 配置基準設定 */
-    align-items: center;
+  /* 配置基準設定 */
+  align-items: center;
 
-    /* 余白設定 */
-    padding: 0.5em 1.1em;
-    gap: 0.4em;
+  /* 余白設定 */
+  padding: 0.5em 1.1em;
+  gap: 0.4em;
 
-    /* 文字設定 */
-    color: var(--color-surface);
-    font: inherit;
-    font-weight: 700;
-    white-space: nowrap;
+  /* 文字設定 */
+  color: var(--color-surface);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
 
-    /* 装飾設定 */
-    border: none;
-    border-radius: 0.6rem;
-    cursor: pointer;
+  /* 装飾設定 */
+  border: none;
+  border-radius: 0.6rem;
+  cursor: pointer;
 }
 
 .fileInput {
-    /* 要素配置設定 */
-    display: none;
+  /* 要素配置設定 */
+  display: none;
 }
 
 /* ボタンだけのとき(外側の枠をつけない。ボタンの中にボタンがあるように見えるため) */
 .bareBar {
-    /* 要素配置設定 */
-    display: flex;
-    position: fixed;
-    bottom: var(--space-medium);
-    left: var(--space-medium);
-    z-index: 20;
+  /* 要素配置設定 */
+  display: flex;
+  position: fixed;
+  bottom: var(--space-medium);
+  left: var(--space-medium);
+  z-index: 20;
 
-    /* 配置基準設定 */
-    align-items: center;
+  /* 配置基準設定 */
+  align-items: center;
 
-    /* 余白設定 */
-    gap: var(--space-small);
+  /* 余白設定 */
+  gap: var(--space-small);
 
-    /* 文字設定 */
-    color: var(--color-accent);
-    font-size: var(--font-size-small);
+  /* 文字設定 */
+  color: var(--color-accent);
+  font-size: var(--font-size-small);
 }

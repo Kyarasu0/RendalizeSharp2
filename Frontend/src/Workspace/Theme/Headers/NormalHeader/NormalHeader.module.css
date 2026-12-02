@@ -1,141 +1,141 @@
 .header {
-    /* 大きさ設定 */
-    width: 100%;
-    min-height: 4rem;
+  /* 大きさ設定 */
+  width: 100%;
+  min-height: 4rem;
 
-    /* バックグラウンド設定 */
-    background-color: var(--color-surface);
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface);
 
-    /* 要素配置設定 */
-    display: flex;
-    position: sticky;
-    top: 0;
-    z-index: 10;
+  /* 要素配置設定 */
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 
-    /* 配置基準設定 */
-    align-items: center;
-    justify-content: space-between;
+  /* 配置基準設定 */
+  align-items: center;
+  justify-content: space-between;
 
-    /* 余白設定 */
-    padding: var(--space-medium) var(--space-large);
+  /* 余白設定 */
+  padding: var(--space-medium) var(--space-large);
 
-    /* 装飾設定 */
-    border-bottom: 1px solid var(--color-border);
+  /* 装飾設定 */
+  border-bottom: 1px solid var(--color-border);
 }
 
 .serviceName {
-    /* 大きさ設定 */
-    flex: 0 1 auto;
-    min-width: 0;
+  /* 大きさ設定 */
+  flex: 0 1 auto;
+  min-width: 0;
 
-    /* 文字設定 */
-    color: var(--color-text);
-    font-family: var(--font-title);
-    font-size: var(--font-size-large);
-    font-weight: 700;
-    text-decoration: none;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  /* 文字設定 */
+  color: var(--color-text);
+  font-family: var(--font-title);
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .actions {
-    /* 大きさ設定 */
-    flex: 0 0 auto;
+  /* 大きさ設定 */
+  flex: 0 0 auto;
 
-    /* 要素配置設定 */
-    display: flex;
+  /* 要素配置設定 */
+  display: flex;
 
-    /* 配置基準設定 */
-    align-items: center;
+  /* 配置基準設定 */
+  align-items: center;
 
-    /* 余白設定 */
-    gap: var(--space-small);
+  /* 余白設定 */
+  gap: var(--space-small);
 }
 
 .iconButton {
-    /* 大きさ設定 */
-    width: 2.75rem;
-    height: 2.75rem;
-    flex: 0 0 auto;
+  /* 大きさ設定 */
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
 
-    /* バックグラウンド設定 */
-    background: none;
+  /* バックグラウンド設定 */
+  background: none;
 
-    /* 要素配置設定 */
-    display: flex;
+  /* 要素配置設定 */
+  display: flex;
 
-    /* 配置基準設定 */
-    align-items: center;
-    justify-content: center;
+  /* 配置基準設定 */
+  align-items: center;
+  justify-content: center;
 
-    /* 文字設定 */
-    color: var(--color-text);
+  /* 文字設定 */
+  color: var(--color-text);
 
-    /* 装飾設定 */
-    border: none;
-    border-radius: 50%;
-    cursor: pointer;
+  /* 装飾設定 */
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
 }
 
 .iconButton:hover {
-    /* バックグラウンド設定 */
-    background-color: var(--color-surface-muted);
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface-muted);
 }
 
 .iconButton svg {
-    /* 大きさ設定 */
-    width: 1.5rem;
-    height: 1.5rem;
+  /* 大きさ設定 */
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 /* 章の一覧(縦に並べて、多いときはスクロールする) */
 .menu {
-    /* 大きさ設定 */
-    width: min(22rem, 100%);
-    max-height: 70vh;
+  /* 大きさ設定 */
+  width: min(22rem, 100%);
+  max-height: 70vh;
 
-    /* バックグラウンド設定 */
-    background-color: var(--color-surface);
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface);
 
-    /* 要素配置設定 */
-    display: flex;
-    position: absolute;
-    top: 100%;
-    right: 0;
-    flex-direction: column;
+  /* 要素配置設定 */
+  display: flex;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  flex-direction: column;
 
-    /* 余白設定 */
-    padding: var(--space-small);
+  /* 余白設定 */
+  padding: var(--space-small);
 
-    /* 装飾設定 */
-    border: 1px solid var(--color-border);
-    border-top: none;
-    border-radius: 0 0 var(--radius-medium) var(--radius-medium);
-    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.18);
-    overflow-y: auto;
+  /* 装飾設定 */
+  border: 1px solid var(--color-border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-medium) var(--radius-medium);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.18);
+  overflow-y: auto;
 }
 
 .link {
-    /* 余白設定 */
-    padding: 0.6rem var(--space-medium);
+  /* 余白設定 */
+  padding: 0.6rem var(--space-medium);
 
-    /* 文字設定 */
-    color: var(--color-text);
-    font-size: var(--font-size-small);
-    text-decoration: none;
+  /* 文字設定 */
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  text-decoration: none;
 
-    /* 装飾設定 */
-    border-radius: 0.5rem;
+  /* 装飾設定 */
+  border-radius: 0.5rem;
 
-    /* アニメーション設定 */
-    transition: background-color 0.2s;
+  /* アニメーション設定 */
+  transition: background-color 0.2s;
 }
 
 .link:hover {
-    /* バックグラウンド設定 */
-    background-color: var(--color-surface-muted);
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface-muted);
 
-    /* 文字設定 */
-    color: var(--color-primary);
+  /* 文字設定 */
+  color: var(--color-primary);
 }

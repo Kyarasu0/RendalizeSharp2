@@ -1,6 +1,7 @@
 import { FileArchive } from "lucide-react";
 import { useZip } from "../../../../Core/Contexts/ZipContext";
 import { ConfirmButton } from "../10-ConfirmButton/ConfirmButton";
+import { ZipMarkdownSelect } from "../../1-Atoms/17-ZipMarkdownSelect/ZipMarkdownSelect";
 import { ZipSelect } from "../../1-Atoms/16-ZipSelect/ZipSelect";
 import { ZipNewButton } from "../../1-Atoms/14-ZipNewButton/ZipNewButton";
 import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
@@ -44,6 +45,7 @@ export const ZipHeaderControls = ({ isCompact = false, onCreated }: Props) => {
       )}
 
       <ZipSelect isCompact={isCompact} isLarge />
+      <ZipMarkdownSelect isCompact={isCompact} isLarge />
       <ZipNewButton isCompact={isCompact} isLarge onCreated={onCreated} />
       <ZipUploadButton isCompact={isCompact} isLarge />
     </>
