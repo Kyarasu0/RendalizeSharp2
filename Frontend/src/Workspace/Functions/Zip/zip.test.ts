@@ -113,6 +113,37 @@ describe("compileComponents", () => {
     expect(css).toBe(".card { color: red; }");
   });
 
+  it("*.module.css は、クラス名を変えて、styles.名前 で使える(本体の部品と同じ書き方)", async () => {
+    const { components, css, errors } = await compileComponents(
+      {
+        "Components/1-Atoms/Tag/Tag.tsx":
+          'import styles from "./Tag.module.css"; export const Tag = () => <i className={styles.tag}>x</i>;',
+      },
+      { "Components/1-Atoms/Tag/Tag.module.css": ".tag { margin: 0.5rem; background: url(a.png); }" },
+      host,
+    );
+
+    expect(errors).toEqual([]);
+    const html = renderToStaticMarkup(React.createElement(components.Tag as never));
+    expect(html).toBe('<i class="z0-tag">x</i>');
+    expect(css).toBe(".z0-tag { margin: 0.5rem; background: url(a.png); }");
+  });
+
+  it("フォルダを分けた部品が、../ で別のフォルダのファイルを import できる", async () => {
+    const { components, errors } = await compileComponents(
+      {
+        "Components/2-Molecules/Box/Box.tsx":
+          'import { Tag } from "../../1-Atoms/Tag/Tag"; export const Box = () => <div><Tag /></div>;',
+        "Components/1-Atoms/Tag/Tag.tsx": "export const Tag = () => <i>t</i>;",
+      },
+      {},
+      host,
+    );
+
+    expect(errors).toEqual([]);
+    expect(renderToStaticMarkup(React.createElement(components.Box as never))).toBe("<div><i>t</i></div>");
+  });
+
   it("使えないパッケージの import は、エラーにする(ほかの部品は動く)", async () => {
     const { components, errors } = await compileComponents(
       {
