@@ -1,6 +1,5 @@
 import { useTheme } from "../../../Core/Contexts/ThemeContext";
-import { BackgroundsRegistry } from "../../../Core/Registries/BackgroundsRegistry";
-import { HeadersRegistry } from "../../../Core/Registries/HeadersRegistry";
+import { useThemeParts } from "../../../Core/Contexts/useThemeParts";
 import type { ParsedMarkdown } from "../../../Core/Types";
 import { SlideFace } from "../../Components/3-Organisms/12-SlideFace/SlideFace";
 import { ScaledSlide } from "../../Components/3-Organisms/13-ScaledSlide/ScaledSlide";
@@ -20,9 +19,10 @@ const DEFAULT_SERVICE_NAME = "Rendalize";
 // Web モード(ヘッダーの下に、スライドモードのスライドを、縦に並べる。見た目は、スライドと同じ。ページ番号は出さない)
 export const WebMode = ({ parsed, onOpenEditor, draftName }: Props) => {
   const { setting } = useTheme();
+  const themeParts = useThemeParts();
   const backgroundSpec = parseSpecOrName(setting.theme.background);
-  const BackgroundComponent = BackgroundsRegistry[backgroundSpec.name];
-  const HeaderComponent = HeadersRegistry[setting.theme.header];
+  const BackgroundComponent = themeParts.backgrounds[backgroundSpec.name];
+  const HeaderComponent = themeParts.headers[setting.theme.header];
   const slideSize = resolveSlideSize(setting.slide);
 
   const serviceName = parsed.meta.serviceName ?? setting.page.serviceName ?? DEFAULT_SERVICE_NAME;

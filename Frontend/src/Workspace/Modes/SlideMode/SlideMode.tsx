@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { useTheme } from "../../../Core/Contexts/ThemeContext";
-import { CursorsRegistry, HOVER_ONLY_CURSORS } from "../../../Core/Registries/CursorsRegistry";
-import { BackgroundsRegistry } from "../../../Core/Registries/BackgroundsRegistry";
-import { RemotesRegistry } from "../../../Core/Registries/RemotesRegistry";
-import { TransitionsRegistry } from "../../../Core/Registries/TransitionsRegistry";
+import { HOVER_ONLY_CURSORS } from "../../../Core/Registries/CursorsRegistry";
+import { useThemeParts } from "../../../Core/Contexts/useThemeParts";
 import type { ParsedMarkdown } from "../../../Core/Types";
 import { PageNumber } from "../../Components/1-Atoms/03-PageNumber/PageNumber";
 import { PageView } from "../../Components/3-Organisms/05-PageView/PageView";
@@ -44,6 +42,7 @@ const DEFAULT_PAGE_NUMBER_SIZE = "small";
 // スライドモード(1ページずつ、固定キャンバスを画面に合わせて表示する)
 export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props) => {
   const { setting } = useTheme();
+  const themeParts = useThemeParts();
   const [pageIndex, setPageIndex] = useState(0);
   const [isExporting, setIsExporting] = useState(false);
   const [cursorIndex, setCursorIndex] = useState(0);
@@ -55,11 +54,11 @@ export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props
     () =>
       selectCursorOptions(
         setting.theme.cursor,
-        Object.keys(CursorsRegistry),
+        Object.keys(themeParts.cursors),
         HOVER_ONLY_CURSORS,
         window.matchMedia("(hover: hover)").matches,
       ),
-    [setting.theme.cursor],
+    [setting.theme.cursor, themeParts.cursors],
   );
 
   // 矢印キーなどで、ページを動かす
@@ -93,12 +92,12 @@ export const SlideMode = ({ parsed, onOpenEditor, draftName, altPalette }: Props
   const scale = Math.min(viewport.width / slideSize.width, viewport.height / slideSize.height);
 
   const backgroundSpec = parseSpecOrName(setting.theme.background);
-  const BackgroundComponent = BackgroundsRegistry[backgroundSpec.name];
-  const TransitionComponent = TransitionsRegistry[setting.theme.transition];
-  const RemoteComponent = RemotesRegistry[setting.theme.remote];
+  const BackgroundComponent = themeParts.backgrounds[backgroundSpec.name];
+  const TransitionComponent = themeParts.transitions[setting.theme.transition];
+  const RemoteComponent = themeParts.remotes[setting.theme.remote];
 
   const activeCursorName = cursorIndex >= 0 ? (cursorOptions[cursorIndex] ?? null) : null;
-  const CursorComponent = activeCursorName ? CursorsRegistry[activeCursorName] : null;
+  const CursorComponent = activeCursorName ? themeParts.cursors[activeCursorName] : null;
 
   const documentTitle = parsed.pages[0].title;
 

@@ -1,5 +1,5 @@
 import { useTheme } from "../../../../Core/Contexts/ThemeContext";
-import { BackgroundsRegistry } from "../../../../Core/Registries/BackgroundsRegistry";
+import { useThemeParts } from "../../../../Core/Contexts/useThemeParts";
 import type { ParsedMarkdown } from "../../../../Core/Types";
 import type { SlideSize } from "../../../Functions/Export/exportLayout";
 import { parseSpecOrName } from "../../../Functions/Markdown/parseSpec";
@@ -15,8 +15,9 @@ interface Props {
 // 画面では、画面の外に置いておく。印刷では、1スライド1ページになる。PPTX では、1枚ずつ画像にする。
 export const PrintSlides = ({ parsed, size }: Props) => {
   const { setting } = useTheme();
+  const themeParts = useThemeParts();
   const backgroundSpec = parseSpecOrName(setting.theme.background);
-  const BackgroundComponent = BackgroundsRegistry[backgroundSpec.name];
+  const BackgroundComponent = themeParts.backgrounds[backgroundSpec.name];
   const pageCount = parsed.pages.length;
 
   return (

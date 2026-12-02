@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useTheme } from "../../../../Core/Contexts/ThemeContext";
 import { useContentComponents } from "../../../../Core/Contexts/useContentComponents";
 import { LayoutsRegistry } from "../../../../Core/Registries/LayoutsRegistry";
-import { TitlesRegistry } from "../../../../Core/Registries/TitlesRegistry";
+import { useThemeParts } from "../../../../Core/Contexts/useThemeParts";
 import type { Page } from "../../../../Core/Types";
 import { resolvePaletteValue } from "../../../Functions/Palette/resolvePaletteValue";
 import { resolveRatios } from "../../../Functions/Layout/resolveRatios";
@@ -25,12 +25,13 @@ const FALLBACK_CARD_NAME = "NormalCard";
 export const PageView = ({ page, id, shouldReserveFooterSpace = false }: Props) => {
   const { setting, fontSizePalette } = useTheme();
   const registry = useContentComponents();
+  const themeParts = useThemeParts();
   const regionCount = page.regions.length;
   const layoutName = page.layout?.name ?? (regionCount > 1 ? setting.page.defaultLayout : undefined);
   const LayoutComponent = layoutName
     ? (LayoutsRegistry[layoutName] ?? LayoutsRegistry[FALLBACK_LAYOUT_NAME])
     : null;
-  const TitleComponent = TitlesRegistry[setting.theme.title];
+  const TitleComponent = themeParts.titles[setting.theme.title];
 
   // 領域の比率を整える。使えないときは、警告を出して、等分にする
   const isGrid = layoutName === "grid";
