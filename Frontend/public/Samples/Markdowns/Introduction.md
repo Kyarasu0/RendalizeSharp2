@@ -569,12 +569,16 @@ accent: #ff7a59
 \Layout(columns, 50%, 50%)
 ```text
 my-slides.zip
-├── index.md          最初に開く md
-├── Mine.md           # Setting: Mine
-├── Colors.md         # ColorPalette: Mine
-├── images/photo.png
-├── data/history.json
-└── Components/Hello.tsx
+├── Markdowns/index.md      最初に開く md
+├── Settings/Mine.md        # Setting: Mine
+├── Theme/
+│   ├── ColorPalettes/Colors.md
+│   └── Titles/MyTitle.tsx  Setting で選ぶ部品
+├── Images/photo.png
+├── Data/history.json
+└── Components/
+    ├── 1-Atoms/Tag/Tag.tsx
+    └── 2-Molecules/Box/Box.tsx
 ```
 ---
 ## 自動で分ける
@@ -582,7 +586,8 @@ my-slides.zip
 * `# ColorPalette:` などはパレット
 * ほかの md は資料(`index.md`、`main.md` の順に探す)
 * 画像、音、フォント、JSON はそのまま
-* `.tsx` は自分の部品
+* `.tsx` は自分の部品(`*.module.css` も使える)
+* フォルダ分けは自由。本体と同じ形でよい
 
 ==知らない人の zip は開かない==(コード入りは確認が出る)
 ===
@@ -605,6 +610,7 @@ export const Hello = ({ props, children }) => {
 ```
 
 * zip か `Extensions/` に置く
+* Setting の `title` `background` `header` `remote` `transition` `cursor` にも、名前を書ける
 * `export` した名前で呼ぶ
 * 受け取る: `props` `children` `text` `items`
 * `import` できる: `react` `lucide-react` `rendalize` と zip 内のファイル

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { EffectsRegistry } from "../../../../Core/Registries/EffectsRegistry";
+import { useThemeParts } from "../../../../Core/Contexts/useThemeParts";
 import { activeSteps, finishStep, startRun } from "../../../Functions/Effects/effectRuns";
 import type { EffectRun } from "../../../Functions/Effects/effectRuns";
 import { parseEffectPlan } from "../../../Functions/Effects/parseEffectPlan";
@@ -27,6 +27,7 @@ const MissingEffect = ({ name, onDone }: { name: string; onDone: () => void }) =
 
 // キーを押すと、Setting の keys の表で割り当てた効果を、画面の上に出す
 export const EffectsLayer = ({ keys }: Props) => {
+  const themeParts = useThemeParts();
   const [runs, setRuns] = useState<EffectRun[]>([]);
   const nextRunIdRef = useRef(1);
   // 同じステップの「終わった」を、2回数えない(開発中の二重実行への備え)
@@ -77,7 +78,7 @@ export const EffectsLayer = ({ keys }: Props) => {
     <div className={styles.layer} aria-hidden="true" data-print="hide">
       {runs.flatMap((run) =>
         activeSteps(run).map((step, stepIndex) => {
-          const EffectComponent = EffectsRegistry[step.name];
+          const EffectComponent = themeParts.effects[step.name];
           const onDone = () => handleDone(run.id, run.stageIndex, stepIndex);
           const key = `${run.id}-${run.stageIndex}-${stepIndex}`;
 
