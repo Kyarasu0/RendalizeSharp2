@@ -166,6 +166,8 @@ export const compileComponents = async (
     components,
     css: [
       ...[...importedStyles].map((path) => styleFiles[path]),
+      // *.module.css は、元の CSS も残す(import "./a.module.css" だけして、普通のクラス名で使う部品のため)
+      ...[...scopedStyles.keys()].map((path) => styleFiles[path]),
       ...[...scopedStyles.values()].map((scoped) => scoped.css),
     ].join("\n"),
     errors,
