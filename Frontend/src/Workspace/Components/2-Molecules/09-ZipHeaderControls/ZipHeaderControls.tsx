@@ -57,8 +57,12 @@ export const ZipHeaderControls = ({ isCompact = false, onCreated }: Props) => {
 
       <ZipSelect isCompact={isCompact} isLarge />
       <ZipMarkdownSelect isCompact={isCompact} isLarge />
-      <ZipNewButton isCompact={isCompact} isLarge onCreated={onCreated} />
-      <ZipUploadButton isCompact={isCompact} isLarge />
+      {isRoot && (
+        <>
+          <ZipNewButton isCompact={isCompact} isLarge onCreated={onCreated} />
+          <ZipUploadButton isCompact={isCompact} isLarge />
+        </>
+      )}
     </>
   );
 };

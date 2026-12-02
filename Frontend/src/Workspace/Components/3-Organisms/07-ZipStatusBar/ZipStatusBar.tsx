@@ -83,8 +83,10 @@ export const ZipStatusBar = ({
       <div className={styles.bareBar} data-print="hide">
         {draftName && <DraftControls draftName={draftName} />}
         <ZipSelect isLarge opensUpward />
-        <ZipUploadButton isLarge />
-        {onOpenEditor && <ZipNewButton isLarge onCreated={onOpenEditor} />}
+        {isRoot && <ZipUploadButton isLarge />}
+        {isRoot && onOpenEditor && (
+          <ZipNewButton isLarge onCreated={onOpenEditor} />
+        )}
 
         {zip.message && <span className={styles.errors}>{zip.message}</span>}
       </div>
