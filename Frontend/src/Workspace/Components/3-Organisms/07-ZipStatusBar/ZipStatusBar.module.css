@@ -1,4 +1,5 @@
-.statusBar {
+.statusBar,
+.hiddenStatusBar {
   /* バックグラウンド設定 */
   background-color: var(--color-surface);
 
@@ -24,6 +25,18 @@
   border: 1px solid var(--color-border);
   border-radius: 1rem;
   box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.12);
+}
+
+/* カーソルが遠いときは隠す(キーボードで選んでいるときや、メニューを開いているときは見せる) */
+.hiddenStatusBar {
+  /* 装飾設定 */
+  opacity: 0;
+}
+
+.hiddenStatusBar:has(:focus-visible),
+.hiddenStatusBar:has([aria-expanded="true"]) {
+  /* 装飾設定 */
+  opacity: 1;
 }
 
 .icon {
@@ -66,6 +79,31 @@
   border: 1px solid var(--color-border);
   border-radius: 0.6rem;
   cursor: pointer;
+}
+
+/* クリアのボタン(新規作成と同じ、主の色の輪郭) */
+.clearOutlineButton {
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface);
+
+  /* 余白設定 */
+  padding: 0.5em 1.1em;
+
+  /* 文字設定 */
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+
+  /* 装飾設定 */
+  border: 1.5px solid var(--color-primary);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.clearOutlineButton:hover {
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface-muted);
 }
 
 .warningIcon {

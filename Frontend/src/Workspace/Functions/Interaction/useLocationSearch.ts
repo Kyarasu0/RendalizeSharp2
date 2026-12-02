@@ -15,6 +15,9 @@ const subscribe = (onChange: () => void): (() => void) => {
 // いまのアドレスの ?以降(?file=file1&mode=slide など)。戻る、進むや、navigateToSearch で変わったら、更新する
 export const useLocationSearch = (): string => useSyncExternalStore(subscribe, () => window.location.search);
 
+// ルートのアドレス(?file= がない)を見ているか(zip の一覧などは、ここだけに出す)
+export const useIsRootPath = (): boolean => new URLSearchParams(useLocationSearch()).get("file") === null;
+
 // ページを読み込み直さずに、アドレスの ?以降 を変える(戻るボタンで、前のアドレスに戻れる)
 export const navigateToSearch = (search: string): void => {
   window.history.pushState(null, "", `${window.location.pathname}${search}`);

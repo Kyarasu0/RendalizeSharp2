@@ -5,7 +5,10 @@ import { ZipMarkdownSelect } from "../../1-Atoms/17-ZipMarkdownSelect/ZipMarkdow
 import { ZipSelect } from "../../1-Atoms/16-ZipSelect/ZipSelect";
 import { ZipNewButton } from "../../1-Atoms/14-ZipNewButton/ZipNewButton";
 import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
-import { navigateToFile } from "../../../Functions/Interaction/useLocationSearch";
+import {
+  navigateToFile,
+  useIsRootPath,
+} from "../../../Functions/Interaction/useLocationSearch";
 import styles from "./ZipHeaderControls.module.css";
 
 interface Props {
@@ -18,13 +21,14 @@ interface Props {
 // ヘッダーに置く、zip の操作(使っている zip の名前とクリア、新規作成、アップロード)
 export const ZipHeaderControls = ({ isCompact = false, onCreated }: Props) => {
   const { bundle, clear, savedNames } = useZip();
+  const isRoot = useIsRootPath();
 
   return (
     <>
       {bundle && (
         <span className={styles.chip} role="status">
           <FileArchive className={styles.icon} aria-hidden="true" />
-          {!isCompact && savedNames.length === 0 && (
+          {!isCompact && !(isRoot && savedNames.length > 0) && (
             <span className={styles.fileName}>{bundle.fileName}</span>
           )}
           {bundle.errors.length > 0 && (
