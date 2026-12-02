@@ -4,7 +4,7 @@ import type { ZipFiles } from "./readZip";
 export interface ZipContents {
   // 表示する md(path → 本文)
   markdowns: Record<string, string>;
-  // 名前 → md(先頭の見出しで、種類を見分ける)
+  // 名前 → md(入っているフォルダで、種類を見分ける。名前はファイル名)
   settings: Record<string, string>;
   colorPalettes: Record<string, string>;
   fontPalettes: Record<string, string>;
@@ -20,9 +20,16 @@ export interface ZipContents {
 }
 
 const CODE_EXTENSIONS = [".tsx", ".ts", ".jsx", ".js"];
-const KIND_HEADING = /^#\s+(Setting|ColorPalette|FontPalette|FontSizePalette)\s*:\s*(.+?)\s*$/;
+// md を置くフォルダの名前 → 種類(本体の Workspace/Settings、Theme/ColorPalettes などと同じ名前)
+const KIND_FOLDERS: Record<string, MarkdownKind> = {
+  settings: "Setting",
+  colorpalettes: "ColorPalette",
+  fontpalettes: "FontPalette",
+  fontsizepalettes: "FontSizePalette",
+};
 
-type MarkdownKind = "Setting" | "ColorPalette" | "FontPalette" | "FontSizePalette" | "Markdown";
+type MarkdownKind =
+  "Setting" | "ColorPalette" | "FontPalette" | "FontSizePalette" | "Markdown";
 
 const extensionOf = (path: string): string => {
   const dotIndex = path.lastIndexOf(".");
@@ -32,14 +39,20 @@ const extensionOf = (path: string): string => {
 const baseNameOf = (path: string): string =>
   (path.split("/").pop() ?? path).replace(/\.[^.]+$/, "");
 
-// md の先頭の見出し(# Setting: 名前 など)から、種類と名前を読む
-const detectMarkdownKind = (path: string, text: string): { kind: MarkdownKind; name: string } => {
-  const firstLine = text.split("\n").find((line) => line.trim() !== "") ?? "";
-  const match = firstLine.trim().match(KIND_HEADING);
+// md の種類は、入っているフォルダで決める(中身の見出しは見ない)。名前は、ファイル名
+//   Settings/Mine.md → Setting「Mine」、Theme/ColorPalettes/Mine.md → 色パレット「Mine」
+//   どのフォルダでもない md(Markdowns/ やいちばん上)は、表示する md
+const detectMarkdownKind = (
+  path: string,
+): { kind: MarkdownKind; name: string } => {
+  const folders = path.split("/").slice(0, -1);
 
-  if (!match) return { kind: "Markdown", name: path };
+  for (const folder of [...folders].reverse()) {
+    const kind = KIND_FOLDERS[folder.toLowerCase()];
+    if (kind) return { kind, name: baseNameOf(path) };
+  }
 
-  return { kind: match[1] as MarkdownKind, name: match[2] || baseNameOf(path) };
+  return { kind: "Markdown", name: path };
 };
 
 // zip の中身を、種類ごとに分ける
@@ -61,7 +74,7 @@ export const classifyZip = (files: ZipFiles): ZipContents => {
 
     if (extension === ".md") {
       const text = strFromU8(data);
-      const { kind, name } = detectMarkdownKind(path, text);
+      const { kind, name } = detectMarkdownKind(path);
 
       if (kind === "Markdown") contents.markdowns[path] = text;
       if (kind === "Setting") contents.settings[name] = text;

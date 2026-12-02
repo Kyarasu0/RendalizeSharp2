@@ -570,9 +570,9 @@ accent: #ff7a59
 ```text
 my-slides.zip
 ├── Markdowns/index.md      最初に開く md
-├── Settings/Mine.md        # Setting: Mine
+├── Settings/Mine.md        Setting「Mine」
 ├── Theme/
-│   ├── ColorPalettes/Colors.md
+│   ├── ColorPalettes/Colors.md  色パレット「Colors」
 │   └── Titles/MyTitle.tsx  Setting で選ぶ部品
 ├── Images/photo.png
 ├── Data/history.json
@@ -582,8 +582,10 @@ my-slides.zip
 ```
 ---
 ## 自動で分ける
-* `# Setting: 名前` は Setting
-* `# ColorPalette:` などはパレット
+* フォルダで分ける(本体と同じ名前)
+* `Settings/` は Setting
+* `ColorPalettes/` `FontPalettes/` `FontSizePalettes/` はパレット
+* 名前は、ファイル名
 * ほかの md は資料(`index.md`、`main.md` の順に探す)
 * 画像、音、フォント、JSON はそのまま
 * `.tsx` は自分の部品(`*.module.css` も使える)

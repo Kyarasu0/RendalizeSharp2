@@ -50,9 +50,9 @@ describe("classifyZip", () => {
     readZip(
       makeZip({
         "index.md": "# 題名\n本文",
-        "Setting.md": "# Setting: Mine\n\n## theme\n| 項目 | 値 |\n|---|---|\n| background | Aurora |",
-        "Colors.md": "# ColorPalette: Mine\n\n| 名前 | 値 |\n|---|---|\n| red | #f00 |",
-        "fonts/Font.md": "# FontPalette: Mine\n\n| 名前 | 値 |\n|---|---|\n| body | sans-serif |",
+        "Settings/Mine.md": "# Setting: Mine\n\n## theme\n| 項目 | 値 |\n|---|---|\n| background | Aurora |",
+        "Theme/ColorPalettes/Mine.md": "# ColorPalette: Mine\n\n| 名前 | 値 |\n|---|---|\n| red | #f00 |",
+        "Theme/FontPalettes/Mine.md": "# FontPalette: Mine\n\n| 名前 | 値 |\n|---|---|\n| body | sans-serif |",
         "components/Card.tsx": "export const Card = () => null;",
         "components/card.css": ".card {}",
         "images/a.png": "PNG",
@@ -60,7 +60,7 @@ describe("classifyZip", () => {
     ),
   );
 
-  it("先頭の見出しで、Setting とパレットを見分ける", () => {
+  it("入っているフォルダで、Setting とパレットを見分ける(名前はファイル名)", () => {
     expect(Object.keys(contents.settings)).toEqual(["Mine"]);
     expect(Object.keys(contents.colorPalettes)).toEqual(["Mine"]);
     expect(Object.keys(contents.fontPalettes)).toEqual(["Mine"]);
@@ -180,8 +180,8 @@ describe("buildZipBundle", () => {
     readZip(
       makeZip({
         "index.md": "# 題名",
-        "Setting.md": "# Setting: Mine\n\n## theme\n| 項目 | 値 |\n|---|---|\n| background | Aurora |",
-        "Broken.md": "# ColorPalette: Broken\n\n| 名前 | 値 |\n|---|---|\n| 赤 | #f00 |",
+        "Settings/Mine.md": "# Setting: Mine\n\n## theme\n| 項目 | 値 |\n|---|---|\n| background | Aurora |",
+        "ColorPalettes/Broken.md": "# ColorPalette: Broken\n\n| 名前 | 値 |\n|---|---|\n| 赤 | #f00 |",
         "Card.tsx": "export const Card = () => null;",
         "images/a.png": "PNG",
       }),
