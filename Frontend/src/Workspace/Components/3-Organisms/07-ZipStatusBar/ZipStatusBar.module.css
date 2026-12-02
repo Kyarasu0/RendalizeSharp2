@@ -81,6 +81,31 @@
   cursor: pointer;
 }
 
+/* クリアのボタン(新規作成と同じ、主の色の輪郭) */
+.clearOutlineButton {
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface);
+
+  /* 余白設定 */
+  padding: 0.5em 1.1em;
+
+  /* 文字設定 */
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+
+  /* 装飾設定 */
+  border: 1.5px solid var(--color-primary);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.clearOutlineButton:hover {
+  /* バックグラウンド設定 */
+  background-color: var(--color-surface-muted);
+}
+
 .warningIcon {
   /* 大きさ設定 */
   width: 1.2em;

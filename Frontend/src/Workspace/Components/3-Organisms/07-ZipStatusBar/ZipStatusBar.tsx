@@ -119,7 +119,7 @@ export const ZipStatusBar = ({
 
       <ConfirmButton
         label="クリア"
-        className={styles.clearButton}
+        className={styles.clearOutlineButton}
         title="zip をクリアします"
         message={
           <>
