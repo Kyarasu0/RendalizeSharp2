@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu, Pencil, Presentation, X } from "lucide-react";
+import { Menu, MonitorPlay, Pencil, X } from "lucide-react";
 import type { HeaderProps } from "../../../../Core/ComponentTypes";
 import { DraftControls } from "../../../Components/2-Molecules/11-DraftControls/DraftControls";
 import { ZipHeaderControls } from "../../../Components/2-Molecules/09-ZipHeaderControls/ZipHeaderControls";
@@ -60,12 +60,14 @@ export const NormalHeader = ({
 
         <button
           type="button"
-          className={styles.iconButton}
-          aria-label="スライドモードで見る"
+          className={styles.modeButton}
           title="スライドモードで見る"
           onClick={onSwitchMode}
         >
-          <Presentation aria-hidden="true" />
+          <MonitorPlay aria-hidden="true" />
+          <span className={isNarrow ? styles.hiddenLabel : undefined}>
+            スライドモード
+          </span>
         </button>
 
         <button
