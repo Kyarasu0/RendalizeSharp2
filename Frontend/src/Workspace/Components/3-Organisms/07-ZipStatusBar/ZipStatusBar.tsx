@@ -6,6 +6,7 @@ import { ZipMarkdownSelect } from "../../1-Atoms/17-ZipMarkdownSelect/ZipMarkdow
 import { ZipSelect } from "../../1-Atoms/16-ZipSelect/ZipSelect";
 import { ZipNewButton } from "../../1-Atoms/14-ZipNewButton/ZipNewButton";
 import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
+import { navigateToFile } from "../../../Functions/Interaction/useLocationSearch";
 import styles from "./ZipStatusBar.module.css";
 
 interface Props {
@@ -74,7 +75,7 @@ export const ZipStatusBar = ({
     return (
       <div className={styles.bareBar} data-print="hide">
         {draftName && <DraftControls draftName={draftName} />}
-        <ZipSelect isLarge />
+        <ZipSelect isLarge opensUpward />
         <ZipUploadButton isLarge />
         {onOpenEditor && <ZipNewButton isLarge onCreated={onOpenEditor} />}
 
@@ -87,12 +88,12 @@ export const ZipStatusBar = ({
     <div className={styles.statusBar} role="status" data-print="hide">
       <FileArchive className={styles.icon} aria-hidden="true" />
       {zip.savedNames.length > 1 ? (
-        <ZipSelect />
+        <ZipSelect opensUpward />
       ) : (
         <span className={styles.fileName}>{bundle.fileName}</span>
       )}
 
-      <ZipMarkdownSelect />
+      <ZipMarkdownSelect opensUpward />
 
       {bundle.errors.length > 0 && (
         <span className={styles.errors} title={bundle.errors.join("\n")}>
@@ -123,7 +124,10 @@ export const ZipStatusBar = ({
           </>
         }
         confirmLabel="クリアする"
-        onConfirm={() => void clear()}
+        onConfirm={() => {
+          void clear();
+          navigateToFile(null);
+        }}
       />
       {draftName && <DraftControls draftName={draftName} />}
     </div>

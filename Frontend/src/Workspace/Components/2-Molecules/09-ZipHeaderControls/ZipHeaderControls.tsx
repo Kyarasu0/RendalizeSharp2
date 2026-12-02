@@ -5,6 +5,7 @@ import { ZipMarkdownSelect } from "../../1-Atoms/17-ZipMarkdownSelect/ZipMarkdow
 import { ZipSelect } from "../../1-Atoms/16-ZipSelect/ZipSelect";
 import { ZipNewButton } from "../../1-Atoms/14-ZipNewButton/ZipNewButton";
 import { ZipUploadButton } from "../../1-Atoms/13-ZipUploadButton/ZipUploadButton";
+import { navigateToFile } from "../../../Functions/Interaction/useLocationSearch";
 import styles from "./ZipHeaderControls.module.css";
 
 interface Props {
@@ -23,7 +24,9 @@ export const ZipHeaderControls = ({ isCompact = false, onCreated }: Props) => {
       {bundle && (
         <span className={styles.chip} role="status">
           <FileArchive className={styles.icon} aria-hidden="true" />
-          {!isCompact && savedNames.length === 0 && <span className={styles.fileName}>{bundle.fileName}</span>}
+          {!isCompact && savedNames.length === 0 && (
+            <span className={styles.fileName}>{bundle.fileName}</span>
+          )}
           {bundle.errors.length > 0 && (
             <span className={styles.errors} title={bundle.errors.join("\n")}>
               エラー {bundle.errors.length} 件
@@ -35,11 +38,15 @@ export const ZipHeaderControls = ({ isCompact = false, onCreated }: Props) => {
             title="zip をクリアします"
             message={
               <>
-                zip「{bundle.fileName}」をクリアします。エディタの「ダウンロード」で保存していない編集は、消えます。
+                zip「{bundle.fileName}
+                」をクリアします。エディタの「ダウンロード」で保存していない編集は、消えます。
               </>
             }
             confirmLabel="クリアする"
-            onConfirm={() => void clear()}
+            onConfirm={() => {
+              void clear();
+              navigateToFile(null);
+            }}
           />
         </span>
       )}
