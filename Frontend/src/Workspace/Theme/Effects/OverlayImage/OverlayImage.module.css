@@ -30,3 +30,19 @@
         opacity: 0;
     }
 }
+
+/* 揺らす(shake=on)。出てきて消える動きに重ねる。rotate は、transform とは別に重なる */
+.shake {
+    animation: pop var(--duration) ease both, wiggle 0.3s ease-in-out infinite;
+}
+
+@keyframes wiggle {
+    0%,
+    100% {
+        rotate: -9deg;
+    }
+
+    50% {
+        rotate: 9deg;
+    }
+}

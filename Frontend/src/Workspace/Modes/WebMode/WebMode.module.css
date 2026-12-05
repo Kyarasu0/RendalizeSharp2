@@ -19,6 +19,6 @@
 
   /* 余白設定 */
   margin: 0 auto;
-  padding: var(--space-medium) var(--space-medium) 5rem;
-  gap: var(--space-medium);
+  padding: var(--space-medium) var(--space-medium) 2rem;
+  gap: var(--space-small);
 }

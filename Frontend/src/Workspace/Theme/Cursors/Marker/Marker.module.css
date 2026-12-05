@@ -10,7 +10,4 @@
 
     /* 装飾設定 */
     pointer-events: none;
-
-    /* アニメーション設定 */
-    transition: opacity 0.7s;
 }

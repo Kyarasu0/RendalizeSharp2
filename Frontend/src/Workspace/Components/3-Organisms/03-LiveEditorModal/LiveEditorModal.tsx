@@ -1,9 +1,10 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { ArrowLeft, Check, Download, Eye, ImagePlus, RotateCcw, X } from "lucide-react";
 import { strFromU8 } from "fflate";
 import type { LiveText } from "../../../Functions/Interaction/useLiveText";
 import { formatImageReference } from "../../../Functions/Editor/imagePaths";
+import { builtInSourcePaths, loadBuiltInSource } from "../../../Functions/Editor/builtInSources";
 import {
   baseNameOf,
   buildFileTree,
@@ -93,11 +94,14 @@ export const LiveEditorModal = ({
 
   // zip がないときの、ファイル構造一覧モードか、編集モードか
   const [isNoZipListMode, setIsNoZipListMode] = useState(true);
+  // zip がないときに、見るだけで開いている、本体の部品、パレット、Setting(null なら、md か Setting を編集している)
+  const [viewPath, setViewPath] = useState<string | null>(null);
+  const [viewState, setViewState] = useState<{ path: string; text: string | null } | null>(null);
 
   const hasZip = zipFiles !== null;
   const isListMode = hasZip ? editPath === null : isNoZipListMode;
 
-  // zip がないときは、いま表示している md と Setting だけの、見るだけの tree にする
+  // zip がないときは、いま表示している md と Setting のほかに、本体の部品、パレット、Setting も、見るだけの tree に出す
   const noZipPaths = useMemo(
     () => [
       `Markdowns/${/\.md$/i.test(markdownLabel) ? markdownLabel : `${markdownLabel}.md`}`,
@@ -106,7 +110,10 @@ export const LiveEditorModal = ({
     [markdownLabel, settingName],
   );
   const tree = useMemo(
-    () => hasZip ? buildFileTree(Object.keys(zipFiles), fixedFolderHints()) : buildFileTree(noZipPaths),
+    () =>
+      hasZip
+        ? buildFileTree(Object.keys(zipFiles), fixedFolderHints())
+        : buildFileTree([...new Set([...noZipPaths, ...builtInSourcePaths()])]),
     [hasZip, zipFiles, noZipPaths],
   );
 
@@ -117,7 +124,9 @@ export const LiveEditorModal = ({
 
   // 編集するものの種類(Setting か、md か、TSX か)
   const activeTab: TabId | null = !hasZip
-    ? tabId
+    ? viewPath === null
+      ? tabId
+      : null
     : editPath === null
       ? null
       : settingNameOfPath(editPath) === settingName
@@ -168,8 +177,16 @@ export const LiveEditorModal = ({
 
   const openFile = (path: string) => {
     if (!hasZip) {
-      // zip がないときは、md か Setting のどちらかを、編集モードで開く
-      setTabId(path.startsWith("Settings/") ? "setting" : "markdown");
+      // zip がないときは、いま表示している md と Setting は編集モードで、ほかは、見るだけで開く
+      if (path === noZipPaths[0]) {
+        setViewPath(null);
+        setTabId("markdown");
+      } else if (path === noZipPaths[1]) {
+        setViewPath(null);
+        setTabId("setting");
+      } else {
+        setViewPath(path);
+      }
       setIsNoZipListMode(false);
       setIsPickerOpen(false);
       return;
@@ -204,7 +221,36 @@ export const LiveEditorModal = ({
     }
   };
 
+  // 見るだけのファイルを、開くときに読み込む
+  useEffect(() => {
+    if (viewPath === null) return;
+
+    let isCancelled = false;
+    void loadBuiltInSource(viewPath).then((text) => {
+      if (!isCancelled) setViewState({ path: viewPath, text });
+    });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [viewPath]);
+
   const renderEditor = () => {
+    if (!hasZip && viewPath !== null) {
+      if (viewState?.path !== viewPath || viewState.text === null) return null;
+
+      return (
+        <CodeEditor
+          key={`view:${viewPath}`}
+          label={viewPath}
+          language={/\.tsx?$/.test(viewPath) ? "tsx" : "setting"}
+          initialValue={viewState.text}
+          onChange={() => undefined}
+          isReadOnly
+        />
+      );
+    }
+
     if (activeTab === "markdown") {
       return (
         <CodeEditor
@@ -292,6 +338,9 @@ export const LiveEditorModal = ({
               >
                 <ArrowLeft aria-hidden="true" />
               </button>
+              {viewPath !== null ? (
+                <span className={styles.viewName}>{viewPath}(見るだけ)</span>
+              ) : (
               <div className={styles.tabs} role="tablist">
                 {tabs.map((tab) => (
                   <button
@@ -300,12 +349,16 @@ export const LiveEditorModal = ({
                     role="tab"
                     aria-selected={tab.id === tabId}
                     className={tab.id === tabId ? styles.activeTab : styles.tab}
-                    onClick={() => setTabId(tab.id)}
+                    onClick={() => {
+                      setViewPath(null);
+                      setTabId(tab.id);
+                    }}
                   >
                     {tab.label}
                   </button>
                 ))}
               </div>
+              )}
             </div>
           ) : isListMode ? (
             <p className={styles.title}>ファイル</p>
@@ -350,7 +403,7 @@ export const LiveEditorModal = ({
           )}
 
           <div className={styles.actions}>
-            {!isListMode && (
+            {!isListMode && viewPath === null && (
               <button
                 type="button"
                 className={styles.iconButton}

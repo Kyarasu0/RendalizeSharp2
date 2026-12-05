@@ -79,4 +79,8 @@
     text-align: left;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+
+    /* はみ出す分は、中でスクロールして読める */
+    max-height: 16rem;
+    overflow: auto;
 }

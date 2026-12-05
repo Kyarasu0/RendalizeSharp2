@@ -27,6 +27,9 @@ export const Sound = ({ props, onDone }: EffectProps) => {
     });
 
     audio.play().catch((error: unknown) => {
+      // 片づけで止めたための中断は、失敗ではない(開発中の二重実行でも起きる。終わったと知らせると、次の効果が早く始まる)
+      if (error instanceof DOMException && error.name === "AbortError") return;
+
       console.warn("音を鳴らせませんでした", error);
       onDoneRef.current();
     });

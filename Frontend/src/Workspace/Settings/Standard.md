@@ -44,7 +44,6 @@ time|,|: Timeline(block, rows=5, color=text, font=body, fontSize=body, align=lef
 [[,]]: ProjectsList(block, columns=2, color=text, font=body, fontSize=body, align=left)
 
 ## keys
-1: DrumRoll > Confetti
-2: Confetti
-3: DrumRoll
-4: OverlayImage(src=Samples/Images/star.svg, x=50%, y=45%, width=25%, duration=2500)
+1: OverlayImage(src=Samples/Images/drum.svg, x=50%, y=45%, width=22%, duration=4000, shake=on) + Sound(src=Samples/Sounds/drum-roll.ogg)
+2: Sound(src=Samples/Sounds/applause.ogg) + OverlayImage(src=Samples/Images/clap.svg, x=50%, y=40%, width=22%, duration=6300, shake=on) + OverlayImage(src=Samples/Images/clap.svg, x=10%, y=85%, width=11%, duration=6300, shake=on) + OverlayImage(src=Samples/Images/clap.svg, x=90%, y=85%, width=11%, duration=6300, shake=on)
+3: Confetti

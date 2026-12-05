@@ -273,3 +273,15 @@
     /* 装飾設定 */
     overflow-y: auto;
 }
+
+.viewName {
+  /* 文字設定 */
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  /* 大きさ設定 */
+  min-width: 0;
+}
