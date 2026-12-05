@@ -56,6 +56,7 @@ export type ContentNode = TextNode | ComponentNode;
 
 export interface LineRule {
   marker: string;
+  // 対応先のタグ(h1 などの HTML のタグでも、CheckList などのコンポーネントの名前でもよい)
   component: string;
   group: boolean;
   // 記号ごとに決める引数(icon=Rocket など)
@@ -67,6 +68,8 @@ export interface WrapRule {
   close: string;
   component: string;
   props: Props;
+  // 行の先頭から始まって、複数行にまたがる挟み型(コードブロック、年表、一覧)。中の文字は、変換せずに渡す
+  block: boolean;
 }
 
 export interface Setting {

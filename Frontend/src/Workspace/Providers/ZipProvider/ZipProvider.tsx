@@ -18,6 +18,21 @@ import {
   markdownEditKey,
 } from "../../Functions/Editor/editStorage";
 import { pickMainMarkdown } from "../../Functions/Zip/assets";
+import {
+  addFolderMark,
+  deletePathFromFiles,
+  renamePathInFiles,
+} from "../../Functions/Editor/fileTree";
+import {
+  DEFAULT_SETTING_NAME,
+  SettingSourcesRegistry,
+} from "../../../Core/Registries/SettingsRegistry";
+import {
+  buildNewZipFiles,
+  NEW_ZIP_MARKDOWN_PATH,
+  nextZipName,
+} from "../../Functions/Zip/newZip";
+import type { ZipFiles } from "../../Functions/Zip/readZip";
 import { navigateToFile } from "../../Functions/Interaction/useLocationSearch";
 import {
   clearZip,
@@ -70,6 +85,9 @@ export const ZipProvider = ({ children }: Props) => {
   const contentsRef = useRef<ZipContents | null>(null);
   const fileNameRef = useRef<string | null>(null);
   const blobUrlsRef = useRef<string[]>([]);
+  // 使っている zip のコードを動かしてよいか(コードを書き換えるときも、この確認を守る)
+  const trustedRef = useRef(true);
+  const savedNamesRef = useRef<string[]>([]);
   // 使い始める処理は、1つずつ順番にやる(変換を待つ間に、画像の URL を消し合わないように)
   const activationQueueRef = useRef<Promise<void>>(Promise.resolve());
 
@@ -98,6 +116,7 @@ export const ZipProvider = ({ children }: Props) => {
     ): Promise<void> => {
       const run = activationQueueRef.current.then(async () => {
         revokeBlobUrls();
+        trustedRef.current = shouldRunCode;
         contentsRef.current = contents;
         fileNameRef.current = fileName;
         const bundle = await buildZipBundle(fileName, contents, {
@@ -116,7 +135,9 @@ export const ZipProvider = ({ children }: Props) => {
 
   const refreshSavedNames = useCallback(async () => {
     try {
-      setSavedNames(await listZipNames());
+      const names = await listZipNames();
+      savedNamesRef.current = names;
+      setSavedNames(names);
     } catch (error) {
       console.warn("保存した zip の一覧を読めませんでした", error);
     }
@@ -271,6 +292,121 @@ export const ZipProvider = ({ children }: Props) => {
     setSnapshot({ status: "idle", bundle: null, pending: null, message: null });
   }, [revokeBlobUrls, refreshSavedNames]);
 
+  // 使っている zip のファイルを入れ替えて、部品を作り直し、zip も保存し直す
+  const applyFiles = useCallback(
+    async (files: ZipFiles) => {
+      const fileName = fileNameRef.current;
+      if (fileName === null) return;
+
+      const updated = classifyZip(files);
+      const isTrusted =
+        trustedRef.current || Object.keys(updated.codeFiles).length === 0;
+
+      await activate(fileName, updated, isTrusted);
+
+      try {
+        await saveZip({ fileName, bytes: zipSync(files), isTrusted });
+      } catch (error) {
+        console.warn("zip を保存できませんでした", error);
+      }
+    },
+    [activate],
+  );
+
+  const writeFile = useCallback(
+    async (path: string, text: string) => {
+      const contents = contentsRef.current;
+      if (!contents) return;
+
+      await applyFiles({ ...contents.sourceFiles, [path]: strToU8(text) });
+    },
+    [applyFiles],
+  );
+
+  const deletePath = useCallback(
+    async (path: string) => {
+      const contents = contentsRef.current;
+      const fileName = fileNameRef.current;
+      if (!contents || fileName === null) return;
+
+      // 消したファイルの編集(エディタの自動保存)も、一緒に消す
+      clearEditsWithPrefix(markdownEditKey(`zip:${fileName}:${path}`));
+      await applyFiles(deletePathFromFiles(contents.sourceFiles, path));
+    },
+    [applyFiles],
+  );
+
+  const renamePath = useCallback(
+    async (from: string, to: string): Promise<boolean> => {
+      const contents = contentsRef.current;
+      const fileName = fileNameRef.current;
+      if (!contents || fileName === null) return false;
+
+      const renamed = renamePathInFiles(contents.sourceFiles, from, to);
+      if (!renamed) return false;
+
+      clearEditsWithPrefix(markdownEditKey(`zip:${fileName}:${from}`));
+      await applyFiles(renamed);
+      return true;
+    },
+    [applyFiles],
+  );
+
+  const createFolder = useCallback(
+    async (path: string): Promise<boolean> => {
+      const contents = contentsRef.current;
+      if (!contents) return false;
+
+      const next = addFolderMark(contents.sourceFiles, path);
+      if (!next) return false;
+
+      await applyFiles(next);
+      return true;
+    },
+    [applyFiles],
+  );
+
+  // 新しい zip を作る(Settings/default.md と Markdowns/index.md を、最初から入れる)
+  const createNew = useCallback(async (): Promise<string> => {
+    const fileName = nextZipName(savedNamesRef.current);
+    const files = buildNewZipFiles(
+      SettingSourcesRegistry[DEFAULT_SETTING_NAME] ?? "",
+    );
+
+    try {
+      await saveZip({ fileName, bytes: zipSync(files), isTrusted: false });
+    } catch (error) {
+      // 保存できなくても、今回は使える
+      console.warn("zip を保存できませんでした", error);
+    }
+
+    await activate(fileName, classifyZip(files), true);
+    void refreshSavedNames();
+    navigateToFile(NEW_ZIP_MARKDOWN_PATH.split("/").pop() ?? NEW_ZIP_MARKDOWN_PATH);
+    return fileName;
+  }, [activate, refreshSavedNames]);
+
+  // 保存してある zip を消す(使っている zip なら、クリアと同じ)
+  const remove = useCallback(
+    async (fileName: string) => {
+      if (fileNameRef.current === fileName) {
+        await clear();
+        return;
+      }
+
+      clearEditsWithPrefix(markdownEditKey(`zip:${fileName}:`));
+
+      try {
+        await clearZip(fileName);
+      } catch (error) {
+        console.warn("保存した zip を消せませんでした", error);
+      }
+
+      void refreshSavedNames();
+    },
+    [clear, refreshSavedNames],
+  );
+
   // コードを書き換えて、部品を作り直し、zip も保存し直す(確認が済んだ zip だけ)
   const updateCode = useCallback(
     async (path: string, text: string) => {
@@ -333,10 +469,16 @@ export const ZipProvider = ({ children }: Props) => {
       savedNames,
       select,
       upload,
+      createNew,
+      remove,
       confirmPending,
       cancelPending,
       clear,
       updateCode,
+      writeFile,
+      deletePath,
+      renamePath,
+      createFolder,
       addAsset,
     }),
     [
@@ -344,10 +486,16 @@ export const ZipProvider = ({ children }: Props) => {
       savedNames,
       select,
       upload,
+      createNew,
+      remove,
       confirmPending,
       cancelPending,
       clear,
       updateCode,
+      writeFile,
+      deletePath,
+      renamePath,
+      createFolder,
       addAsset,
     ],
   );

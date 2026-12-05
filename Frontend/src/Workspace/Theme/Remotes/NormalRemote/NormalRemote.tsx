@@ -5,6 +5,8 @@ import {
   ChevronRight,
   FileText,
   Globe,
+  Maximize,
+  Minimize,
   MousePointer2,
   Moon,
   Pencil,
@@ -12,6 +14,9 @@ import {
   Sun,
 } from "lucide-react";
 import type { RemoteProps } from "../../../../Core/ComponentTypes";
+import { ExpandButton } from "../../../Components/1-Atoms/18-ExpandButton/ExpandButton";
+import { ZipMenu } from "../../../Components/2-Molecules/14-ZipMenu/ZipMenu";
+import { useFullscreen } from "../../../Functions/Interaction/useFullscreen";
 import { isPointerNear } from "../../../Functions/Interaction/isPointerNear";
 import styles from "./NormalRemote.module.css";
 
@@ -39,6 +44,7 @@ export const NormalRemote = ({
   const [isPointerClose, setIsPointerClose] = useState(false);
   const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false);
   const [isCursorMenuOpen, setIsCursorMenuOpen] = useState(false);
+  const fullscreen = useFullscreen();
 
   // カーソル(タッチを含む)の位置を見て、近いかどうかを決める
   useEffect(() => {
@@ -99,43 +105,37 @@ export const NormalRemote = ({
       }
       onBlur={() => setHasKeyboardFocus(false)}
     >
-      <button
-        type="button"
-        className={styles.button}
-        aria-label="前のページ"
+      <ExpandButton
+        icon={<ChevronLeft />}
+        label="前へ"
+        isFixed
         disabled={currentIndex <= 0}
         onClick={onPrevious}
-      >
-        <ChevronLeft aria-hidden="true" />
-      </button>
+      />
 
       <span className={styles.counter}>
         {currentIndex + 1} / {pageCount}
       </span>
 
-      <button
-        type="button"
-        className={styles.button}
-        aria-label="次のページ"
+      <ExpandButton
+        icon={<ChevronRight />}
+        label="次へ"
+        isFixed
         disabled={currentIndex >= pageCount - 1}
         onClick={onNext}
-      >
-        <ChevronRight aria-hidden="true" />
-      </button>
+      />
 
       {cursorOptions.length > 0 && (
         <div className={styles.cursorMenuArea}>
-          <button
-            type="button"
-            className={styles.button}
+          <ExpandButton
+            icon={<MousePointer2 />}
+            label="カーソル"
             aria-label={`カーソルを選ぶ(いま: ${cursorName ?? "なし"})`}
             aria-haspopup="listbox"
             aria-expanded={isCursorMenuOpen}
-            title={cursorName ?? "なし"}
+            isExpanded={isCursorMenuOpen}
             onClick={() => setIsCursorMenuOpen((current) => !current)}
-          >
-            <MousePointer2 aria-hidden="true" />
-          </button>
+          />
 
           {isCursorMenuOpen && (
             <ul
@@ -169,57 +169,60 @@ export const NormalRemote = ({
       )}
 
       {onToggleAltPalette && (
-        <button
-          type="button"
-          className={styles.button}
+        <ExpandButton
+          icon={isAltPalette ? <Sun /> : <Moon />}
+          label="明るさ"
           aria-label="明るさ(色)を切り替える"
           onClick={onToggleAltPalette}
-        >
-          {isAltPalette ? (
-            <Sun aria-hidden="true" />
-          ) : (
-            <Moon aria-hidden="true" />
-          )}
-        </button>
+        />
       )}
 
-      <button
-        type="button"
-        className={styles.button}
+      <ZipMenu variant="remote" onCreated={onOpenEditor} />
+
+      <ExpandButton
+        icon={<Pencil />}
+        label="エディタ"
         aria-label="エディタを開く"
         onClick={onOpenEditor}
-      >
-        <Pencil aria-hidden="true" />
-      </button>
+      />
 
-      <button
-        type="button"
-        className={styles.button}
-        aria-label="Web モードで見る"
-        title="Web モードで見る"
+      <ExpandButton
+        icon={<Globe />}
+        label="Web モード"
         onClick={onSwitchMode}
-      >
-        <Globe aria-hidden="true" />
-      </button>
+      />
 
-      <button
-        type="button"
-        className={styles.button}
-        aria-label="PDF にする(印刷から保存)"
+      {fullscreen.isSupported && (
+        <ExpandButton
+          icon={fullscreen.isFullscreen ? <Minimize /> : <Maximize />}
+          label={fullscreen.isFullscreen ? "全画面をやめる" : "全画面"}
+          aria-label={
+            fullscreen.isFullscreen
+              ? "全画面をやめる(Esc でも戻れます)"
+              : "全画面にする"
+          }
+          onClick={(event) => {
+            fullscreen.toggle();
+            // 全画面に切り替わったあと、押したボタンに、ブラウザの白い枠(フォーカスの枠)が残らないようにする
+            event.currentTarget.blur();
+          }}
+        />
+      )}
+
+      <ExpandButton
+        icon={<FileText />}
+        label="PDF をダウンロード"
+        aria-label="PDF をダウンロードする(印刷から保存)"
         onClick={onExportPdf}
-      >
-        <FileText aria-hidden="true" />
-      </button>
+      />
 
-      <button
-        type="button"
-        className={styles.button}
-        aria-label={isExporting ? "PPTX を作っています" : "PPTX にする"}
+      <ExpandButton
+        icon={<Presentation />}
+        label={isExporting ? "PPTX 作成中" : "PPTX をダウンロード"}
+        aria-label={isExporting ? "PPTX を作っています" : "PPTX をダウンロードする"}
         disabled={isExporting}
         onClick={onExportPptx}
-      >
-        <Presentation aria-hidden="true" />
-      </button>
+      />
     </nav>
   );
 };

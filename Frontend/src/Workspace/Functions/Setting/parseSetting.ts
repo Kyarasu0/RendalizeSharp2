@@ -61,7 +61,7 @@ const toLineRules = (rows: TableRow[] = []): LineRule[] =>
     };
   });
 
-// 「#: LineTitle」「-: CheckList(group)」の行を、行頭型の記号にする
+// 「##: h1」「-: CheckList(group, color=primary)」の行を、行頭型の記号にする
 const entriesToLineRules = (entries: EntryLine[] = []): LineRule[] =>
   entries.map((entry) => {
     const parsed = splitEntry(entry.text);
@@ -85,7 +85,7 @@ const entriesToLineRules = (entries: EntryLine[] = []): LineRule[] =>
     };
   });
 
-// 「==,==: Marker(color=yellow)」の行を、挟み型の記号にする(開始と終了は、カンマで分ける。1つだけなら、同じ記号で挟む)
+// 「==,==: Marker(color=yellow)」「```,```: CodeBlock(block)」の行を、挟み型の記号にする(開始と終了は、カンマで分ける。1つだけなら、同じ記号で挟む)
 const entriesToWrapRules = (entries: EntryLine[] = []): WrapRule[] =>
   entries.map((entry) => {
     const parsed = splitEntry(entry.text);
@@ -101,7 +101,12 @@ const entriesToWrapRules = (entries: EntryLine[] = []): WrapRule[] =>
       throw new SettingParseError(entry.line, `「${parsed.value}」は、コンポーネントの名前(と引数)として読めません`);
     }
 
-    return { open, close, component: spec.name, props: spec.props };
+    const unknownFlag = spec.flags.find((flag) => flag !== "block");
+    if (unknownFlag) {
+      throw new SettingParseError(entry.line, `「${unknownFlag}」は分かりません。名前だけで書けるのは block です(引数は columns=2 のように書きます)`);
+    }
+
+    return { open, close, component: spec.name, props: spec.props, block: spec.flags.includes("block") };
   });
 
 const toWrapRules = (rows: TableRow[] = []): WrapRule[] =>
@@ -112,11 +117,14 @@ const toWrapRules = (rows: TableRow[] = []): WrapRule[] =>
       throw new SettingParseError(row.line, "開始記号と終了記号が必要です");
     }
 
+    const args = parseArguments(row.cells[3] ?? "");
+
     return {
       open: row.cells[0],
       close: row.cells[1],
       component: row.cells[2],
-      props: parseArguments(row.cells[3] ?? "").named,
+      props: args.named,
+      block: args.positional.includes("block"),
     };
   });
 

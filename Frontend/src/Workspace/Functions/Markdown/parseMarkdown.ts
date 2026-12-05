@@ -6,10 +6,12 @@ const REGION_SEPARATOR = "---";
 const CODE_FENCE = "```";
 
 const META_LINE = /^[A-Za-z][\w-]*:\s*\S/;
-const TITLE_LINE = /^#\+\s+(.+)$/;
+// ページの Title は「# 題名」(# は Title だけ。見出しは ## から)
+const TITLE_LINE = /^#\s+(.+)$/;
 const LAYOUT_LINE = /^\\Layout\((.*)\)\s*$/;
 const PAGE_LINE = /^\\Page\((.*)\)\s*$/;
-const CARD_LINE = /^\\([A-Z][A-Za-z0-9]*)(?:\((.*)\))?\s*$/;
+// Card の名前は「〜Card」だけ(それ以外の \部品名 の行は、本文として扱う)
+const CARD_LINE = /^\\([A-Z][A-Za-z0-9]*Card)(?:\((.*)\))?\s*$/;
 
 // コードブロックの外にある区切り行で、行を分ける
 const splitBySeparator = (lines: string[], separator: string): string[][] => {
@@ -85,7 +87,7 @@ const parsePage = (lines: string[]): Page => {
   for (const line of lines) {
     const trimmed = line.trim();
 
-    // コードブロックの中に書いた #+ や \Layout は、ページの設定として読まない
+    // コードブロックの中に書いた # や \Layout は、ページの設定として読まない
     if (trimmed.startsWith(CODE_FENCE)) isInCodeBlock = !isInCodeBlock;
     if (isInCodeBlock || trimmed.startsWith(CODE_FENCE)) {
       restLines.push(line);

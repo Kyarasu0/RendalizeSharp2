@@ -1,9 +1,11 @@
 import type { ContentNode, LineRule, WrapRule } from "../../../Core/Types";
 import { parseArguments } from "../Markdown/parseArguments";
+import { startsWithMarkdownSyntax } from "../Markdown/parseInlineMarkdown";
 import { readCall } from "./callSyntax";
 import { readEscape, sortByLengthDescending } from "./escapeSyntax";
 import { matchLineRule, unescapeLineMarker } from "./lineRules";
 import { createComponentNode, createTextNode } from "./nodes";
+import { findBlockWrap } from "./blockWrap";
 import { findWrap } from "./wrapRules";
 
 export interface PipelineRules {
@@ -12,9 +14,9 @@ export interface PipelineRules {
 }
 
 const PARAGRAPH_COMPONENT = "Paragraph";
-const CODE_BLOCK_COMPONENT = "CodeBlock";
 const LINE_BREAK_COMPONENT = "LineBreak";
-const CODE_FENCE = "```";
+// 記号が md の記法とぶつかったときに、描画に出すエラーの名前
+export const RENDER_ERROR_COMPONENT = "RenderError";
 const STRUCTURE_SYMBOLS = ["{", "}"];
 
 // 長い記号を先に判定できるよう、規則を並べ替える
@@ -22,6 +24,13 @@ const sortRules = (rules: PipelineRules): PipelineRules => ({
   lineRules: [...rules.lineRules].sort((a, b) => b.marker.length - a.marker.length),
   wrapRules: [...rules.wrapRules].sort((a, b) => b.open.length - a.open.length),
 });
+
+const createConflictError = (symbol: string): ContentNode =>
+  createComponentNode(
+    RENDER_ERROR_COMPONENT,
+    { message: `wrap の記号「${symbol}」が、md の記法(リンクなど)とぶつかっています。Setting の wrap の記号を変えてください` },
+    [],
+  );
 
 // 文章の途中にある、挟み型の記号と \名前(引数){本文} を、コンポーネントにする
 const parseInline = (text: string, rules: PipelineRules): ContentNode[] => {
@@ -91,9 +100,16 @@ const parseInline = (text: string, rules: PipelineRules): ContentNode[] => {
 
     const wrap = findWrap(text, index, rules.wrapRules);
 
-    // 挟み型の記号
+    // 挟み型の記号(md の記法とぶつかるときは、エラーにする)
     if (wrap) {
       flushBuffer();
+
+      if (startsWithMarkdownSyntax(text, index)) {
+        nodes.push(createConflictError(wrap.rule.open));
+        index += wrap.length;
+        continue;
+      }
+
       nodes.push(
         createComponentNode(wrap.rule.component, { ...wrap.rule.props }, parseInline(wrap.inner, rules)),
       );
@@ -115,7 +131,6 @@ export const runPipelines = (content: string, pipelineRules: PipelineRules): Con
   const nodes: ContentNode[] = [];
   let paragraphLines: string[] = [];
   let group: { rule: LineRule; items: ContentNode[][] } | null = null;
-  let fenceLines: string[] | null = null;
 
   const flushParagraph = () => {
     if (paragraphLines.length > 0) {
@@ -133,32 +148,32 @@ export const runPipelines = (content: string, pipelineRules: PipelineRules): Con
     group = null;
   };
 
-  // コードブロック(```言語 から ``` まで)は、CodeBlock にする(閉じていないときは、最後の行まで)
-  const pushFence = (lines: string[]) => {
-    const language = lines[0].trim().slice(CODE_FENCE.length).trim();
-    const isClosed = lines.length > 1 && lines[lines.length - 1].trim().startsWith(CODE_FENCE);
-    const body = lines.slice(1, isClosed ? -1 : undefined).join("\n");
+  const lines = content.split("\n");
 
-    nodes.push(createComponentNode(CODE_BLOCK_COMPONENT, language ? { language } : {}, [createTextNode(body)]));
-  };
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+    const line = lines[lineIndex];
 
-  for (const line of content.split("\n")) {
-    const isFenceLine = line.trim().startsWith(CODE_FENCE);
-
-    // コードブロックの中は、変換しない
-    if (fenceLines) {
-      fenceLines.push(line);
-      if (isFenceLine) {
-        pushFence(fenceLines);
-        fenceLines = null;
-      }
+    // 複数行の挟み型の開始記号の前に \ があるときは、ただの文章にする
+    if (
+      line.startsWith("\\") &&
+      rules.wrapRules.some((rule) => rule.block && line.slice(1).startsWith(rule.open))
+    ) {
+      flushGroup();
+      paragraphLines.push(line.slice(1));
       continue;
     }
 
-    if (isFenceLine) {
+    // 複数行にまたがる挟み型(コードブロック、年表、一覧)。中は変換しない
+    const block = findBlockWrap(lines, lineIndex, rules.wrapRules);
+    if (block) {
       flushParagraph();
       flushGroup();
-      fenceLines = [line];
+      nodes.push(
+        block.kind === "conflict"
+          ? createConflictError(block.symbol)
+          : createComponentNode(block.rule.component, { ...block.rule.props }, [createTextNode(block.inner)]),
+      );
+      lineIndex += block.lineCount - 1;
       continue;
     }
 
@@ -204,9 +219,6 @@ export const runPipelines = (content: string, pipelineRules: PipelineRules): Con
       createComponentNode(match.rule.component, { ...match.rule.props }, parseInline(match.rest, rules)),
     );
   }
-
-  // コードブロックが閉じられていないときは、そのまま残す
-  if (fenceLines) pushFence(fenceLines);
 
   flushParagraph();
   flushGroup();

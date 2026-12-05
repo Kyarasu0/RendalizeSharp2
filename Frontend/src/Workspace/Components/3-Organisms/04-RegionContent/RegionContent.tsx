@@ -4,8 +4,11 @@ import type { ContentComponent } from "../../../../Core/ComponentTypes";
 import { useTheme } from "../../../../Core/Contexts/ThemeContext";
 import { useContentComponents } from "../../../../Core/Contexts/useContentComponents";
 import type { ContentNode } from "../../../../Core/Types";
-import { runPipelines } from "../../../Functions/Pipelines/runPipelines";
+import { parseSpecOrName } from "../../../Functions/Markdown/parseSpec";
+import { HTML_TAGS } from "../../../Functions/Pipelines/htmlTags";
+import { RENDER_ERROR_COMPONENT, runPipelines } from "../../../Functions/Pipelines/runPipelines";
 import { ErrorBoundary } from "../../1-Atoms/08-ErrorBoundary/ErrorBoundary";
+import { HtmlTag } from "../../1-Atoms/20-HtmlTag/HtmlTag";
 import { InlineText } from "../../1-Atoms/06-InlineText/InlineText";
 import styles from "./RegionContent.module.css";
 
@@ -34,6 +37,15 @@ const renderNode = (
 ): ReactNode => {
   if (node.kind === "text") return <InlineText key={index} text={node.text} />;
 
+  // 記号が md の記法とぶつかったときなどの、描画のエラー
+  if (node.name === RENDER_ERROR_COMPONENT) {
+    return (
+      <span key={index} className={styles.error} role="alert">
+        [エラー: {node.props.message}]
+      </span>
+    );
+  }
+
   // 文章の中身が、年表や一覧だけのときは、文章の枠を外す
   if (node.name === "Paragraph" && node.children.length === 1) {
     const [onlyChild] = node.children;
@@ -43,6 +55,21 @@ const renderNode = (
   }
 
   const ContentComponent = registry[node.name];
+
+  const items = node.items?.map((item, itemIndex) => (
+    <Fragment key={itemIndex}>{renderNodes(item, registry)}</Fragment>
+  ));
+
+  // コンポーネントの名前でなければ、HTML のタグとして描く(h1 など)
+  if (!ContentComponent && HTML_TAGS.has(node.name)) {
+    return (
+      <ErrorBoundary key={index} name={node.name}>
+        <HtmlTag tag={node.name} props={node.props} items={items ?? null}>
+          {renderNodes(node.children, registry)}
+        </HtmlTag>
+      </ErrorBoundary>
+    );
+  }
 
   // 登録されていない名前は、画面にも出して、気づけるようにする
   if (!ContentComponent) {
@@ -57,10 +84,6 @@ const renderNode = (
       </span>
     );
   }
-
-  const items = node.items?.map((item, itemIndex) => (
-    <Fragment key={itemIndex}>{renderNodes(item, registry)}</Fragment>
-  ));
 
   return (
     <ErrorBoundary key={index} name={node.name}>
@@ -80,11 +103,17 @@ export const RegionContent = ({ content }: Props) => {
   const { setting } = useTheme();
   const registry = useContentComponents();
 
-  const nodes = useMemo(
-    () =>
-      runPipelines(content, { lineRules: setting.lineRules, wrapRules: setting.wrapRules }),
-    [content, setting],
-  );
+  const nodes = useMemo(() => {
+    const result = runPipelines(content, { lineRules: setting.lineRules, wrapRules: setting.wrapRules });
+    const paragraphProps = setting.page.defaultParagraph ? parseSpecOrName(setting.page.defaultParagraph).props : {};
+
+    // 文章(Paragraph)の既定の引数は、Setting の page の defaultParagraph から
+    return result.map((node) =>
+      node.kind === "component" && node.name === "Paragraph"
+        ? { ...node, props: { ...paragraphProps, ...node.props } }
+        : node,
+    );
+  }, [content, setting]);
 
   return <>{renderNodes(nodes, registry)}</>;
 };

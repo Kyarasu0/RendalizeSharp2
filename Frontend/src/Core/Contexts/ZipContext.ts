@@ -21,11 +21,23 @@ export interface ZipState {
   // 保存してある zip を選んで、使い始める
   select: (fileName: string) => Promise<void>;
   upload: (file: File) => Promise<void>;
+  // 新しい zip を作る(Settings/default.md と Markdowns/index.md が入っている)。作った zip の名前を返す
+  createNew: () => Promise<string>;
+  // 保存してある zip を消す(使っている zip なら、クリアと同じ)
+  remove: (fileName: string) => Promise<void>;
   confirmPending: () => Promise<void>;
   cancelPending: () => void;
   clear: () => Promise<void>;
   // zip の中のコードを書き換える(部品を作り直して、zip も保存し直す)
   updateCode: (path: string, text: string) => Promise<void>;
+  // zip の中のファイルの中身を、書き換える(なければ作る)
+  writeFile: (path: string, text: string) => Promise<void>;
+  // ファイルか、フォルダ(その中のすべて)を消す
+  deletePath: (path: string) => Promise<void>;
+  // ファイルか、フォルダの path を変える。同じ名前があれば false
+  renamePath: (from: string, to: string) => Promise<boolean>;
+  // 空のフォルダを作る。同じ名前があれば false
+  createFolder: (path: string) => Promise<boolean>;
   // 画像などのファイルを、zip に足す(zip がないときは、新しく作る)
   addAsset: (path: string, bytes: Uint8Array) => Promise<void>;
 }

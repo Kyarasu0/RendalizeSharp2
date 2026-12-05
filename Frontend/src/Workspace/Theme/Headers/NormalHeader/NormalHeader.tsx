@@ -3,6 +3,7 @@ import { Menu, MonitorPlay, Pencil, X } from "lucide-react";
 import type { HeaderProps } from "../../../../Core/ComponentTypes";
 import { DraftControls } from "../../../Components/2-Molecules/11-DraftControls/DraftControls";
 import { ZipHeaderControls } from "../../../Components/2-Molecules/09-ZipHeaderControls/ZipHeaderControls";
+import { ExpandButton } from "../../../Components/1-Atoms/18-ExpandButton/ExpandButton";
 import { useViewportSize } from "../../../Functions/Interaction/useViewportSize";
 import styles from "./NormalHeader.module.css";
 
@@ -18,7 +19,7 @@ export const NormalHeader = ({
 }: HeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
-  // 狭い画面では、zip のボタンを、アイコンだけにする
+  // 狭い画面では、下書きの操作を、アイコンだけにする
   const isNarrow = useViewportSize().width < NARROW_WIDTH_PX;
 
   // 外を押すか、Esc で閉じる
@@ -56,43 +57,29 @@ export const NormalHeader = ({
         {draftName && (
           <DraftControls draftName={draftName} isCompact={isNarrow} />
         )}
-        <ZipHeaderControls isCompact={isNarrow} onCreated={onOpenEditor} />
+        <ZipHeaderControls onCreated={onOpenEditor} />
 
-        <button
-          type="button"
-          className={styles.modeButton}
-          title="スライドモードで見る"
+        <ExpandButton
+          icon={<MonitorPlay />}
+          label="スライドモード"
+          aria-label="スライドモードで見る"
           onClick={onSwitchMode}
-        >
-          <MonitorPlay aria-hidden="true" />
-          <span className={isNarrow ? styles.hiddenLabel : undefined}>
-            スライドモード
-          </span>
-        </button>
+        />
 
-        <button
-          type="button"
-          className={styles.iconButton}
+        <ExpandButton
+          icon={<Pencil />}
+          label="エディタ"
           aria-label="エディタを開く"
           onClick={onOpenEditor}
-        >
-          <Pencil aria-hidden="true" />
-        </button>
+        />
 
         {sections.length > 0 && (
-          <button
-            type="button"
-            className={styles.iconButton}
-            aria-label="章の一覧"
+          <ExpandButton
+            icon={isMenuOpen ? <X /> : <Menu />}
+            label="章の一覧"
             aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
-          >
-            {isMenuOpen ? (
-              <X aria-hidden="true" />
-            ) : (
-              <Menu aria-hidden="true" />
-            )}
-          </button>
+          />
         )}
       </div>
 

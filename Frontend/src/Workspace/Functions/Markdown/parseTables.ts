@@ -64,7 +64,10 @@ export const parseTables = (markdown: string): ParsedTables => {
         return;
       }
 
-      if (line.trim().startsWith("```")) {
+      // 記号の表(line、wrap)には、``` を記号として書くので、コードブロックの印にはしない
+      const isSymbolSection = currentSection === "line" || currentSection === "wrap";
+
+      if (!isSymbolSection && line.trim().startsWith("```")) {
         isInCodeBlock = !isInCodeBlock;
         isInTable = false;
         return;

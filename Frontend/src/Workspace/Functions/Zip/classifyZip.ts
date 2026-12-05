@@ -55,6 +55,16 @@ const detectMarkdownKind = (
   return { kind: "Markdown", name: path };
 };
 
+// 表示する md(Markdowns/ やいちばん上の md。Setting やパレットの md は、含まない)かどうか
+export const isDisplayMarkdown = (path: string): boolean =>
+  extensionOf(path) === ".md" && detectMarkdownKind(path).kind === "Markdown";
+
+// Settings/ の中の md なら、その Setting の名前(そうでなければ null)
+export const settingNameOfPath = (path: string): string | null => {
+  const { kind, name } = detectMarkdownKind(path);
+  return extensionOf(path) === ".md" && kind === "Setting" ? name : null;
+};
+
 // zip の中身を、種類ごとに分ける
 export const classifyZip = (files: ZipFiles): ZipContents => {
   const contents: ZipContents = {
@@ -70,6 +80,9 @@ export const classifyZip = (files: ZipFiles): ZipContents => {
   };
 
   for (const [path, data] of Object.entries(files)) {
+    // 「Name/」は、空のフォルダの印(ファイルではない)
+    if (path.endsWith("/")) continue;
+
     const extension = extensionOf(path);
 
     if (extension === ".md") {

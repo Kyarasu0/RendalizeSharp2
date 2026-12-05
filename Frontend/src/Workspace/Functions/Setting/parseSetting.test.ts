@@ -75,8 +75,8 @@ describe("parseSetting", () => {
 
   it("挟み型の記号と、引数を読む", () => {
     expect(setting.wrapRules).toEqual([
-      { open: "==", close: "==", component: "Marker", props: { color: "yellow" } },
-      { open: "<<", close: ">>", component: "Marker", props: { color: "red", size: "large" } },
+      { open: "==", close: "==", component: "Marker", props: { color: "yellow" }, block: false },
+      { open: "<<", close: ">>", component: "Marker", props: { color: "red", size: "large" }, block: false },
     ]);
   });
 
@@ -150,10 +150,10 @@ describe("parseSetting(1行で書く形)", () => {
     const { wrapRules } = parseSetting(entryText);
 
     expect(wrapRules).toEqual([
-      { open: "==", close: "==", component: "Marker", props: { color: "yellow" } },
-      { open: "<<", close: ">>", component: "Marker", props: { color: "blue" } },
-      { open: ":", close: ":", component: "Icon", props: {} },
-      { open: "%%", close: "%%", component: "Marker", props: { color: "green" } },
+      { open: "==", close: "==", component: "Marker", props: { color: "yellow" }, block: false },
+      { open: "<<", close: ">>", component: "Marker", props: { color: "blue" }, block: false },
+      { open: ":", close: ":", component: "Icon", props: {}, block: false },
+      { open: "%%", close: "%%", component: "Marker", props: { color: "green" }, block: false },
     ]);
   });
 

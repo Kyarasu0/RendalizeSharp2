@@ -4,6 +4,7 @@ import { useContentComponents } from "../../../../Core/Contexts/useContentCompon
 import { LayoutsRegistry } from "../../../../Core/Registries/LayoutsRegistry";
 import { useThemeParts } from "../../../../Core/Contexts/useThemeParts";
 import type { Page } from "../../../../Core/Types";
+import { parseSpecOrName } from "../../../Functions/Markdown/parseSpec";
 import { resolvePaletteValue } from "../../../Functions/Palette/resolvePaletteValue";
 import { resolveRatios } from "../../../Functions/Layout/resolveRatios";
 import { FitBox } from "../../1-Atoms/10-FitBox/FitBox";
@@ -27,7 +28,12 @@ export const PageView = ({ page, id, shouldReserveFooterSpace = false }: Props) 
   const registry = useContentComponents();
   const themeParts = useThemeParts();
   const regionCount = page.regions.length;
-  const layoutName = page.layout?.name ?? (regionCount > 1 ? setting.page.defaultLayout : undefined);
+  // Setting の page に書いた、Page、Layout、Card の既定(名前と引数)
+  const defaultPage = setting.page.defaultPage ? parseSpecOrName(setting.page.defaultPage).props : {};
+  const defaultLayout = setting.page.defaultLayout ? parseSpecOrName(setting.page.defaultLayout) : null;
+  const defaultCard = setting.page.defaultCard ? parseSpecOrName(setting.page.defaultCard) : null;
+  const pageOptions = { ...defaultPage, ...defaultLayout?.props, ...page.layout?.options, ...page.options };
+  const layoutName = page.layout?.name ?? (regionCount > 1 ? defaultLayout?.name : undefined);
   const LayoutComponent = layoutName
     ? (LayoutsRegistry[layoutName] ?? LayoutsRegistry[FALLBACK_LAYOUT_NAME])
     : null;
@@ -55,12 +61,14 @@ export const PageView = ({ page, id, shouldReserveFooterSpace = false }: Props) 
 
   // 領域ごとに、カードで内容をまとめる
   const regions = page.regions.map((region, index) => {
-    const cardName = region.cardName ?? setting.page.defaultCard ?? FALLBACK_CARD_NAME;
+    const cardName = region.cardName ?? defaultCard?.name ?? FALLBACK_CARD_NAME;
     const CardComponent = registry[cardName] ?? registry[FALLBACK_CARD_NAME];
+    // 領域に \NormalCard(...) と書いたときは、その引数を、Setting の既定より優先する
+    const cardProps = region.cardName === null || region.cardName === defaultCard?.name ? { ...defaultCard?.props, ...region.cardProps } : region.cardProps;
 
     return (
       <ErrorBoundary key={index} name={cardName}>
-        <CardComponent props={region.cardProps} text="" items={null}>
+        <CardComponent props={cardProps} text="" items={null}>
           <RegionContent content={region.content} />
         </CardComponent>
       </ErrorBoundary>
@@ -69,7 +77,7 @@ export const PageView = ({ page, id, shouldReserveFooterSpace = false }: Props) 
 
   // Title があるページだけ、上に Title の場所を空ける。
   // \Layout(..., title=hidden) か \Page(title=hidden) と書くと、Title があっても出さない
-  const isTitleHidden = page.layout?.options.title === "hidden" || page.options.title === "hidden";
+  const isTitleHidden = pageOptions.title === "hidden";
   const hasTitleBand = page.title !== null && !isTitleHidden;
   // 題名の大きさは、Setting の titleSize(文字サイズパレットの名前か、1.5rem のような値)で決める
   const titleSize = setting.page.titleSize
