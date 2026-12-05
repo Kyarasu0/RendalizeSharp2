@@ -9,13 +9,18 @@ export interface WrapMatch {
 const ALPHANUMERIC = /[A-Za-z0-9]/;
 
 // 開始記号に対応する、終了記号の位置を探す
-const findCloseIndex = (text: string, from: number, rule: WrapRule): number => {
+export const findCloseIndex = (
+  text: string,
+  from: number,
+  rule: WrapRule,
+  honorEscapes = true,
+): number => {
   const isSymmetric = rule.open === rule.close;
   let depth = 1;
 
   for (let index = from; index < text.length; index++) {
     // \ で囲んだ文字は飛ばす
-    if (text[index] === "\\") {
+    if (honorEscapes && text[index] === "\\") {
       index++;
       continue;
     }
@@ -46,6 +51,8 @@ const findCloseIndex = (text: string, from: number, rule: WrapRule): number => {
 // 位置から始まる、挟み型の記号を探す(rules は、長い開始記号を先に並べる)
 export const findWrap = (text: string, start: number, rules: WrapRule[]): WrapMatch | null => {
   for (const rule of rules) {
+    // 複数行の挟み型(block)は、行の先頭で別に探す
+    if (rule.block) continue;
     if (!text.startsWith(rule.open, start)) continue;
 
     // 英字の開始記号が、単語の途中で当てはまらないようにする

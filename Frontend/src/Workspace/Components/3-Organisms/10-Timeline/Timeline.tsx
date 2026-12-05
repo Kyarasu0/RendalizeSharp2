@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { ContentComponentProps } from "../../../../Core/ComponentTypes";
-import { useJson } from "../../../Functions/Interaction/useJson";
+import { useJsonInput } from "../../../Functions/Interaction/useJsonInput";
+import { useTextStyle } from "../../../Functions/Palette/useTextStyle";
 import { resolveCssColor } from "../../../Functions/Palette/resolveCssColor";
 import styles from "./Timeline.module.css";
 
@@ -18,10 +19,11 @@ const isEvent = (value: unknown): value is TimelineEvent =>
   typeof (value as TimelineEvent).year === "string" &&
   typeof (value as TimelineEvent).label === "string";
 
-// \Timeline(json=events.json, rows=5, end=Coming soon...) のように書く、年表。
-// JSON は [{year, label, color}, ...]。end を書くと、最後に「続く」の行が付く
-export const Timeline = ({ props }: ContentComponentProps) => {
-  const { data, isDone, error } = useJson(props.json);
+// \Timeline(json=events.json, rows=5, end=Coming soon...) か、wrap(time| と |)で書く、年表。
+// JSON は [{year, label, color}, ...]。end を書くと、最後に「続く」の行が付く。color、font、fontSize、align も受け取る
+export const Timeline = ({ props, text }: ContentComponentProps) => {
+  const { data, isDone, error } = useJsonInput(props.json, text);
+  const textStyle = useTextStyle(props);
 
   if (!isDone) return <p className={styles.message}>読み込み中...</p>;
   if (error !== null || !Array.isArray(data)) {
@@ -31,7 +33,7 @@ export const Timeline = ({ props }: ContentComponentProps) => {
   const rows = Number(props.rows) > 0 ? Number(props.rows) : DEFAULT_ROWS;
 
   return (
-    <ol className={styles.timeline} style={{ "--rows": rows } as CSSProperties}>
+    <ol className={styles.timeline} style={{ ...textStyle, "--rows": rows } as CSSProperties}>
       {data.filter(isEvent).map((event, index) => (
         <li
           key={index}

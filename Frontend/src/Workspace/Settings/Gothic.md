@@ -18,24 +18,30 @@ pageNumber: on
 pageNumberSize: small
 
 ## page
-defaultCard: NormalCard
-titleSize: heading
+defaultPage: Page(title=show)
 defaultLayout: columns
+defaultCard: NormalCard(background=surface, color=text, font=body, fontSize=body, padding=large, align=left)
+defaultParagraph: Paragraph(color=text, font=body, fontSize=body, align=left)
+titleSize: heading
 serviceName: Rendalize
 
 ## line
-#: LineTitle
-##: SubTitle
--: CheckList(group)
-*: BulletList(group)
-+: IconList(group, icon=Sparkles)
->: IconList(group, icon=ArrowRight, color=accent)
+##: h1(color=text, font=title, fontSize=heading, align=left)
+###: h2(color=text, font=title, fontSize=large, align=left)
+####: h3(color=text, font=title, fontSize=body, align=left)
+-: CheckList(group, color=primary, font=body, fontSize=body, align=left)
+*: BulletList(group, color=primary, font=body, fontSize=body, align=left)
++: IconList(group, icon=Sparkles, color=primary, font=body, fontSize=body, align=left)
+>: IconList(group, icon=ArrowRight, color=accent, font=body, fontSize=body, align=left)
 
 ## wrap
 ==,==: Marker(color=yellow)
 !!,!!: Marker(color=red)
 <<,>>: Marker(color=blue)
-:,:: Icon
+:,:: Icon(color=text)
+```,```: CodeBlock(block, color=text, font=mono, fontSize=small, align=left)
+time|,|: Timeline(block, rows=5, color=text, font=body, fontSize=body, align=left)
+[[,]]: ProjectsList(block, columns=2, color=text, font=body, fontSize=body, align=left)
 
 ## keys
 1: DrumRoll > Confetti

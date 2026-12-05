@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import type { ContentComponentProps } from "../../../../Core/ComponentTypes";
 import { useOptionalZip } from "../../../../Core/Contexts/ZipContext";
-import { useJson } from "../../../Functions/Interaction/useJson";
+import { useJsonInput } from "../../../Functions/Interaction/useJsonInput";
+import { useTextStyle } from "../../../Functions/Palette/useTextStyle";
 import { resolveCssColor } from "../../../Functions/Palette/resolveCssColor";
 import { resolveAssetSrc } from "../../../Functions/Zip/assets";
 import { ProjectModal } from "../../2-Molecules/12-ProjectModal/ProjectModal";
@@ -26,13 +27,14 @@ const isProject = (value: unknown): value is Project =>
   value !== null &&
   typeof (value as Project).name === "string";
 
-// \ProjectsList(json=projects.json, columns=2) のように書く、作品の一覧(summary=hidden で、一覧から概要を隠す。モーダルには出る)。
+// \ProjectsList(json=projects.json, columns=2) か、wrap([ と ])で書く、作品の一覧(color、font、fontSize、align も受け取る)(summary=hidden で、一覧から概要を隠す。モーダルには出る)。
 // JSON は [{name, summary, role, startDate, memberCount, icon, color}, ...]。
 // icon は、zip の画像か、公開している画像。color は、パレットの名前か #色(左の帯の色)
-export const ProjectsList = ({ props }: ContentComponentProps) => {
+export const ProjectsList = ({ props, text }: ContentComponentProps) => {
   // 押して、くわしく見ている作品(なければ null)
   const [openedIndex, setOpenedIndex] = useState<number | null>(null);
-  const { data, isDone, error } = useJson(props.json);
+  const { data, isDone, error } = useJsonInput(props.json, text);
+  const textStyle = useTextStyle(props);
   const assetUrls = useOptionalZip()?.bundle?.assetUrls;
 
   if (!isDone) return <p className={styles.message}>読み込み中...</p>;
@@ -54,7 +56,7 @@ export const ProjectsList = ({ props }: ContentComponentProps) => {
     <>
       <ul
         className={styles.list}
-        style={{ "--columns": columns } as CSSProperties}
+        style={{ ...textStyle, "--columns": columns } as CSSProperties}
       >
         {projects.map((project, index) => {
           const iconUrl = resolveAssetSrc(

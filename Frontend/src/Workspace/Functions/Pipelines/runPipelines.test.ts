@@ -3,29 +3,35 @@ import type { LineRule, WrapRule } from "../../../Core/Types";
 import { runPipelines } from "./runPipelines";
 
 const lineRules: LineRule[] = [
-  { marker: "# ", component: "LineTitle", group: false, props: {} },
-  { marker: "## ", component: "SubTitle", group: false, props: {} },
+  { marker: "## ", component: "h1", group: false, props: { fontSize: "heading" } },
+  { marker: "### ", component: "h2", group: false, props: {} },
   { marker: "- ", component: "CheckList", group: true, props: {} },
   { marker: "+ ", component: "IconList", group: true, props: { icon: "Rocket" } },
 ];
 
 const wrapRules: WrapRule[] = [
-  { open: "==", close: "==", component: "Marker", props: { color: "yellow" } },
-  { open: "<<", close: ">>", component: "Marker", props: { color: "red" } },
-  { open: "r<", close: ">", component: "Marker", props: { color: "blue" } },
+  { open: "==", close: "==", component: "Marker", props: { color: "yellow" }, block: false },
+  { open: "<<", close: ">>", component: "Marker", props: { color: "red" }, block: false },
+  { open: "r<", close: ">", component: "Marker", props: { color: "blue" }, block: false },
+];
+
+const blockRules: WrapRule[] = [
+  { open: "```", close: "```", component: "CodeBlock", props: {}, block: true },
+  { open: "time|", close: "|", component: "Timeline", props: { rows: "3" }, block: true },
+  { open: "[[", close: "]]", component: "ProjectsList", props: {}, block: true },
 ];
 
 const run = (content: string, rules = { lineRules, wrapRules }) => runPipelines(content, rules);
 
 describe("行頭型(line)", () => {
   it("記号 + 空白で始まる行を、コンポーネントにする", () => {
-    expect(run("# 見出し")).toMatchObject([
-      { kind: "component", name: "LineTitle", children: [{ kind: "text", text: "見出し" }] },
+    expect(run("## 見出し")).toMatchObject([
+      { kind: "component", name: "h1", props: { fontSize: "heading" }, children: [{ kind: "text", text: "見出し" }] },
     ]);
   });
 
   it("長い記号を先に判定する", () => {
-    expect(run("## 小見出し")).toMatchObject([{ name: "SubTitle" }]);
+    expect(run("### 小見出し")).toMatchObject([{ name: "h2" }]);
   });
 
   it("group の記号が続く行を、1つにまとめる", () => {
@@ -49,15 +55,13 @@ describe("行頭型(line)", () => {
   });
 
   it("記号の前の \\ で、ただの文章にする", () => {
-    expect(run("\\# 見出しではない")).toMatchObject([
-      { name: "Paragraph", children: [{ kind: "text", text: "# 見出しではない" }] },
+    expect(run("\\## 見出しではない")).toMatchObject([
+      { name: "Paragraph", children: [{ kind: "text", text: "## 見出しではない" }] },
     ]);
   });
 
-  it("コードブロックの中は、変換しない", () => {
-    expect(run("```\n# 見出しではない\n```")).toMatchObject([
-      { name: "CodeBlock", props: {}, children: [{ kind: "text", text: "# 見出しではない" }] },
-    ]);
+  it("# は、行頭型の記号にならない(Title は、md を分ける層が読む)", () => {
+    expect(run("# 題名")).toMatchObject([{ name: "Paragraph" }]);
   });
 });
 
@@ -120,8 +124,8 @@ describe("挟み型(wrap)", () => {
   });
 
   it("行頭型の中でも、挟み型を使える", () => {
-    expect(run("# ==大事==な話")).toMatchObject([
-      { name: "LineTitle", children: [{ name: "Marker" }, { kind: "text", text: "な話" }] },
+    expect(run("## ==大事==な話")).toMatchObject([
+      { name: "h1", children: [{ name: "Marker" }, { kind: "text", text: "な話" }] },
     ]);
   });
 });
@@ -162,16 +166,64 @@ describe("\\n(改行)", () => {
   });
 });
 
-describe("コードブロック", () => {
-  it("言語を props に、中身を本文にする", () => {
-    expect(run("```md\n===\n- a\n```")).toMatchObject([
-      { name: "CodeBlock", props: { language: "md" }, children: [{ kind: "text", text: "===\n- a" }] },
+const runBlock = (content: string) => run(content, { lineRules, wrapRules: [...wrapRules, ...blockRules] });
+
+describe("複数行の挟み型(wrap の block)", () => {
+  it("``` で挟んだ中身を、変換せずに、1つの本文にする", () => {
+    expect(runBlock("```md\n===\n- a\n\n## b\n```")).toMatchObject([
+      { name: "CodeBlock", props: {}, children: [{ kind: "text", text: "md\n===\n- a\n\n## b\n" }] },
     ]);
   });
 
-  it("閉じていないときは、最後の行まで", () => {
-    expect(run("```\nabc")).toMatchObject([
-      { name: "CodeBlock", children: [{ kind: "text", text: "abc" }] },
+  it("前後の行は、ふつうに変換する", () => {
+    expect(runBlock("## 見出し\n```\n## 中\n```\n- 項目")).toMatchObject([
+      { name: "h1" },
+      { name: "CodeBlock", children: [{ text: "\n## 中\n" }] },
+      { name: "CheckList" },
+    ]);
+  });
+
+  it("記号ごとの引数を渡す(time| と |)", () => {
+    expect(runBlock('time|\n[{"year":"2020","label":"a"}]\n|')).toMatchObject([
+      { name: "Timeline", props: { rows: "3" }, children: [{ text: '\n[{"year":"2020","label":"a"}]\n' }] },
+    ]);
+  });
+
+  it("[[ と ]] で、中の括弧を数えて挟む", () => {
+    expect(runBlock('[[\n{"name":"a","members":["x"]}\n]]')).toMatchObject([
+      { name: "ProjectsList", children: [{ text: '\n{"name":"a","members":["x"]}\n' }] },
+    ]);
+  });
+
+  it("閉じていないときは、ふつうの文章にする", () => {
+    expect(runBlock("```\nabc")).toMatchObject([{ name: "Paragraph" }]);
+  });
+
+  it("開始記号の前の \\ で、ただの文章にする", () => {
+    expect(runBlock("\\```\nabc\n```")).toMatchObject([{ name: "Paragraph" }]);
+  });
+
+  it("block の記号は、文の途中では挟み型にならない", () => {
+    expect(runBlock("a [注意] b")).toMatchObject([
+      { name: "Paragraph", children: [{ kind: "text", text: "a [注意] b" }] },
+    ]);
+  });
+
+  it("[[ にしてあるので、行頭の md のリンクは、ふつうに読む", () => {
+    expect(runBlock("[文字](https://example.com)")).toMatchObject([{ name: "Paragraph" }]);
+  });
+
+  it("行頭が [ だけの挟み型は、md のリンクとぶつかるので、エラーにする", () => {
+    const rules = { lineRules, wrapRules: [{ open: "[", close: "]", component: "X", props: {}, block: true }] };
+    expect(run("[文字](https://example.com)", rules)).toMatchObject([
+      { name: "RenderError", props: { message: expect.stringContaining("[") } },
+    ]);
+  });
+
+  it("文の途中の挟み型の記号が、md の記法とぶつかるときも、エラーにする", () => {
+    const rules = { lineRules, wrapRules: [{ open: "[", close: "]", component: "X", props: {}, block: false }] };
+    expect(run("a [文字](https://example.com) b", rules)).toMatchObject([
+      { name: "Paragraph", children: [{ kind: "text" }, { name: "RenderError" }, { kind: "text" }] },
     ]);
   });
 });

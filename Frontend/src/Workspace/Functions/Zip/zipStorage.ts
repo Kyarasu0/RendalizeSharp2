@@ -133,3 +133,14 @@ export const loadZip = async (fileName?: string): Promise<StoredZip | null> => {
 
   return stored;
 };
+
+// 保存した zip を、使い始めずに読む(最後に使った zip は、変えない。ない、または古い形のときは null)
+export const peekZip = async (fileName: string): Promise<StoredZip | null> => {
+  await migrateLegacy();
+
+  const stored = await runRequest<StoredZip | undefined>("readonly", (store) =>
+    store.get(keyOf(fileName)),
+  );
+
+  return stored && stored.version === ZIP_STORAGE_VERSION ? stored : null;
+};

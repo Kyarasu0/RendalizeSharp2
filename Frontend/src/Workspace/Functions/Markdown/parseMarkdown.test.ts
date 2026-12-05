@@ -37,7 +37,7 @@ describe("parseMarkdown", () => {
   });
 
   it("ページのタイトルと Layout を取り出す", () => {
-    const result = parseMarkdown("#+ はじめに\n\\Layout(columns, 30%, 70%)\n本文");
+    const result = parseMarkdown("# はじめに\n\\Layout(columns, 30%, 70%)\n本文");
     const page = result.pages[0];
     expect(page.title).toBe("はじめに");
     expect(page.layout).toEqual({ name: "columns", ratios: ["30%", "70%"], options: {} });
@@ -65,11 +65,11 @@ describe("parseMarkdown", () => {
   });
 
   it("領域の先頭のカードと引数を取り出す", () => {
-    const result = parseMarkdown("\\NormalCard(align=center)\n# 見出し");
+    const result = parseMarkdown("\\NormalCard(align=center)\n## 見出し");
     const region = result.pages[0].regions[0];
     expect(region.cardName).toBe("NormalCard");
     expect(region.cardProps).toEqual({ align: "center" });
-    expect(region.content).toBe("# 見出し");
+    expect(region.content).toBe("## 見出し");
   });
 
   it("括弧のないカードも読む", () => {
@@ -112,11 +112,35 @@ describe("parseSpec", () => {
     expect(parseSpecOrName("???")).toEqual({ name: "???", props: {} });
   });
 
-  it("コードブロックの中の #+ や \\Layout は、ページの設定にしない", () => {
-    const { pages } = parseMarkdown("#+ 本物の題\n```md\n#+ 例の題\n\\Layout(columns, 50%, 50%)\n```");
+  it("コードブロックの中の # や \\Layout は、ページの設定にしない", () => {
+    const { pages } = parseMarkdown("# 本物の題\n```md\n# 例の題\n\\Layout(columns, 50%, 50%)\n```");
 
     expect(pages[0].title).toBe("本物の題");
     expect(pages[0].layout).toBeNull();
-    expect(pages[0].regions[0].content).toContain("#+ 例の題");
+    expect(pages[0].regions[0].content).toContain("# 例の題");
+  });
+});
+
+describe("parseMarkdown(Title)", () => {
+  it("## 以降は、Title にならない", () => {
+    const { pages } = parseMarkdown("# 題名\n## 見出し");
+    expect(pages[0].title).toBe("題名");
+    expect(pages[0].regions[0].content).toBe("## 見出し");
+  });
+
+  it("#+ は、Title ではない", () => {
+    expect(parseMarkdown("#+ 題名").pages[0].title).toBeNull();
+  });
+});
+
+describe("領域の先頭の \\部品名", () => {
+  it("〜Card でない部品は、Card の指定ではなく本文になる", () => {
+    const region = parseMarkdown("\\Timeline(rows=6)").pages[0].regions[0];
+    expect(region.cardName).toBeNull();
+    expect(region.content).toBe("\\Timeline(rows=6)");
+  });
+
+  it("〜Card は、Card の指定になる", () => {
+    expect(parseMarkdown("\\NormalCard(align=center)\n本文").pages[0].regions[0].cardName).toBe("NormalCard");
   });
 });

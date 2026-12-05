@@ -1,74 +1,74 @@
 setting: Cyber
 serviceName: Rendalize
 ===
-#+ Rendalize
+# Rendalize
 \Layout(columns, 45%, 55%)
 \NormalCard(align=center)
-# Rendalize
+## Rendalize
 ==描画共有効率化ツール==
 
 md を書くだけで、スライドにも Web ページにもなります。
 
 このページ自体も、Rendalize で書いた md です。
 ---
-## 名前の由来
+### 名前の由来
 **Rendalize = Render + Socialize**
 
 * Render: md をきれいに描く
 * Socialize: みんなと共有する(公開ページ、PDF、PPTX)
 ===
-#+ Rendalize とは
+# Rendalize とは
 \Layout(columns, 50%, 50%)
-## 悩み
+### 悩み
 - スライドと Web を、別々に作りたくない
 - 見た目をそろえる作業が、つらい
 - 動きや自分の部品を、入れたい
 ---
-## できること
+### できること
 * 1つの md から、スライドと Web
 * 設定ファイルで、見た目を丸ごと変更
 * 自分の部品を足せる
 * 紙吹雪、音、PDF、PPTX
 * ブラウザで、直しながら確認
 ===
-#+ Rendalize の使い方 / 流れ
+# Rendalize の使い方 / 流れ
 \Layout(columns, 50%, 50%)
-## 4つの手順
+### 4つの手順
 * 1 書く: md に内容を書く
 * 2 選ぶ: Setting で見た目を選ぶ
 * 3 変わる: 記号が部品になって描かれる
 * 4 出す: Web、スライド、PDF、PPTX
 ---
-## 2つの使い方
+### 2つの使い方
 * ==zip==: アップロードして使う(インストール不要)
 * ==zip== なら、:Pencil: エディタで、その場で直せる
 * ==clone==: 自分の部品を `Extensions/` に置く
 * ==clone== なら、自分のサービスに組み込める
 ===
-#+ Rendalize の使い方 / zip をアップロード
+# Rendalize の使い方 / zip をアップロード
 \Layout(columns, 33.3%, 33.3%, 33.4%)
-## 手順
+### 手順
 * ヘッダーの「zip をアップロード」(スライドは左下)
 * zip を選ぶ
 * コード入りは「読み込む」で確認
 * zip の md が表示される
 * 白紙から作るなら、「新規作成」(エディタが開き、URL は `?file=file1`)
 ---
-## 知っておくこと
+### 知っておくこと
 * ブラウザに保存される(リロードしても残る)
 * 「クリア」で元に戻る(保存していない編集は消える。確認が出る)
 * 作りかけ(`file1`)は、`/` に戻っても、`?file=file1` で続きを開ける
 * 作りかけは「削除」で消える(消すまで、新規作成は `file2`、`file3` と増える)
 * md を選ぶ: URL の終わりに `?file=名前.md`
 ---
-## エディタも使える
+### エディタも使える
 * :Pencil: md と Setting を直す
 * :ImagePlus: 画像を足す
 * :Download: 直した zip を受け取る
 ===
-#+ Rendalize の使い方 / 各モードの見方
+# Rendalize の使い方 / 各モードの見方
 \Layout(columns, 50%, 50%)
-## スライドモード
+### スライドモード
 URL の終わりに `?mode=slide`
 
 * 次へ: 右矢印、下矢印、スペース
@@ -76,7 +76,7 @@ URL の終わりに `?mode=slide`
 * 最初と最後: Home、End
 * リモコン: 右上にカーソルを近づける
 ---
-## Web モード
+### Web モード
 何も足さない(スライドを縦に並べる)
 
 * 見た目は、スライドと同じ
@@ -84,9 +84,9 @@ URL の終わりに `?mode=slide`
 * ==鉛筆== でエディタ、==zip== の操作
 * ページ番号なし
 ===
-#+ Rendalize のギミック / キーと効果
+# Rendalize のギミック / キーと効果
 \Layout(columns, 50%, 50%)
-## キーを押してみてください
+### キーを押してみてください
 + `1` : ドラムロール、そのあと紙吹雪
 + `2` : 紙吹雪
 + `3` : ドラムロール
@@ -105,9 +105,9 @@ URL の終わりに `?mode=slide`
 * `Sound` 音を鳴らす
 * `A > B` 順に、`A + B` 同時に
 ===
-#+ Rendalize のギミック / カーソルと明るさ
+# Rendalize のギミック / カーソルと明るさ
 \Layout(columns, 50%, 50%)
-## カーソル(5種類)
+### カーソル(5種類)
 * `TapRipple` 波紋
 * `Laser` 赤い点
 * `Glow` 光
@@ -116,7 +116,7 @@ URL の終わりに `?mode=slide`
 
 リモコンの :MousePointer2: で選ぶ。Setting の `cursor` で、選べるものを決める。
 ---
-## 明るさの切り替え
+### 明るさの切り替え
 リモコンの :Sun: :Moon: で、切り替わります。
 
 * 色の反転ではなく、==パレットの入れ替え==
@@ -124,55 +124,55 @@ URL の終わりに `?mode=slide`
 * `#色` の直接指定は、変わらない
 * Web モードには、ボタンなし
 ===
-#+ Rendalize のギミック / 書き出しとエディタ
+# Rendalize のギミック / 書き出しとエディタ
 \Layout(columns, 33.3%, 33.3%, 33.4%)
-## PDF
+### PDF
 * :FileText: 印刷の画面が開く
 * 「PDF に保存」を選ぶ
 * 1スライドが1ページ
 * 文字は選べる
 ---
-## PPTX
+### PPTX
 * :Presentation: ダウンロード
 * スライドは画像
 * PowerPoint で編集不可
 * 動きと音は入らない
 ---
-## エディタ
+### エディタ
 * :Pencil: 開く
 * :Eye: 押す間、透明
 * :ImagePlus: 画像を選ぶ
 * :Download: zip で受け取る
 * :RotateCcw: 元に戻す
 ===
-#+ md の書き方 / 最初の1ページ
+# md の書き方 / 最初の1ページ
 \Layout(columns, 45%, 55%)
 ```md
 setting: Standard
 ===
-#+ はじめまして
-# こんにちは
+# はじめまして
+## こんにちは
 - 書くだけで
 - スライドになります
 ---
 右の領域です
 ```
 ---
-## 1行ずつ
+### 1行ずつ
 * `setting: Standard` Setting の名前(`===` より前)
 * `===` ページの区切り
-* `#+` ページの題名
-* `# ` 大きな見出し
+* `# ` ページの Title(`#` は Title だけ)
+* `## ` 大きな見出し(`###`、`####` は、より小さい)
 * `- ` チェックつきのリスト
-* `---` 領域の区切り
+* `---` 領域(Card)の区切り
 
-`# ` や `- ` などの行頭の記号は、Setting の `line`(Pipeline)で、自分で決められます。`#+`、`===`、`---` は固定です。
+`## ` や `- ` などの行頭の記号は、Setting の `line` で、自分で決められます。`#`、`===`、`---` は固定です。
 ===
-#+ md の書き方 / 文章
+# md の書き方 / 文章
 \Layout(columns, 50%, 50%)
 ```md
-# 大きな見出し
-## 小さな見出し
+## 大きな見出し
+### 小さな見出し
 そのまま文章
 改行もそのまま
 - リストの途中で\n改行
@@ -181,8 +181,8 @@ setting: Standard
 ==黄色== !!赤!! <<青>>
 ```
 ---
-# 大きな見出し
-## 小さな見出し
+## 大きな見出し
+### 小さな見出し
 そのまま文章
 改行もそのまま
 
@@ -194,36 +194,40 @@ setting: Standard
 
 ==黄色== !!赤!! <<青>>
 ===
-#+ md の書き方 / 記号
+# md の書き方 / 記号
 \Layout(columns, 33.3%, 33.3%, 33.4%)
-## 行頭の記号
-* `# ` 大きな見出し
-* `## ` 小さな見出し
+### 行頭の記号(line)
+* `# ` ページの Title
+* `## ` 大きな見出し(h1)
+* `### ` 小さな見出し(h2)
+* `#### ` さらに小さい見出し(h3)
 * `- ` チェックつき
 * `* ` 点つき
 * `+ ` アイコンつき
 * `> ` 矢印つき
 ---
-## 挟む記号
+### 挟む記号
 * `==文字==` 黄色
 * `!!文字!!` 赤
 * `<<文字>>` 青
 * `:Rocket:` アイコン
+* `time|` と `|` で、Timeline
+* `[` と `]` で、ProjectsList
 
-標準の Setting の記号です。
+標準の Setting の記号(`wrap`)です。
 ---
-## そのまま書く
+### そのまま書く
 * `\` 記号の前に置く(`\#`)
 * `\\` バックスラッシュ1個
 * `` ` `` 中は変換しない
 * 3つのバッククォート 複数行を、そのまま
 ===
-#+ md の書き方 / 部品・色・画像
+# md の書き方 / 部品・色・画像
 \Layout(columns, 33.3%, 33.3%, 33.4%)
-## 部品を呼ぶ
+### 部品を呼ぶ
 ```md
 \Marker(color=red){赤}
-\Timeline(json=a.json)
+\Timeline(json=a.json, rows=5)
 \Stack{一 ::: 二}
 ```
 
@@ -231,7 +235,7 @@ setting: Standard
 * `\名前(引数)` 本文なし
 * `\名前{本文}` 引数なし
 ---
-## 色
+### 色
 ```md
 \Marker(color=blue){名前}
 \Marker(color=#FF8800){コード}
@@ -242,7 +246,7 @@ setting: Standard
 * `surface` `text` `border`
 * `#` で始めると、そのまま使う
 ---
-## 画像
+### 画像
 ```md
 ![星](Samples/Images/star.svg)
 ```
@@ -253,20 +257,19 @@ setting: Standard
 * zip の画像: zip 内の場所
 * :ImagePlus: で選べる
 ===
-#+ コンポーネントについて / 一覧
+# コンポーネントについて / 一覧
 \Layout(columns, 33.3%, 33.3%, 33.4%)
-## 文章の部品
+### 文章の部品
 * `Paragraph` 文章
-* `LineTitle` 大きな見出し
-* `SubTitle` 小さな見出し
-* `Title` ページの題名(`#+`)
+* `h1` `h2` `h3` 見出し(`##` `###` `####`)
+* `Title` ページの Title(`#`)
 * `Marker` マーカー
 * `Icon` アイコン
 * `ColorIcon` 色つきの箱
 * `LineBreak` 改行
 * `CodeBlock` コード
 ---
-## リスト・枠・データ
+### リスト・枠・データ
 * `CheckList` `- `
 * `BulletList` `* `
 * `IconList` `+ ` `> `
@@ -276,7 +279,7 @@ setting: Standard
 * `Timeline` 年表
 * `ProjectsList` 作品の一覧
 ---
-## Setting で選ぶ・動き
+### Setting で選ぶ・動き
 * `Layout` 領域の並べ方
 * `Background` 背景
 * `Header` Web の上部
@@ -285,18 +288,19 @@ setting: Standard
 * `Cursor` カーソル
 * `Effect` キーの効果
 ===
-#+ コンポーネントについて / 文章の部品
+# コンポーネントについて / 文章の部品
 \Layout(columns, 33.3%, 33.3%, 33.4%)
-## 見出し
+### 見出し
 ```md
-# 大きな見出し
-## 小さな見出し
+## 大きな見出し
+### 小さな見出し
 ```
 
-* `# ` LineTitle
-* `## ` SubTitle
+* `## ` h1
+* `### ` h2
+* `#### ` h3
 ---
-## 文章と改行
+### 文章と改行
 ```md
 そのまま文章
 行の途中で\n改行
@@ -305,7 +309,7 @@ setting: Standard
 * `Paragraph` 文章
 * `LineBreak` `\n`
 ---
-## CodeBlock
+### CodeBlock
 ```md
 # 見出しではない
 ===
@@ -314,9 +318,9 @@ setting: Standard
 * 3つのバッククォートで囲む
 * 言語名とコピーのボタン付き
 ===
-#+ コンポーネントについて / 文字の部品
+# コンポーネントについて / 文字の部品
 \Layout(columns, 33.3%, 33.3%, 33.4%)
-## Marker
+### Marker
 ```md
 \Marker(color=green){緑}
 ```
@@ -325,7 +329,7 @@ setting: Standard
 
 * `color`: 名前か `#色`
 ---
-## Icon
+### Icon
 ```md
 :Rocket: :Star:
 :NoSuchIcon:
@@ -336,7 +340,7 @@ setting: Standard
 * lucide の名前
 * 違うと、そのまま出る
 ---
-## ColorIcon
+### ColorIcon
 ```md
 \ColorIcon(icon=Check, color=green){完了}
 ```
@@ -345,9 +349,9 @@ setting: Standard
 
 * `icon`: アイコン、`color`: 箱の色
 ===
-#+ コンポーネントについて / リスト
+# コンポーネントについて / リスト
 \Layout(columns, 33.3%, 33.3%, 33.4%)
-## CheckList
+### CheckList
 ```md
 - チェック
 - つき
@@ -358,7 +362,7 @@ setting: Standard
 
 * `- ` で始まる行
 ---
-## BulletList
+### BulletList
 ```md
 * 点
 * つき
@@ -369,7 +373,7 @@ setting: Standard
 
 `* ` で始まる行
 ---
-## IconList
+### IconList
 ```md
 + アイコン
 > 矢印
@@ -381,10 +385,10 @@ setting: Standard
 
 * `icon` `color` は Setting で決める
 ===
-#+ コンポーネントについて / NormalCard
+# コンポーネントについて / NormalCard
 \Layout(columns, 33.3%, 33.3%, 33.4%)
 \NormalCard(align=left)
-## 左揃え
+### 左揃え
 ```md
 \NormalCard(align=left)
 ```
@@ -392,7 +396,7 @@ setting: Standard
 * 書かなければ、Setting の `defaultCard`
 ---
 \NormalCard(align=center, background=surface-muted)
-## 中央揃え
+### 中央揃え
 ```md
 \NormalCard(align=center, background=surface-muted)
 ```
@@ -400,16 +404,16 @@ setting: Standard
 * `background`: カードの色
 ---
 \NormalCard(align=right)
-## 右揃え
+### 右揃え
 ```md
 \NormalCard(align=right)
 ```
 
 * 引数: `align` `background` `color`
 ===
-#+ コンポーネントについて / Stack と JumpChatStack
+# コンポーネントについて / Stack と JumpChatStack
 \Layout(columns, 50%, 50%)
-## Stack
+### Stack
 ```md
 \Stack{一つ目 ::: 二つ目 ::: 三つ目}
 ```
@@ -418,7 +422,7 @@ setting: Standard
 
 * `:::` で区切る
 ---
-## JumpChatStack
+### JumpChatStack
 ```md
 \JumpChatStack{こんにちは ::: 跳ねます}
 ```
@@ -427,10 +431,12 @@ setting: Standard
 
 * 順番に跳ねる
 ===
-#+ コンポーネントについて / Timeline
+# コンポーネントについて / Timeline
 \Layout(columns, 50%, 50%)
 ```md
-\Timeline(json=Samples/Data/history.json, rows=5, end=Coming soon...)
+time|Samples/Data/history.json|
+
+\Timeline(json=a.json, rows=6)
 ```
 
 ```json
@@ -439,26 +445,32 @@ setting: Standard
 ]
 ```
 
-* `json` ファイルの場所
+* `time|` と `|` の間は、JSON か、ファイル名
+* `\Timeline(...)` なら、引数も書ける
 * `rows` 縦の数
 * `end` 最後の行の文字
 * `color`: 名前か `#色`
 ---
+\NormalCard
 \Timeline(json=Samples/Data/history.json, rows=5, end=Coming soon...)
 ===
-#+ コンポーネントについて / ProjectsList
+# コンポーネントについて / ProjectsList
 \Layout(rows, 25%, 75%)
 ```md
-\ProjectsList(json=Samples/Data/projects.json, columns=3)
+[[Samples/Data/projects.json]]
+
+\ProjectsList(json=a.json, columns=3)
 ```
 
+* `[[` と `]]` の間は、JSON か、ファイル名
 * JSON: `name` `summary` `role` `startDate` `memberCount` `icon` `color`
 ---
+\NormalCard
 \ProjectsList(json=Samples/Data/projects.json, columns=3)
 ===
-#+ コンポーネントについて / Layout と Title
+# コンポーネントについて / Layout と Title
 \Layout(columns, 50%, 50%)
-## Layout
+### Layout
 ```md
 \Layout(columns, 30%, 70%)
 左
@@ -471,20 +483,20 @@ setting: Standard
 * `grid` 格子(`\Layout(grid, 3)`)
 * 書かなければ、Setting の `defaultLayout`
 ---
-## Title
-* `#+ 題名` があるページだけ、場所ができる
-* 題名なしのページは、場所なし
+### Title
+* `# 題名` があるページだけ、場所ができる
+* Title なしのページは、場所なし
 
 ```md
 \Page(title=hidden)
 \Layout(columns, 50%, 50%, title=hidden)
 ```
 
-* `title=hidden` で、題名を出さない
+* `title=hidden` で、Title を出さない
 ===
-#+ コンポーネントについて / 背景・Header・Remote・Transition
+# コンポーネントについて / 背景・Header・Remote・Transition
 \Layout(columns, 50%, 50%)
-## Background
+### Background
 ```md
 background: ImageBackground(src=a.png, dim=0.4)
 ```
@@ -493,16 +505,16 @@ background: ImageBackground(src=a.png, dim=0.4)
 * `Aurora` ゆっくり動くオーロラ
 * `ImageBackground` 画像(`dim`: 暗くする)
 ---
-## そのほか
+### そのほか
 * `NormalHeader` Web の上部(zip、鉛筆、3本線)
 * `NormalRemote` スライドの操作盤
 * `Fade` ページ切り替えの動き
 
 Setting の `theme` で選ぶ。自分の部品も足せる。
 ===
-#+ Setting とパレット / Setting
+# Setting とパレット / Setting
 \Layout(columns, 33.3%, 33.3%, 33.4%)
-## 書き方
+### 書き方
 ```md
 # Setting: Mine
 
@@ -517,7 +529,7 @@ pageNumber: on
 * `項目: 値` を1行に1つ
 * md の `setting: 名前` で選ぶ
 ---
-## theme
+### theme
 * `background` 背景
 * `colorPalette` 色パレット
 * `fontPalette` フォントパレット
@@ -526,19 +538,19 @@ pageNumber: on
 * `title` `header` `remote` `transition` 部品
 * `cursor` 選べるカーソル
 ---
-## slide と page
+### slide と page
 * `aspectRatio` 縦横比(`16:9`、`4:3`)。`screen` は画面いっぱい
 * `pageNumber` `on` か `off`
 * `pageNumberSize` 番号の大きさ
 * `pageNumberOnFirstPage` `off` で先頭は番号なし
 * `defaultCard` 標準のカード
-* `titleSize` 題名の大きさ(文字サイズパレットの名前)
+* `titleSize` Title の大きさ(文字サイズパレットの名前)
 * `defaultLayout` 標準の並べ方
 * `serviceName` Web の名前
 ===
-#+ Setting とパレット / 記号とパレット
+# Setting とパレット / 記号とパレット
 \Layout(columns, 50%, 50%)
-## 自分の記号
+### 自分の記号
 ```md
 ## line
 ?: IconList(group, icon=Lightbulb)
@@ -552,7 +564,7 @@ pageNumber: on
 * `wrap`: `開始,終了: 部品(引数)`
 * 表の形でも書ける
 ---
-## パレット
+### パレット
 ```md
 # ColorPalette: Mine
 
@@ -565,7 +577,7 @@ accent: #ff7a59
 * 文字サイズ: `rem` で書く
 * フォントのファイル: `## files` に `名前: ファイル`
 ===
-#+ zip と部品 / zip の作り方
+# zip と部品 / zip の作り方
 \Layout(columns, 50%, 50%)
 ```text
 my-slides.zip
@@ -581,7 +593,7 @@ my-slides.zip
     └── 2-Molecules/Box/Box.tsx
 ```
 ---
-## 自動で分ける
+### 自動で分ける
 * フォルダで分ける(本体と同じ名前)
 * `Settings/` は Setting
 * `ColorPalettes/` `FontPalettes/` `FontSizePalettes/` はパレット
@@ -593,7 +605,7 @@ my-slides.zip
 
 ==知らない人の zip は開かない==(コード入りは確認が出る)
 ===
-#+ zip と部品 / 自分の部品
+# zip と部品 / 自分の部品
 \Layout(columns, 50%, 50%)
 ```tsx
 import { Star } from "lucide-react";
@@ -606,7 +618,7 @@ export const Hello = ({ props, children }) => {
 };
 ```
 ---
-## 使い方
+### 使い方
 ```md
 \Hello(color=accent){さん}
 ```
@@ -617,13 +629,13 @@ export const Hello = ({ props, children }) => {
 * 受け取る: `props` `children` `text` `items`
 * `import` できる: `react` `lucide-react` `rendalize` と zip 内のファイル
 ===
-#+ しくみ
+# しくみ
 \Layout(columns, 50%, 50%)
 ```text
 md
  ↓ parseMarkdown
 ページ、領域
- ↓ Pipeline(Setting の記号)
+ ↓ Pipeline(Setting の line と wrap)
 部品の呼び出し
  ↓ Registry
 部品
@@ -631,7 +643,7 @@ md
 Web / スライド / PDF / PPTX
 ```
 ---
-## 3つの役割
+### 3つの役割
 * **Pipeline**: 記号を部品に変える
 * **Registry**: 名前から部品を引く
 * **Setting**: 記号と使う部品を持つ
@@ -642,29 +654,29 @@ Web / スライド / PDF / PPTX
 * 記号は、関数ではなく `記号: 部品`
 * zip で、資料と部品を持ち込める
 ===
-#+ 困ったとき
+# 困ったとき
 \Layout(columns, 50%, 50%)
-## よくあること
+### よくあること
 * 「未登録のコンポーネント」: 名前の間違い
 * 記号がそのまま出る: 閉じる記号がない、`\` が付いている
 * 幅が等分になる: 比率の数か合計が合わない
 * Setting が見つからない: `setting:` の名前の間違い
 * 直したのに変わらない: :RotateCcw: で元に戻す
 ---
-## 直し方
+### 直し方
 * エディタの下の理由を読む
 * 間違えた行の番号が出る
 * 開発者ツールのコンソールを見る
 * zip の「クリア」で戻す
 ===
-#+ はじめかた
+# はじめかた
 \Layout(columns, 50%, 50%)
 \NormalCard(align=center)
-# さあ、書いてみよう
+## さあ、書いてみよう
 ==md ファイル==を用意して、開くだけです。
 
 :Pencil: で、この資料の md を開いて、直しながら試せます。
 ---
 \ZipUploadPanel
-## zip をアップロード
+### zip をアップロード
 自分の md、画像、Setting、部品を入れた zip を選ぶと、その内容で表示されます。

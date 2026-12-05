@@ -11,3 +11,17 @@
     /* 装飾設定 */
     border-radius: var(--radius-medium);
 }
+
+.error {
+    /* バックグラウンド設定 */
+    background-color: var(--color-red);
+
+    /* 余白設定 */
+    padding: 0 var(--space-small);
+
+    /* 文字設定 */
+    font-size: var(--font-size-small);
+
+    /* 装飾設定 */
+    border-radius: var(--radius-medium);
+}

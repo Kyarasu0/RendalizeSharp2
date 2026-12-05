@@ -247,7 +247,7 @@ export const SlideMode = ({
             />
           )}
 
-          <ZipStatusBar onOpenEditor={onOpenEditor} draftName={draftName} />
+          <ZipStatusBar draftName={draftName} />
         </div>
 
         {CursorComponent && <CursorComponent />}

@@ -1,13 +1,12 @@
 setting: Cyber
 ===
-#+ Cyber テーマ
+# Cyber テーマ
 \Layout(columns, 40%, 60%)
 \NormalCard(align=center)
-# Makinas
+## Makinas
 暗い色パレットと、Makinas のフォントです。
 ---
-\NormalCard
-## Setting で選ぶ
+### Setting で選ぶ
 - 背景は、`Aurora`
 - 色は、`Cyber` パレット
 - フォントは、`Makinas` パレット
@@ -15,45 +14,43 @@ setting: Cyber
 + 見出しも本文も Makinas 4 Flat です
 > Setting を `Standard` に戻すと、明るい見た目に戻ります
 ===
-#+ 見本
+# 見本
 \NormalCard(align=center)
-# ==Rendalize== を、自分好みに
+## ==Rendalize== を、自分好みに
 :Sparkles: 色も、フォントも、背景も、設定で選べます。
 ===
-#+ 格子
+# 格子
 \Layout(grid, 2)
 \NormalCard(align=center)
-## 1
+### 1
 左上
 ---
 \NormalCard(align=center)
-## 2
+### 2
 右上
 ---
 \NormalCard(align=center)
-## 3
+### 3
 左下
 ---
 \NormalCard(align=center)
-## 4
+### 4
 右下
 ===
-#+ 年表と、小さなカード
+# 年表と、小さなカード
 \Layout(columns, 50%, 50%)
-\NormalCard
-## 年表
+### 年表
 \Timeline(json=Samples/Data/history.json, rows=5, end=Coming soon...)
 ---
-\NormalCard
-## 小さなカード
+### 小さなカード
 \Stack{一つ目 ::: 二つ目 ::: ==三つ目==}
 ===
-#+ 作品の一覧
+# 作品の一覧
 \NormalCard(background=none)
 \ProjectsList(json=Samples/Data/projects.json, columns=3)
 
 ===
 \Page(title=hidden)
 \NormalCard(align=center)
-# 全面を使うページ
+## 全面を使うページ
 `\Page(title=hidden)` で、Title の場所をなくします。

@@ -105,3 +105,13 @@ export const parseInlineMarkdown = (text: string): InlineToken[] => {
   flushBuffer();
   return tokens;
 };
+
+const EMPHASIS = /^(\*\*|~~|\*)(?!\s)[^\n]*?(?<!\s)\1/;
+const INLINE_CODE = /^`[^`\n]+`/;
+
+// 位置から、md の記法(リンク、画像、太字、斜体、取り消し、コード)が始まっているか
+export const startsWithMarkdownSyntax = (text: string, index: number): boolean => {
+  const rest = text.slice(index);
+
+  return IMAGE.test(rest) || LINK.test(rest) || INLINE_CODE.test(rest) || EMPHASIS.test(rest);
+};

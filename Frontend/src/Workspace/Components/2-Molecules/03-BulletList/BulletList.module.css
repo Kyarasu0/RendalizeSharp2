@@ -9,5 +9,5 @@
 
 .item::marker {
     /* 文字設定 */
-    color: var(--color-primary);
+    color: var(--marker-color);
 }

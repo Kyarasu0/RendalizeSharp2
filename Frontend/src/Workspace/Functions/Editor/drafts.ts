@@ -12,7 +12,7 @@ const DRAFTS_KEY = "rendalize:drafts";
 const DRAFT_PREFIX = "file";
 
 // 新規作成したときの、最初の md(最小限の骨組み)
-export const DRAFT_TEMPLATE = "setting: Standard\n===\n#+ 新しい資料\n# ここに書きます\n";
+export const DRAFT_TEMPLATE = "setting: Standard\n===\n# 新しい資料\n## ここに書きます\n";
 
 const defaultStorage = (): StorageLike | null => {
   try {

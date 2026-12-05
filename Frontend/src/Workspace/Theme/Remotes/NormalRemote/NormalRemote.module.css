@@ -35,42 +35,10 @@
   opacity: 0;
 }
 
-.button {
-  /* 大きさ設定 */
-  width: 2.5rem;
-  height: 2.5rem;
-
-  /* バックグラウンド設定 */
-  background: none;
-
-  /* 要素配置設定 */
-  display: flex;
-
-  /* 配置基準設定 */
-  align-items: center;
-  justify-content: center;
-
-  /* 文字設定 */
-  color: var(--color-text);
-
+.visibleRemote:has([aria-expanded="true"]),
+.hiddenRemote:has([aria-expanded="true"]) {
   /* 装飾設定 */
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-
-  /* アニメーション設定 */
-  transition: background-color 0.2s;
-}
-
-.button:hover:not(:disabled) {
-  /* バックグラウンド設定 */
-  background-color: var(--color-surface-muted);
-}
-
-.button:disabled {
-  /* 装飾設定 */
-  cursor: default;
-  opacity: 0.3;
+  opacity: 1;
 }
 
 .counter {

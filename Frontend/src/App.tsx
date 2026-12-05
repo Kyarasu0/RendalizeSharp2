@@ -11,7 +11,8 @@ import { buildEditedZip } from "./Workspace/Functions/Editor/buildEditedZip";
 import { downloadFile } from "./Workspace/Functions/Editor/downloadFile";
 import { DRAFT_TEMPLATE, loadDraftNames } from "./Workspace/Functions/Editor/drafts";
 import { markdownEditKey, settingEditKey } from "./Workspace/Functions/Editor/editStorage";
-import { useLocationSearch } from "./Workspace/Functions/Interaction/useLocationSearch";
+import { baseNameOf } from "./Workspace/Functions/Editor/fileTree";
+import { navigateToFile, useLocationSearch } from "./Workspace/Functions/Interaction/useLocationSearch";
 import { useLiveText } from "./Workspace/Functions/Interaction/useLiveText";
 import { parseMarkdown } from "./Workspace/Functions/Markdown/parseMarkdown";
 import { parseSetting } from "./Workspace/Functions/Setting/parseSetting";
@@ -59,7 +60,7 @@ const Viewer = () => {
 
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isAltPalette, setIsAltPalette] = useState(false);
-  const codeTimerRef = useRef<number | null>(null);
+  const codeTimersRef = useRef(new Map<string, number>());
 
   // zip を使っているときは、?file= で指した md を、zip の中から先に探す(?file= がなければ、ホームの紹介ページを出す)
   const zipMarkdownPath = useMemo(
@@ -140,15 +141,49 @@ const Viewer = () => {
     return settings[DEFAULT_SETTING_NAME];
   }, [settingLive.isEdited, settingLive.appliedText, settingName, settings]);
 
-  // zip の部品の編集は、入力が止まってから、部品を作り直して、zip も保存し直す
-  const { updateCode } = zip;
-  const handleCodeChange = useCallback(
+  // zip のファイルの編集は、入力が止まってから、部品を作り直して、zip も保存し直す(ファイルごとに待つ)
+  const { writeFile, deletePath, renamePath, createFolder } = zip;
+  const handleWriteFile = useCallback(
     (path: string, text: string) => {
-      if (codeTimerRef.current !== null) window.clearTimeout(codeTimerRef.current);
-      codeTimerRef.current = window.setTimeout(() => void updateCode(path, text), CODE_UPDATE_DELAY_MS);
+      const timers = codeTimersRef.current;
+      const timer = timers.get(path);
+      if (timer !== undefined) window.clearTimeout(timer);
+
+      timers.set(
+        path,
+        window.setTimeout(() => {
+          timers.delete(path);
+          void writeFile(path, text);
+        }, CODE_UPDATE_DELAY_MS),
+      );
     },
-    [updateCode],
+    [writeFile],
   );
+
+  // 表示している md が、消す(名前を変える)ファイルか、フォルダの中にあるか
+  const isCurrentMarkdownIn = (path: string): boolean =>
+    zipMarkdownPath !== null && (zipMarkdownPath === path || zipMarkdownPath.startsWith(`${path}/`));
+
+  const handleDeletePath = async (path: string) => {
+    const isCurrentGone = isCurrentMarkdownIn(path);
+    await deletePath(path);
+    if (isCurrentGone) navigateToFile(null);
+  };
+
+  const handleRenamePath = async (from: string, to: string): Promise<boolean> => {
+    const currentPath = zipMarkdownPath;
+    // 編集中の md は、名前を変える前に、zip に書いておく(自動保存は、名前ごとなので、引き継げない)
+    if (currentPath !== null && isCurrentMarkdownIn(from) && markdownLive.isEdited) {
+      await writeFile(currentPath, markdownLive.text);
+    }
+
+    const isDone = await renamePath(from, to);
+    if (isDone && currentPath !== null && isCurrentMarkdownIn(from)) {
+      navigateToFile(baseNameOf(to + currentPath.slice(from.length)));
+    }
+
+    return isDone;
+  };
 
   // エディタの画像の一覧に出す、zip の中の画像
   const zipImages = useMemo(
@@ -210,18 +245,27 @@ const Viewer = () => {
       ) : (
         <WebMode parsed={parsed} onOpenEditor={openEditor} draftName={draftName} />
       )}
-      {mode !== "slide" && <ZipStatusBar isAlertsOnly />}
+      {mode !== "slide" && <ZipStatusBar />}
       <EffectsLayer keys={setting.keys} />
 
       {isEditorOpen && (
         <Suspense fallback={null}>
           <LiveEditorModal
+            // zip が変わったら、ファイル構造一覧から始め直す
+            key={bundle?.fileName ?? ""}
             markdownLabel={zipMarkdownPath ?? file}
             markdown={markdownLive}
+            settingName={settingName}
             settingLabel={`Setting: ${settingName}`}
             setting={settingLive}
-            codeFiles={bundle?.codeSources ?? {}}
-            onCodeChange={handleCodeChange}
+            zipFiles={bundle?.sourceFiles ?? null}
+            currentMarkdownPath={zipMarkdownPath}
+            onOpenMarkdown={(path) => navigateToFile(baseNameOf(path))}
+            onWriteFile={handleWriteFile}
+            onCreateFile={writeFile}
+            onDeletePath={handleDeletePath}
+            onRenamePath={handleRenamePath}
+            onCreateFolder={createFolder}
             zipImages={zipImages}
             onAddImage={handleAddImage}
             onDownload={handleDownload}

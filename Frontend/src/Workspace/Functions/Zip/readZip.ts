@@ -18,8 +18,8 @@ export class ZipReadError extends Error {
 }
 
 // 隠しファイル(.DS_Store など)と、macOS のゴミ(__MACOSX)は、使わない
+// (空のフォルダを残すため、「Name/」というフォルダの印は、そのまま残す)
 const shouldSkip = (path: string): boolean =>
-  path.endsWith("/") ||
   path.split("/").some((segment) => segment === ".." || segment.startsWith(".") || segment === "__MACOSX");
 
 const normalizePath = (path: string): string => path.replace(/\\/g, "/").replace(/^(\.\/|\/)+/, "");
@@ -33,7 +33,11 @@ const stripCommonFolder = (files: ZipFiles): ZipFiles => {
   if (!isAllInOneFolder) return files;
 
   const prefixLength = paths[0].indexOf("/") + 1;
-  return Object.fromEntries(paths.map((path) => [path.slice(prefixLength), files[path]]));
+  return Object.fromEntries(
+    paths
+      .map((path) => [path.slice(prefixLength), files[path]] as const)
+      .filter(([path]) => path !== ""),
+  );
 };
 
 // zip を展開して、ファイルの名前 → 中身にする

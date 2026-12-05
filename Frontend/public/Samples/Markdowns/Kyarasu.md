@@ -1,7 +1,7 @@
 setting: Gothic
 serviceName: Kyarasu
 ===
-#+ 自己紹介
+# 自己紹介
 \Layout(columns, 43%, 57%)
 \NormalCard(align=center)
 ![Kyarasu](Samples/Images/Kyarasu_Root.jpg)
@@ -21,7 +21,7 @@ Ritsumeikan Security Team
 **興味ある分野：**
 最近はブロックチェーン}
 ===
-#+ プログラミングを始めたきっかけ
+# プログラミングを始めたきっかけ
 \Stack{**性格：**
 とにかくなんでもできるようになりたい
 :::
@@ -31,27 +31,26 @@ Ritsumeikan Security Team
 **趣味：**
 マイクラのコマンドやVBAは好きだった}
 ===
-#+ これまでの経験(制作物)
+# これまでの経験(制作物)
 \NormalCard(background=surface-muted, padding=small)
 \ProjectsList(json=Samples/Data/KyarasuProjectsList.json, columns=3)
 ===
-#+ これまでの経験(代表作)
+# これまでの経験(代表作)
 \Layout(columns, 50%, 50%)
 \NormalCard(background=surface-muted, padding=small)
 \ProjectsList(json=Samples/Data/KyarasuProjectsMajor.json, columns=1)
 ---
-## 1. プロダクト名: Idisclosure
+### 1. プロダクト名: Idisclosure
 概要: ゲーム内で通信している他のプレイヤーに対して、サイバー攻撃やその防御を繰り返し、相手が持つ秘密のIDを抜き取ったら勝ち
-## 2. なぜ作ったのか？
+### 2. なぜ作ったのか？
 - セキュリティの勉強の難しさ
 - 法律的な制限
 ===
-#+ これまでの経験(参加歴等)
+# これまでの経験(参加歴等)
 \Layout(columns, 60%, 40%)
 \NormalCard
 \Timeline(json=Samples/Data/KyarasuHistory.json, rows=6)
 ---
-\NormalCard
 \ColorIcon(icon=Code, color=#61baff, style=outline){**ハッカソン**}
 チーム開発スキルやプロダクト開発スキルを身につけたい
 
