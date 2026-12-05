@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import type { ContentComponentProps } from "../../../../Core/ComponentTypes";
+import { highlightCode } from "../../../Functions/Highlight/highlightCode";
 import { splitCodeLanguage } from "../../../Functions/Markdown/splitCodeLanguage";
 import { useTextStyle } from "../../../Functions/Palette/useTextStyle";
 import styles from "./CodeBlock.module.css";
 
 const COPIED_MS = 1500;
 
-// ``` で囲んだコードブロック(Setting の wrap に block で書く)。言語の名前を出して、中身をコピーするボタンを付ける。
+// ``` で囲んだコードブロック(Setting の wrap に block で書く)。言語の名前を出して(bash、js、ts、py は色分けする)、中身をコピーするボタンを付ける。
 // color、font、fontSize、align を受け取る
 export const CodeBlock = ({ props, text: rawText }: ContentComponentProps) => {
   const [isCopied, setIsCopied] = useState(false);
@@ -36,7 +37,17 @@ export const CodeBlock = ({ props, text: rawText }: ContentComponentProps) => {
         </button>
       </figcaption>
       <pre className={styles.pre} style={textStyle}>
-        <code>{text}</code>
+        <code>
+          {highlightCode(text, language).map((token, index) =>
+            token.type === "plain" ? (
+              token.text
+            ) : (
+              <span key={index} className={styles[token.type]}>
+                {token.text}
+              </span>
+            ),
+          )}
+        </code>
       </pre>
     </figure>
   );

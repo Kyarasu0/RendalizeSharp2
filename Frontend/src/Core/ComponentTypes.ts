@@ -9,6 +9,14 @@ export interface ContentComponentProps {
   children: ReactNode;
   // 行頭型の記号でまとめた、複数の行(リストなど)
   items: ReactNode[] | null;
+  // 行頭型の記号でまとめた行を、「|」でセルに分けたもの(表のため。Table のときだけ入る)
+  rows?: TableRowData[] | null;
+}
+
+// 表の1行(cells は描いた中身、texts は文字だけ)
+export interface TableRowData {
+  cells: ReactNode[];
+  texts: string[];
 }
 
 export type ContentComponent = ComponentType<ContentComponentProps>;

@@ -92,9 +92,10 @@ export const PageView = ({ page, id, shouldReserveFooterSpace = false }: Props) 
         </div>
       )}
 
-      {/* 本文だけを、1枚に収まらないときに縮める(題名とページ番号の余白は、いつも同じ大きさ) */}
+      {/* 本文だけを、1枚に収まらないときに縮める(題名とページ番号の余白は、いつも同じ大きさ)。
+          領域を分けたページ(Layout)は、縮めない(細い領域の長い文章のせいで、広い領域の文字まで小さくなるため) */}
       <div className={styles.body}>
-        <FitBox resetKey={`${id}:${page.title}:${regionCount}:${hasTitleBand}`}>
+        <FitBox resetKey={`${id}:${page.title}:${regionCount}:${hasTitleBand}`} isEnabled={regionCount <= 1}>
           {LayoutComponent && regionCount > 1 ? (
             <LayoutComponent ratios={ratios} args={page.layout?.ratios ?? []} regions={regions} />
           ) : (

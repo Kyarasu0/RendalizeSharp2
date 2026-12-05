@@ -33,6 +33,7 @@ serviceName: Rendalize
 *: BulletList(group, color=primary, font=body, fontSize=body, align=left)
 +: IconList(group, icon=Sparkles, color=primary, font=body, fontSize=body, align=left)
 >: IconList(group, icon=ArrowRight, color=accent, font=body, fontSize=body, align=left)
+|: Table(group, color=text, font=body, fontSize=body)
 
 ## wrap
 ==,==: Marker(color=yellow)

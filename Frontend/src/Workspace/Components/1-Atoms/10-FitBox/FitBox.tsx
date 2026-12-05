@@ -6,20 +6,22 @@ interface Props {
   children: ReactNode;
   // これが変わったら、縮め具合を最初からやり直す(ページが変わったとき)
   resetKey: string;
+  // false のときは、縮めない(はみ出す分は、そのまま下にはみ出す)
+  isEnabled?: boolean;
 }
 
 const MIN_SCALE = 0.4;
 const MAX_TRIES = 12;
 
-// 中身が、枠の高さを超えたときだけ、中身を縮めて収める。
+// 中身が、枠の高さを超えたときだけ、中身を縮めて収める(isEnabled が false のときは縮めない)。
 // 縮めた分、中身は広い枠の中で並べ直されるので、さらに収まりやすくなる。
-export const FitBox = ({ children, resetKey }: Props) => {
+export const FitBox = ({ children, resetKey, isEnabled = true }: Props) => {
   const outerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const inner = innerRef.current;
-    if (!inner) return;
+    if (!inner || !isEnabled) return;
 
     const apply = (scale: number) => {
       inner.style.width = `${100 / scale}%`;
@@ -102,7 +104,7 @@ export const FitBox = ({ children, resetKey }: Props) => {
       resizeObserver.disconnect();
       inner.removeEventListener("load", scheduleFit, true);
     };
-  }, [resetKey]);
+  }, [resetKey, isEnabled]);
 
   return (
     <div ref={outerRef} className={styles.fitBox}>

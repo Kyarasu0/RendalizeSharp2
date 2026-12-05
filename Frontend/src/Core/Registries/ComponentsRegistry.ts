@@ -9,6 +9,7 @@ import { IconList } from "../../Workspace/Components/2-Molecules/02-IconList/Ico
 import { BulletList } from "../../Workspace/Components/2-Molecules/03-BulletList/BulletList";
 import { JumpChatStack } from "../../Workspace/Components/2-Molecules/08-JumpChatStack/JumpChatStack";
 import { Stack } from "../../Workspace/Components/2-Molecules/07-Stack/Stack";
+import { Table } from "../../Workspace/Components/2-Molecules/16-Table/Table";
 import { ColorIcon } from "../../Workspace/Components/2-Molecules/04-ColorIcon/ColorIcon";
 import { NormalCard } from "../../Workspace/Components/3-Organisms/01-NormalCard/NormalCard";
 import { ProjectsList } from "../../Workspace/Components/3-Organisms/11-ProjectsList/ProjectsList";
@@ -26,6 +27,7 @@ const builtInComponents: Record<string, ContentComponent> = {
   IconList,
   BulletList,
   ColorIcon,
+  Table,
   Stack,
   JumpChatStack,
   Timeline,

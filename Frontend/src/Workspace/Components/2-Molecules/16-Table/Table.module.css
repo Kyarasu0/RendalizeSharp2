@@ -1,0 +1,32 @@
+.table {
+    /* 大きさ設定 */
+    width: 100%;
+
+    /* 余白設定 */
+    margin: 0 0 var(--space-small);
+
+    /* 装飾設定 */
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    /* 余白設定 */
+    padding: 0.4em 0.8em;
+
+    /* 文字設定 */
+    text-align: left;
+    vertical-align: middle;
+    white-space: pre-line;
+
+    /* 装飾設定 */
+    border: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent);
+}
+
+.table th {
+    /* バックグラウンド設定 */
+    background-color: var(--color-surface-muted);
+
+    /* 文字設定 */
+    font-weight: 700;
+}

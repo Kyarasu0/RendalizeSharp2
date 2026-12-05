@@ -8,8 +8,9 @@ import styles from "./NormalCard.module.css";
 const DEFAULT_BACKGROUND = "surface";
 const DEFAULT_COLOR = "text";
 
-// 領域に入れる内容を、まとめる枠(background、color、font、fontSize、align、padding(small | medium | large)を指定できる)
+// 領域に入れる内容を、まとめる枠(background、color、font、fontSize、align(横。left | center | right)、valign(縦。top | center | bottom)、padding(small | medium | large)を指定できる)
 const PADDINGS = new Set(["small", "medium", "large"]);
+const VALIGNS: Record<string, string> = { top: "safe flex-start", center: "safe center", bottom: "safe flex-end" };
 export const NormalCard = ({ props, children }: ContentComponentProps) => {
   const { colorPalette } = useTheme();
 
@@ -21,6 +22,7 @@ export const NormalCard = ({ props, children }: ContentComponentProps) => {
     "--card-background": resolveColor(props.background ?? DEFAULT_BACKGROUND, colorPalette),
     "--card-color": resolveColor(props.color ?? DEFAULT_COLOR, colorPalette),
     textAlign: props.align,
+    justifyContent: VALIGNS[props.valign ?? ""],
     ...(PADDINGS.has(props.padding ?? "") ? { "--card-padding": `var(--space-${props.padding})` } : {}),
   } as CSSProperties;
 

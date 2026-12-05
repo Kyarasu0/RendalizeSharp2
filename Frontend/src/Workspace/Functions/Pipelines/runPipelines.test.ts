@@ -285,3 +285,19 @@ describe("\\名前(引数){本文}", () => {
     ]);
   });
 });
+
+describe("表(|)", () => {
+  const tableRules: LineRule[] = [{ marker: "| ", component: "Table", group: true, props: {} }];
+
+  it("区切りの行(|---|)も、同じ表にまとめる", () => {
+    const nodes = run("| a | b |\n|---|---:|\n| 1 | 2 |", { lineRules: tableRules, wrapRules: [] });
+
+    expect(nodes).toHaveLength(1);
+    expect(nodes[0]).toMatchObject({ kind: "component", name: "Table" });
+    expect(nodes[0].kind === "component" ? nodes[0].items : null).toHaveLength(3);
+  });
+
+  it("空行で、別の表に分ける", () => {
+    expect(run("| a |\n\n| b |", { lineRules: tableRules, wrapRules: [] })).toHaveLength(2);
+  });
+});

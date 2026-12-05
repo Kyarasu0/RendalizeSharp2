@@ -84,3 +84,39 @@
     max-height: 16rem;
     overflow: auto;
 }
+
+/* 色分け(色は、パレットの変数) */
+.comment {
+    color: var(--color-text-muted);
+    font-style: italic;
+}
+
+.string {
+    color: var(--color-green);
+}
+
+.number {
+    color: var(--color-yellow);
+}
+
+.keyword {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.variable {
+    color: var(--color-accent);
+}
+
+.flag {
+    color: var(--color-red);
+}
+
+.command {
+    color: var(--color-blue);
+    font-weight: 700;
+}
+
+.operator {
+    color: var(--color-text-muted);
+}
