@@ -38,7 +38,7 @@
     color: var(--color-text);
 
     /* 装飾設定 */
-    border: 1px solid var(--color-border);
+    border: 1px solid color-mix(in srgb, var(--color-text) 22%, transparent);
     border-top: 0.5rem solid var(--project-color);
     border-radius: var(--radius-medium);
     box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.35);
@@ -108,7 +108,7 @@
     margin: 0;
 
     /* 文字設定 */
-    font-size: var(--font-size-heading);
+    font-size: var(--ui-font-size-heading);
     overflow-wrap: anywhere;
 }
 
@@ -116,7 +116,7 @@
     /* 文字設定 */
     color: var(--color-text-muted);
     font-family: var(--font-mono);
-    font-size: var(--font-size-small);
+    font-size: var(--ui-font-size-small);
 }
 
 .summary {
@@ -124,7 +124,7 @@
     margin: 0;
 
     /* 文字設定 */
-    font-size: var(--font-size-body);
+    font-size: var(--ui-font-size-body);
     line-height: 1.7;
 }
 
@@ -138,7 +138,7 @@
     gap: var(--space-small) var(--space-medium);
 
     /* 文字設定 */
-    font-size: var(--font-size-small);
+    font-size: var(--ui-font-size-small);
 }
 
 .details dt {

@@ -22,7 +22,7 @@
   /* 文字設定 */
   color: var(--color-text);
   font: inherit;
-  font-size: var(--font-size-small);
+  font-size: var(--ui-font-size-small);
   font-weight: 700;
   white-space: nowrap;
 

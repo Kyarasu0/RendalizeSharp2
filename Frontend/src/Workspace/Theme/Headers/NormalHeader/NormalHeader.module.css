@@ -20,7 +20,7 @@
   padding: var(--space-medium) var(--space-large);
 
   /* 装飾設定 */
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 22%, transparent);
 }
 
 .serviceName {
@@ -31,7 +31,7 @@
   /* 文字設定 */
   color: var(--color-text);
   font-family: var(--font-title);
-  font-size: var(--font-size-large);
+  font-size: var(--ui-font-size-large);
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -111,12 +111,12 @@
   /* 文字設定 */
   color: var(--color-text);
   font: inherit;
-  font-size: var(--font-size-small);
+  font-size: var(--ui-font-size-small);
   font-weight: 700;
   white-space: nowrap;
 
   /* 装飾設定 */
-  border: 1.5px solid var(--color-border);
+  border: 1.5px solid color-mix(in srgb, var(--color-text) 22%, transparent);
   border-radius: 999px;
   cursor: pointer;
 }
@@ -166,7 +166,7 @@
   padding: var(--space-small);
 
   /* 装飾設定 */
-  border: 1px solid var(--color-border);
+  border: 1px solid color-mix(in srgb, var(--color-text) 22%, transparent);
   border-top: none;
   border-radius: 0 0 var(--radius-medium) var(--radius-medium);
   box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.18);
@@ -179,7 +179,7 @@
 
   /* 文字設定 */
   color: var(--color-text);
-  font-size: var(--font-size-small);
+  font-size: var(--ui-font-size-small);
   text-decoration: none;
 
   /* 装飾設定 */
