@@ -48,17 +48,17 @@ md を書くだけで、スライドにも Web ページにもなります。
 # Rendalize の使い方 / zip をアップロード
 \Layout(columns, 33.3%, 33.3%, 33.4%)
 ### 手順
-* ヘッダーの「zip をアップロード」(スライドは左下)
-* zip を選ぶ
+* 「zip 操作」を押す(ヘッダー、スライドはリモコン)
+* 「zip をアップロード」で、zip を選ぶ
 * コード入りは「読み込む」で確認
 * zip の md が表示される
-* 白紙から作るなら、「新規作成」(エディタが開き、URL は `?file=file1`)
+* 白紙から作るなら、「新規作成」(`Settings/default.md` と `Markdowns/index.md` が入った zip ができ、エディタが開く)
 ---
-### 知っておくこと
+### 保存してある zip
 * ブラウザに保存される(リロードしても残る)
-* 「クリア」で元に戻る(保存していない編集は消える。確認が出る)
-* 作りかけ(`file1`)は、`/` に戻っても、`?file=file1` で続きを開ける
-* 作りかけは「削除」で消える(消すまで、新規作成は `file2`、`file3` と増える)
+* 一覧の zip 名を押すと、中の md が出る(開くのは常に1つ)
+* md を押すと、その md を表示
+* 四角いゴミ箱で、その zip を消す(確認が出る)
 * md を選ぶ: URL の終わりに `?file=名前.md`
 ---
 ### エディタも使える
@@ -75,6 +75,9 @@ URL の終わりに `?mode=slide`
 * 前へ: 左矢印、上矢印
 * 最初と最後: Home、End
 * リモコン: 右上にカーソルを近づける
+* ボタンは、円形のアイコン。hover で、下に説明
+* :Maximize: 全画面(Esc で戻る)
+* :Globe: Web モードへ切り替え
 ---
 ### Web モード
 何も足さない(スライドを縦に並べる)
@@ -83,6 +86,8 @@ URL の終わりに `?mode=slide`
 * 右の ==3本線== で、章の一覧
 * ==鉛筆== でエディタ、==zip== の操作
 * ページ番号なし
+* ヘッダーのボタンも、リモコンと同じ形
+* :MonitorPlay: スライドモードへ切り替え
 ===
 # Rendalize のギミック / キーと効果
 \Layout(columns, 50%, 50%)
@@ -126,20 +131,22 @@ URL の終わりに `?mode=slide`
 ===
 # Rendalize のギミック / 書き出しとエディタ
 \Layout(columns, 33.3%, 33.3%, 33.4%)
-### PDF
+### PDF をダウンロード
 * :FileText: 印刷の画面が開く
 * 「PDF に保存」を選ぶ
 * 1スライドが1ページ
 * 文字は選べる
 ---
-### PPTX
+### PPTX をダウンロード
 * :Presentation: ダウンロード
 * スライドは画像
 * PowerPoint で編集不可
 * 動きと音は入らない
 ---
 ### エディタ
-* :Pencil: 開く
+* :Pencil: 開く(まず、ファイルの tree)
+* ペンで編集、ゴミ箱で削除
+* 「+」で、フォルダとファイルを足す
 * :Eye: 押す間、透明
 * :ImagePlus: 画像を選ぶ
 * :Download: zip で受け取る
@@ -212,7 +219,7 @@ setting: Standard
 * `<<文字>>` 青
 * `:Rocket:` アイコン
 * `time|` と `|` で、Timeline
-* `[` と `]` で、ProjectsList
+* `[[` と `]]` で、ProjectsList
 
 標準の Setting の記号(`wrap`)です。
 ---
@@ -451,7 +458,6 @@ time|Samples/Data/history.json|
 * `end` 最後の行の文字
 * `color`: 名前か `#色`
 ---
-\NormalCard
 \Timeline(json=Samples/Data/history.json, rows=5, end=Coming soon...)
 ===
 # コンポーネントについて / ProjectsList
@@ -465,7 +471,6 @@ time|Samples/Data/history.json|
 * `[[` と `]]` の間は、JSON か、ファイル名
 * JSON: `name` `summary` `role` `startDate` `memberCount` `icon` `color`
 ---
-\NormalCard
 \ProjectsList(json=Samples/Data/projects.json, columns=3)
 ===
 # コンポーネントについて / Layout と Title
@@ -543,9 +548,9 @@ pageNumber: on
 * `pageNumber` `on` か `off`
 * `pageNumberSize` 番号の大きさ
 * `pageNumberOnFirstPage` `off` で先頭は番号なし
-* `defaultCard` 標準のカード
+* `defaultPage` `defaultLayout` `defaultCard` 標準のページ、並べ方、カード(md に毎回書かなくてよい)
+* `defaultParagraph` 文章の標準の引数
 * `titleSize` Title の大きさ(文字サイズパレットの名前)
-* `defaultLayout` 標準の並べ方
 * `serviceName` Web の名前
 ===
 # Setting とパレット / 記号とパレット
@@ -559,7 +564,8 @@ pageNumber: on
 %%,%%: Marker(color=green)
 ```
 
-* `line`: `記号: 部品(引数)`
+* `line`: `記号: 部品(引数)`(部品は、HTML のタグでもよい)
+* 引数: `color` `font` `fontSize`(パレットの名前)と `align`
 * `group`: 続く行を1つに
 * `wrap`: `開始,終了: 部品(引数)`
 * 表の形でも書ける
@@ -667,7 +673,7 @@ Web / スライド / PDF / PPTX
 * エディタの下の理由を読む
 * 間違えた行の番号が出る
 * 開発者ツールのコンソールを見る
-* zip の「クリア」で戻す
+* zip 操作の一覧で、zip のゴミ箱で消して、入れ直す
 ===
 # はじめかた
 \Layout(columns, 50%, 50%)
