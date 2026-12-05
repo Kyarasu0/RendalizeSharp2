@@ -6,6 +6,7 @@ import { useContentComponents } from "../../../../Core/Contexts/useContentCompon
 import type { ContentNode } from "../../../../Core/Types";
 import { parseSpecOrName } from "../../../Functions/Markdown/parseSpec";
 import { HTML_TAGS } from "../../../Functions/Pipelines/htmlTags";
+import { createComponentNode } from "../../../Functions/Pipelines/nodes";
 import { RENDER_ERROR_COMPONENT, runPipelines } from "../../../Functions/Pipelines/runPipelines";
 import { ErrorBoundary } from "../../1-Atoms/08-ErrorBoundary/ErrorBoundary";
 import { HtmlTag } from "../../1-Atoms/20-HtmlTag/HtmlTag";
@@ -20,11 +21,50 @@ const warnedNames = new Set<string>();
 
 // 1行に、これだけを書いたときは、文章(Paragraph)で包まずに、そのまま領域に置く部品
 // (包むと、枠の高さいっぱいに広がらない)
-const BLOCK_COMPONENTS = new Set(["Timeline", "ProjectsList", "Stack", "JumpChatStack"]);
+const BLOCK_COMPONENTS = new Set(["Timeline", "ProjectsList", "Stack", "JumpChatStack", "Table"]);
 
 // ノードの中の文字だけを、つなげる
 const toPlainText = (nodes: ContentNode[]): string =>
   nodes.map((node) => (node.kind === "text" ? node.text : toPlainText(node.children))).join("");
+
+const LINE_BREAK_TAG = /<br\s*\/?>/i;
+const UNESCAPED_PIPE = /(?<!\\)\|/;
+
+// 1行(ノード)を、「|」でセルに分ける(\| は、| という文字)。行末の「|」のあとの空のセルは捨てる
+const splitCells = (nodes: ContentNode[]): ContentNode[][] => {
+  const cells: ContentNode[][] = [[]];
+
+  for (const node of nodes) {
+    if (node.kind !== "text") {
+      cells[cells.length - 1].push(node);
+      continue;
+    }
+
+    node.text.split(UNESCAPED_PIPE).forEach((part, partIndex) => {
+      if (partIndex > 0) cells.push([]);
+      const text = part.replace(/\\\|/g, "|");
+
+      // セルの中の <br> は、改行にする
+      text.split(LINE_BREAK_TAG).forEach((piece, pieceIndex) => {
+        if (pieceIndex > 0) cells[cells.length - 1].push(createComponentNode("LineBreak", {}, []));
+        if (piece !== "") cells[cells.length - 1].push({ kind: "text", text: piece });
+      });
+    });
+  }
+
+  if (cells.length > 1 && cells[cells.length - 1].length === 0) cells.pop();
+
+  // 各セルの前後の空白は、外す
+  return cells.map((cell) =>
+    cell.map((node, index) => {
+      if (node.kind !== "text") return node;
+      let text = node.text;
+      if (index === 0) text = text.trimStart();
+      if (index === cell.length - 1) text = text.trimEnd();
+      return { kind: "text" as const, text };
+    }),
+  );
+};
 
 const renderNodes = (nodes: ContentNode[], registry: Record<string, ContentComponent>): ReactNode[] =>
   nodes.map((node, index) => renderNode(node, index, registry));
@@ -85,12 +125,22 @@ const renderNode = (
     );
   }
 
+  // 表(Table)は、行を「|」でセルに分けて渡す
+  const rows =
+    node.name === "Table"
+      ? (node.items?.map((item) => {
+          const cells = splitCells(item);
+          return { cells: cells.map((cell) => renderNodes(cell, registry)), texts: cells.map(toPlainText) };
+        }) ?? null)
+      : null;
+
   return (
     <ErrorBoundary key={index} name={node.name}>
       <ContentComponent
         props={node.props}
         text={toPlainText(node.children)}
         items={items ?? null}
+        rows={rows}
       >
         {renderNodes(node.children, registry)}
       </ContentComponent>
