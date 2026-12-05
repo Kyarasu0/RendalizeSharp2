@@ -18,7 +18,6 @@ md を書くだけで、スライドにも Web ページにもなります。
 * Socialize: みんなと共有する(公開ページ、PDF、PPTX)
 ===
 # Rendalize とは
-\Layout(columns, 50%, 50%)
 ### 悩み
 - スライドと Web を、別々に作りたくない
 - 見た目をそろえる作業が、つらい
@@ -32,7 +31,6 @@ md を書くだけで、スライドにも Web ページにもなります。
 * ブラウザで、直しながら確認
 ===
 # Rendalize の使い方 / 流れ
-\Layout(columns, 50%, 50%)
 ### 4つの手順
 * 1 書く: md に内容を書く
 * 2 選ぶ: Setting で見た目を選ぶ
@@ -46,7 +44,6 @@ md を書くだけで、スライドにも Web ページにもなります。
 * ==clone== なら、自分のサービスに組み込める
 ===
 # Rendalize の使い方 / zip をアップロード
-\Layout(columns, 33.3%, 33.3%, 33.4%)
 ### 手順
 * 「zip 操作」を押す(ヘッダー、スライドはリモコン)
 * 「zip をアップロード」で、zip を選ぶ
@@ -67,7 +64,6 @@ md を書くだけで、スライドにも Web ページにもなります。
 * :Download: 直した zip を受け取る
 ===
 # Rendalize の使い方 / 各モードの見方
-\Layout(columns, 50%, 50%)
 ### スライドモード
 URL の終わりに `?mode=slide`
 
@@ -90,7 +86,6 @@ URL の終わりに `?mode=slide`
 * :MonitorPlay: スライドモードへ切り替え
 ===
 # Rendalize のギミック / キーと効果
-\Layout(columns, 50%, 50%)
 ### キーを押してみてください
 + `1` : ドラムロール、そのあと紙吹雪
 + `2` : 紙吹雪
@@ -111,7 +106,6 @@ URL の終わりに `?mode=slide`
 * `A > B` 順に、`A + B` 同時に
 ===
 # Rendalize のギミック / カーソルと明るさ
-\Layout(columns, 50%, 50%)
 ### カーソル(5種類)
 * `TapRipple` 波紋
 * `Laser` 赤い点
@@ -130,7 +124,6 @@ URL の終わりに `?mode=slide`
 * Web モードには、ボタンなし
 ===
 # Rendalize のギミック / 書き出しとエディタ
-\Layout(columns, 33.3%, 33.3%, 33.4%)
 ### PDF をダウンロード
 * :FileText: 印刷の画面が開く
 * 「PDF に保存」を選ぶ
@@ -176,7 +169,6 @@ setting: Standard
 `## ` や `- ` などの行頭の記号は、Setting の `line` で、自分で決められます。`#`、`===`、`---` は固定です。
 ===
 # md の書き方 / 文章
-\Layout(columns, 50%, 50%)
 ```md
 ## 大きな見出し
 ### 小さな見出し
@@ -202,7 +194,6 @@ setting: Standard
 ==黄色== !!赤!! <<青>>
 ===
 # md の書き方 / 記号
-\Layout(columns, 33.3%, 33.3%, 33.4%)
 ### 行頭の記号(line)
 * `# ` ページの Title
 * `## ` 大きな見出し(h1)
@@ -230,7 +221,6 @@ setting: Standard
 * 3つのバッククォート 複数行を、そのまま
 ===
 # md の書き方 / 部品・色・画像
-\Layout(columns, 33.3%, 33.3%, 33.4%)
 ### 部品を呼ぶ
 ```md
 \Marker(color=red){赤}
@@ -265,7 +255,6 @@ setting: Standard
 * :ImagePlus: で選べる
 ===
 # コンポーネントについて / 一覧
-\Layout(columns, 33.3%, 33.3%, 33.4%)
 ### 文章の部品
 * `Paragraph` 文章
 * `h1` `h2` `h3` 見出し(`##` `###` `####`)
@@ -296,7 +285,6 @@ setting: Standard
 * `Effect` キーの効果
 ===
 # コンポーネントについて / 文章の部品
-\Layout(columns, 33.3%, 33.3%, 33.4%)
 ### 見出し
 ```md
 ## 大きな見出し
@@ -326,7 +314,6 @@ setting: Standard
 * 言語名とコピーのボタン付き
 ===
 # コンポーネントについて / 文字の部品
-\Layout(columns, 33.3%, 33.3%, 33.4%)
 ### Marker
 ```md
 \Marker(color=green){緑}
@@ -357,7 +344,6 @@ setting: Standard
 * `icon`: アイコン、`color`: 箱の色
 ===
 # コンポーネントについて / リスト
-\Layout(columns, 33.3%, 33.3%, 33.4%)
 ### CheckList
 ```md
 - チェック
@@ -393,7 +379,6 @@ setting: Standard
 * `icon` `color` は Setting で決める
 ===
 # コンポーネントについて / NormalCard
-\Layout(columns, 33.3%, 33.3%, 33.4%)
 \NormalCard(align=left)
 ### 左揃え
 ```md
@@ -419,7 +404,6 @@ setting: Standard
 * 引数: `align` `background` `color`
 ===
 # コンポーネントについて / Stack と JumpChatStack
-\Layout(columns, 50%, 50%)
 ### Stack
 ```md
 \Stack{一つ目 ::: 二つ目 ::: 三つ目}
@@ -439,7 +423,6 @@ setting: Standard
 * 順番に跳ねる
 ===
 # コンポーネントについて / Timeline
-\Layout(columns, 50%, 50%)
 ```md
 time|Samples/Data/history.json|
 
@@ -474,8 +457,11 @@ time|Samples/Data/history.json|
 \ProjectsList(json=Samples/Data/projects.json, columns=3)
 ===
 # コンポーネントについて / Layout と Title
-\Layout(columns, 50%, 50%)
 ### Layout
+* 書かなくてよい。Setting の `defaultLayout: columns` で、`---` の数だけ、等分の列になる
+* `---` がなければ、1ページ全体になる
+* 書くのは、比率や並べ方を変えるときだけ
+
 ```md
 \Layout(columns, 30%, 70%)
 左
@@ -486,7 +472,6 @@ time|Samples/Data/history.json|
 * `columns` 左右(比率は合計 100%)
 * `rows` 上下
 * `grid` 格子(`\Layout(grid, 3)`)
-* 書かなければ、Setting の `defaultLayout`
 ---
 ### Title
 * `# 題名` があるページだけ、場所ができる
@@ -494,13 +479,12 @@ time|Samples/Data/history.json|
 
 ```md
 \Page(title=hidden)
-\Layout(columns, 50%, 50%, title=hidden)
+\Layout(columns, title=hidden)
 ```
 
 * `title=hidden` で、Title を出さない
 ===
 # コンポーネントについて / 背景・Header・Remote・Transition
-\Layout(columns, 50%, 50%)
 ### Background
 ```md
 background: ImageBackground(src=a.png, dim=0.4)
@@ -518,7 +502,6 @@ background: ImageBackground(src=a.png, dim=0.4)
 Setting の `theme` で選ぶ。自分の部品も足せる。
 ===
 # Setting とパレット / Setting
-\Layout(columns, 33.3%, 33.3%, 33.4%)
 ### 書き方
 ```md
 # Setting: Mine
@@ -554,7 +537,6 @@ pageNumber: on
 * `serviceName` Web の名前
 ===
 # Setting とパレット / 記号とパレット
-\Layout(columns, 50%, 50%)
 ### 自分の記号
 ```md
 ## line
@@ -584,7 +566,6 @@ accent: #ff7a59
 * フォントのファイル: `## files` に `名前: ファイル`
 ===
 # zip と部品 / zip の作り方
-\Layout(columns, 50%, 50%)
 ```text
 my-slides.zip
 ├── Markdowns/index.md      最初に開く md
@@ -612,7 +593,6 @@ my-slides.zip
 ==知らない人の zip は開かない==(コード入りは確認が出る)
 ===
 # zip と部品 / 自分の部品
-\Layout(columns, 50%, 50%)
 ```tsx
 import { Star } from "lucide-react";
 import { resolveColor, useTheme } from "rendalize";
@@ -636,7 +616,6 @@ export const Hello = ({ props, children }) => {
 * `import` できる: `react` `lucide-react` `rendalize` と zip 内のファイル
 ===
 # しくみ
-\Layout(columns, 50%, 50%)
 ```text
 md
  ↓ parseMarkdown
@@ -661,7 +640,6 @@ Web / スライド / PDF / PPTX
 * zip で、資料と部品を持ち込める
 ===
 # 困ったとき
-\Layout(columns, 50%, 50%)
 ### よくあること
 * 「未登録のコンポーネント」: 名前の間違い
 * 記号がそのまま出る: 閉じる記号がない、`\` が付いている
@@ -676,13 +654,11 @@ Web / スライド / PDF / PPTX
 * zip 操作の一覧で、zip のゴミ箱で消して、入れ直す
 ===
 # はじめかた
-\Layout(columns, 50%, 50%)
 \NormalCard(align=center)
 ## さあ、書いてみよう
 ==md ファイル==を用意して、開くだけです。
 
 :Pencil: で、この資料の md を開いて、直しながら試せます。
 ---
-\ZipUploadPanel
 ### zip をアップロード
-自分の md、画像、Setting、部品を入れた zip を選ぶと、その内容で表示されます。
+ヘッダーかリモコンの zip 操作から、自分の md、画像、Setting、部品を入れた zip を選ぶと、その内容で表示されます。
