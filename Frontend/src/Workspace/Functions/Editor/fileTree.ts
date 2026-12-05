@@ -6,13 +6,19 @@ export interface FileNode {
   path: string;
   kind: "folder" | "file";
   children: FileNode[];
+  // zip にはなく、置き場所のヒントとして、一覧にだけ出しているもの(グレーで出す)
+  isHint?: boolean;
 }
 
 // path の一覧(「Name/」はフォルダの印)から、フォルダとファイルの tree を作る(フォルダが先、名前の順)
-export const buildFileTree = (paths: string[]): FileNode[] => {
+// hintPaths は、zip にない、ヒントだけの path(zip の path に、すでにあるものは、ヒントにならない)
+const TOP_ORDER = ["Markdowns", "Settings", "Images", "Theme", "Components"];
+
+export const buildFileTree = (paths: string[], hintPaths: string[] = []): FileNode[] => {
   const root: FileNode = { name: "", path: "", kind: "folder", children: [] };
 
-  for (const rawPath of paths) {
+  const addAll = (list: string[], isHint: boolean) => {
+  for (const rawPath of list) {
     const isFolderMark = rawPath.endsWith("/");
     const segments = rawPath.split("/").filter((segment) => segment !== "");
     let parent = root;
@@ -24,13 +30,17 @@ export const buildFileTree = (paths: string[]): FileNode[] => {
       let node = parent.children.find((child) => child.path === path);
 
       if (!node) {
-        node = { name, path, kind, children: [] };
+        node = { name, path, kind, children: [], ...(isHint ? { isHint: true } : {}) };
         parent.children.push(node);
       }
 
       parent = node;
     });
   }
+  };
+
+  addAll(paths, false);
+  addAll(hintPaths, true);
 
   const sortNodes = (nodes: FileNode[]): void => {
     nodes.sort((a, b) =>
@@ -40,8 +50,42 @@ export const buildFileTree = (paths: string[]): FileNode[] => {
   };
 
   sortNodes(root.children);
+  // いちばん上のフォルダは、決まった順(Markdowns、Settings、Images、Theme、Components)。ほかは、そのあと
+  const rank = (name: string): number => {
+    const index = TOP_ORDER.indexOf(name);
+    return index === -1 ? TOP_ORDER.length : index;
+  };
+  root.children.sort((a, b) =>
+    a.kind !== b.kind ? (a.kind === "folder" ? -1 : 1) : rank(a.name) - rank(b.name),
+  );
   return root.children;
 };
+
+// 本体が名前で探すフォルダ(名前を変えたり、消したりできない。zip にまだなくても、一覧には、空のフォルダとして出す)
+export const FIXED_FOLDERS = [
+  "Markdowns",
+  "Settings",
+  "Images",
+  "Theme",
+  "Theme/ColorPalettes",
+  "Theme/FontPalettes",
+  "Theme/FontSizePalettes",
+];
+
+// 自分の部品(TSX)を置く、アトミックデザインのフォルダ。本体は名前で探さないので、固定ではなく、置き場所のヒントだけ
+export const COMPONENT_HINT_FOLDERS = [
+  "Components",
+  "Components/1-Atoms",
+  "Components/2-Molecules",
+  "Components/3-Organisms",
+  "Components/4-Layouts",
+];
+
+export const isFixedFolder = (path: string): boolean => FIXED_FOLDERS.includes(path);
+
+// 一覧に出すだけの、固定のフォルダの path(「Name/」はフォルダの印)。zip には書かない
+export const fixedFolderHints = (): string[] =>
+  [...FIXED_FOLDERS, ...COMPONENT_HINT_FOLDERS].map((folder) => `${folder}/`);
 
 // 名前に使えるか(空、前後の空白、/、\、先頭の . は使えない)
 export const isValidName = (name: string): boolean =>
