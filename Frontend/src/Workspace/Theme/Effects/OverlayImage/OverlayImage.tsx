@@ -10,7 +10,7 @@ import styles from "./OverlayImage.module.css";
 const DEFAULT_DURATION_MS = 3000;
 const DEFAULT_WIDTH = 0.25;
 
-// 画像を、画面の好きな場所に、少しの間だけ出す(x、y は中心の場所、width は幅、duration は表示する時間)
+// 画像を、画面の好きな場所に、少しの間だけ出す(x、y は中心の場所、width は幅、duration は表示する時間、shake=on で揺らす)
 export const OverlayImage = ({ props, onDone }: EffectProps) => {
   const onDoneRef = useLatest(onDone);
   const assetUrls = useOptionalZip()?.bundle?.assetUrls;
@@ -33,5 +33,7 @@ export const OverlayImage = ({ props, onDone }: EffectProps) => {
     "--duration": `${duration}ms`,
   } as CSSProperties;
 
-  return <img className={styles.overlayImage} src={src} alt="" style={imageStyle} />;
+  const className = props.shake === "on" ? `${styles.overlayImage} ${styles.shake}` : styles.overlayImage;
+
+  return <img className={className} src={src} alt="" style={imageStyle} />;
 };

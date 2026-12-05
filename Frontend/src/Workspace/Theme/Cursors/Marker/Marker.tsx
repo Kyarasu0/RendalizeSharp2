@@ -4,10 +4,8 @@ import styles from "./Marker.module.css";
 // ボタンやリンクの上では、書かない
 const INTERACTIVE = "button, a, input, textarea, select, [contenteditable], [role=dialog]";
 const FALLBACK_COLOR = "#ffd43b";
-const HOLD_MS = 2500;
-const FADE_MS = 700;
 
-// マーカー(ボタンを押しながらカーソルを動かすと、線が引ける。少しすると消える)
+// マーカー(左ボタンを押しながら動かすと、線が引ける。右クリックで、全部消える)
 export const Marker = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -25,15 +23,19 @@ export const Marker = () => {
 
     let isDrawing = false;
     let last: { x: number; y: number } | null = null;
-    let fadeTimer = 0;
-    let clearTimer = 0;
+
+    const isInteractive = (target: EventTarget | null) => target instanceof Element && !!target.closest(INTERACTIVE);
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (event.button !== 0 || (event.target instanceof Element && event.target.closest(INTERACTIVE))) return;
+      if (isInteractive(event.target)) return;
 
-      window.clearTimeout(fadeTimer);
-      window.clearTimeout(clearTimer);
-      canvas.style.opacity = "1";
+      // 右クリックで、書いた線を消す
+      if (event.button === 2) {
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      if (event.button !== 0) return;
+
       isDrawing = true;
       last = { x: event.clientX, y: event.clientY };
     };
@@ -58,23 +60,39 @@ export const Marker = () => {
 
       isDrawing = false;
       last = null;
-      fadeTimer = window.setTimeout(() => {
-        canvas.style.opacity = "0";
-        clearTimer = window.setTimeout(() => context.clearRect(0, 0, canvas.width, canvas.height), FADE_MS);
-      }, HOLD_MS);
+    };
+
+    // 書いている間は、文字を選択しない(押した瞬間の選択と、動かしたときの選択、どちらも止める)
+    const handleMouseDown = (event: MouseEvent) => {
+      if (event.button === 0 && !isInteractive(event.target)) {
+        event.preventDefault();
+        window.getSelection()?.removeAllRanges();
+      }
+    };
+    const handleSelectStart = (event: Event) => {
+      if (isDrawing) event.preventDefault();
+    };
+
+    // 右クリックのメニューは、出さない(消すために使う)
+    const handleContextMenu = (event: MouseEvent) => {
+      if (!isInteractive(event.target)) event.preventDefault();
     };
 
     window.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("pointermove", handlePointerMove);
     window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("contextmenu", handleContextMenu);
+    window.addEventListener("mousedown", handleMouseDown);
+    document.addEventListener("selectstart", handleSelectStart);
 
     return () => {
-      window.clearTimeout(fadeTimer);
-      window.clearTimeout(clearTimer);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("contextmenu", handleContextMenu);
+      window.removeEventListener("mousedown", handleMouseDown);
+      document.removeEventListener("selectstart", handleSelectStart);
     };
   }, []);
 

@@ -4,6 +4,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { EditorState } from "@codemirror/state";
 import { basicSetup, EditorView } from "codemirror";
 import { rendalizeHighlight } from "../../../Functions/Editor/rendalizeHighlight";
+import { tsxHighlight } from "../../../Functions/Editor/tsxHighlight";
 import styles from "./CodeEditor.module.css";
 
 interface Props {
@@ -15,6 +16,8 @@ interface Props {
   label: string;
   // 貼り付けた画像を受け取って、カーソルに入れる文字を返す(入れないときは null)。なければ、画像の貼り付けは何もしない
   onPasteImage?: (file: File) => Promise<string | null>;
+  // 見るだけ(直せない)
+  isReadOnly?: boolean;
   ref?: Ref<CodeEditorHandle>;
 }
 
@@ -57,7 +60,7 @@ const editorTheme = EditorView.theme({
 });
 
 // CodeMirror で、md や TSX を編集する
-export const CodeEditor = ({ initialValue, language, onChange, label, onPasteImage, ref }: Props) => {
+export const CodeEditor = ({ initialValue, language, onChange, label, onPasteImage, isReadOnly = false, ref }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -91,9 +94,10 @@ export const CodeEditor = ({ initialValue, language, onChange, label, onPasteIma
         extensions: [
           basicSetup,
           EditorView.lineWrapping,
+          EditorState.readOnly.of(isReadOnly),
           editorTheme,
           language === "tsx"
-            ? javascript({ jsx: true, typescript: true })
+            ? [javascript({ jsx: true, typescript: true }), tsxHighlight]
             : rendalizeHighlight({ shouldSplitPages: language === "markdown" }),
           // 赤い波線(スペルチェック)や、勝手な変換は、止める
           EditorView.contentAttributes.of({
@@ -130,7 +134,7 @@ export const CodeEditor = ({ initialValue, language, onChange, label, onPasteIma
       viewRef.current = null;
       view.destroy();
     };
-  }, [startValue, language, label]);
+  }, [startValue, language, label, isReadOnly]);
 
   return <div ref={containerRef} className={styles.codeEditor} />;
 };

@@ -1,20 +1,20 @@
-.glow {
-    /* 大きさ設定 */
-    width: 8rem;
-    height: 8rem;
-    margin: -4rem 0 0 -4rem;
-
-    /* バックグラウンド設定 */
-    background: radial-gradient(circle, color-mix(in srgb, var(--color-primary) 55%, transparent), transparent 70%);
+.spotlight {
+    /* カーソルの位置(Glow.tsx が更新する) */
+    --spot-x: 50%;
+    --spot-y: 50%;
 
     /* 要素配置設定 */
     position: fixed;
-    top: 0;
-    left: 0;
+    inset: 0;
     z-index: 45;
 
+    /* バックグラウンド設定(画面全体を暗くして、カーソルの周りだけ抜く) */
+    background: radial-gradient(circle 11rem at var(--spot-x) var(--spot-y), transparent 0%, transparent 35%, rgb(0 0 0 / 0.65) 100%);
+
     /* 装飾設定 */
-    border-radius: 50%;
     opacity: 0;
     pointer-events: none;
+
+    /* アニメーション設定 */
+    transition: opacity 0.3s;
 }

@@ -56,3 +56,9 @@ npm run build
 - 色は、パレットの CSS 変数だけを使う
 - ブランチは `develop` に集めて、`main` には `--no-ff` で取り込む
 - 仕様は、Linear(Rendalize チーム)の、プロジェクトの説明欄と、Issue の「仕様」に書く
+
+## 素材
+
+- 音(`Frontend/public/Samples/Sounds/`)は、Wikimedia Commons の、CC0 のものです(出どころは、同じ場所の README)
+- 拍手の画像は、Google の Noto Emoji(Apache License 2.0)です(出どころは、`Frontend/public/Samples/Images/README.md`)
+- 再配布を禁止している素材(効果音ラボなど)と、YouTube の音は、入れません
