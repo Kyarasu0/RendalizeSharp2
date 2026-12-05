@@ -116,11 +116,11 @@ const highlightTheme = EditorView.baseTheme({
     paddingBottom: "0.5em",
   },
   ".cm-rz-inRegion": {
-    paddingLeft: "16px",
+    paddingLeft: "12px",
     backgroundRepeat: "no-repeat",
     backgroundImage: "linear-gradient(var(--rz-bar), var(--rz-bar))",
     backgroundSize: "4px 100%",
-    backgroundPosition: "4px 0",
+    backgroundPosition: "0 0",
   },
 });
 
