@@ -19,7 +19,7 @@
 
     /* 文字設定 */
     color: var(--color-text);
-    font-size: var(--font-size-small);
+    font-size: var(--ui-font-size-small);
 
     /* 装飾設定 */
     border: 1px solid var(--color-border);

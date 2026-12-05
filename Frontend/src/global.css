@@ -4,6 +4,13 @@
     --space-medium: 1rem;
     --space-large: 2rem;
     --radius-medium: 0.75rem;
+
+    /* 操作用の部品(エディタ、メニュー、ヘッダー、リモコンなど)の文字サイズ。利用者の文字サイズパレットには、左右されない */
+    --ui-font-size-caption: 0.85rem;
+    --ui-font-size-small: 0.94rem;
+    --ui-font-size-body: 1.06rem;
+    --ui-font-size-large: 1.32rem;
+    --ui-font-size-heading: 1.8rem;
 }
 
 /* リセット */

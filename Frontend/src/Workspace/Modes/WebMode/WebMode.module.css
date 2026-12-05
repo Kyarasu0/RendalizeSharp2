@@ -21,4 +21,7 @@
   margin: 0 auto;
   padding: var(--space-medium) var(--space-medium) 2rem;
   gap: var(--space-small);
+
+  /* 中身の文字は、パレットの大きさ(操作用の部品は、固定の大きさ) */
+  font-size: var(--font-size-body);
 }

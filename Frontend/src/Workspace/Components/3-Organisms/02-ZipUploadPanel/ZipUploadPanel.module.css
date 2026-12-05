@@ -87,7 +87,7 @@
 
     /* 文字設定 */
     color: var(--color-text-muted);
-    font-size: var(--font-size-small);
+    font-size: var(--ui-font-size-small);
 }
 
 .confirmation {
@@ -129,7 +129,7 @@
 
     /* 文字設定 */
     font-family: var(--font-mono);
-    font-size: var(--font-size-small);
+    font-size: var(--ui-font-size-small);
 }
 
 .error,
@@ -139,7 +139,7 @@
 
     /* 文字設定 */
     color: var(--color-accent);
-    font-size: var(--font-size-small);
+    font-size: var(--ui-font-size-small);
 }
 
 .errorList {

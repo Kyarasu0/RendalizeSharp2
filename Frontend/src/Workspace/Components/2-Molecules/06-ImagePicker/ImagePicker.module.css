@@ -18,7 +18,7 @@
     /* 装飾設定 */
     max-height: 70%;
     overflow-y: auto;
-    border: 1px solid var(--color-border);
+    border: 1px solid color-mix(in srgb, var(--color-text) 22%, transparent);
     border-radius: var(--radius-medium);
     box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.18);
 }
@@ -29,7 +29,7 @@
 
     /* 文字設定 */
     color: var(--color-text-muted);
-    font-size: var(--font-size-small);
+    font-size: var(--ui-font-size-small);
 }
 
 .group {
@@ -46,7 +46,7 @@
     margin: 0;
 
     /* 文字設定 */
-    font-size: var(--font-size-small);
+    font-size: var(--ui-font-size-small);
 }
 
 .empty {
@@ -55,7 +55,7 @@
 
     /* 文字設定 */
     color: var(--color-text-muted);
-    font-size: var(--font-size-small);
+    font-size: var(--ui-font-size-small);
 }
 
 .grid {
@@ -93,7 +93,7 @@
     text-align: left;
 
     /* 装飾設定 */
-    border: 1px solid var(--color-border);
+    border: 1px solid color-mix(in srgb, var(--color-text) 22%, transparent);
     border-radius: var(--radius-medium);
     cursor: pointer;
 }
@@ -132,7 +132,7 @@
 
     /* 文字設定 */
     color: var(--color-primary);
-    font-size: var(--font-size-small);
+    font-size: var(--ui-font-size-small);
 
     /* 装飾設定 */
     border: 1px solid var(--color-primary);

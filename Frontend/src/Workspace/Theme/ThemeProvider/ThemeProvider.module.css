@@ -13,5 +13,6 @@
     /* 文字設定 */
     color: var(--color-text);
     font-family: var(--font-body);
-    font-size: var(--font-size-body);
+    /* 操作用の部品は、利用者の文字サイズパレットに左右されない大きさにする(中身の文字は、Page や Card が、パレットの大きさにする) */
+    font-size: var(--ui-font-size-body);
 }
