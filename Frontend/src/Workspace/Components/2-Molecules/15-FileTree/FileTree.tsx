@@ -10,7 +10,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { isEditablePath, isValidName } from "../../../Functions/Editor/fileTree";
+import { isEditablePath, isFixedFolder, isValidName } from "../../../Functions/Editor/fileTree";
 import type { FileNode } from "../../../Functions/Editor/fileTree";
 import styles from "./FileTree.module.css";
 
@@ -26,6 +26,8 @@ interface Props {
   onCreateFile: (parent: string, name: string) => Promise<boolean>;
   // フォルダの名前を変える。同じ名前があるときは false
   onRenameFolder: (path: string, name: string) => Promise<boolean>;
+  // 見るだけ(zip がないとき)。ペンで編集は開けるが、削除、名前の変更、「+」は出さない
+  isReadOnly?: boolean;
 }
 
 // 名前を入力している最中の状態
@@ -43,6 +45,7 @@ export const FileTree = ({
   onCreateFolder,
   onCreateFile,
   onRenameFolder,
+  isReadOnly = false,
 }: Props) => {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [value, setValue] = useState("");
@@ -110,7 +113,7 @@ export const FileTree = ({
               {isEditablePath(node.path) && (
                 <button
                   type="button"
-                  className={styles.smallButton}
+                  className={`${styles.smallButton} ${styles.editColor}`}
                   aria-label={`${node.path} を編集`}
                   title="編集"
                   onClick={() => onEdit(node.path)}
@@ -118,15 +121,17 @@ export const FileTree = ({
                   <Pencil aria-hidden="true" />
                 </button>
               )}
-              <button
-                type="button"
-                className={styles.smallButton}
-                aria-label={`${node.path} を削除`}
-                title="削除"
-                onClick={() => onDelete(node.path, "file")}
-              >
-                <Trash2 aria-hidden="true" />
-              </button>
+              {!isReadOnly && (
+                <button
+                  type="button"
+                  className={`${styles.smallButton} ${styles.deleteColor}`}
+                  aria-label={`${node.path} を削除`}
+                  title="削除"
+                  onClick={() => onDelete(node.path, "file")}
+                >
+                  <Trash2 aria-hidden="true" />
+                </button>
+              )}
             </li>
           );
         }
@@ -138,63 +143,67 @@ export const FileTree = ({
         return (
           <li key={node.path}>
             <div className={styles.row}>
-              <Folder className={styles.icon} aria-hidden="true" />
+              <Folder className={node.isHint ? styles.hintIcon : styles.icon} aria-hidden="true" />
               {isRenaming ? (
                 renderForm("フォルダの名前")
               ) : (
                 <>
-                  <span className={styles.folderName}>{node.name}</span>
-                  <button
-                    type="button"
-                    className={styles.smallButton}
-                    aria-label={`フォルダ ${node.path} の名前を変える`}
-                    title="名前を変える"
-                    onClick={() =>
-                      startDraft({ kind: "rename", path: node.path }, node.name)
-                    }
-                  >
-                    <Pencil aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.smallButton}
-                    aria-label={`フォルダ ${node.path} を削除`}
-                    title="削除"
-                    onClick={() => onDelete(node.path, "folder")}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </button>
+                  <span className={node.isHint ? styles.hintName : styles.folderName}>{node.name}</span>
+                  {/* どこに足すかが、すぐわかるように、足すボタンは、フォルダの行に置く(編集、削除のボタンの横) */}
+                  {!isReadOnly && (
+                    <>
+                      <button
+                        type="button"
+                        className={`${styles.smallButton} ${styles.addColor}`}
+                        aria-label={`${node.path} の直下にフォルダを作る`}
+                        title="このフォルダの中に、フォルダを作る"
+                        onClick={() => startDraft({ kind: "folder", parent: node.path })}
+                      >
+                        <FolderPlus aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.smallButton} ${styles.addColor}`}
+                        aria-label={`${node.path} の直下にファイルを作る`}
+                        title="このフォルダの中に、ファイルを作る"
+                        onClick={() => startDraft({ kind: "file", parent: node.path })}
+                      >
+                        <FilePlus aria-hidden="true" />
+                      </button>
+                    </>
+                  )}
+                  {!isReadOnly && !node.isHint && !isFixedFolder(node.path) && (
+                    <>
+                      <button
+                        type="button"
+                        className={`${styles.smallButton} ${styles.editColor}`}
+                        aria-label={`フォルダ ${node.path} の名前を変える`}
+                        title="名前を変える"
+                        onClick={() =>
+                          startDraft({ kind: "rename", path: node.path }, node.name)
+                        }
+                      >
+                        <Pencil aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.smallButton} ${styles.deleteColor}`}
+                        aria-label={`フォルダ ${node.path} を削除`}
+                        title="削除"
+                        onClick={() => onDelete(node.path, "folder")}
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </button>
+                    </>
+                  )}
                 </>
               )}
             </div>
 
             <div className={styles.children}>
+              {isCreating &&
+                renderForm(draft.kind === "folder" ? "フォルダの名前" : "ファイルの名前(.md など)")}
               {renderNodes(node.children)}
-
-              {isCreating ? (
-                renderForm(draft.kind === "folder" ? "フォルダの名前" : "ファイルの名前(.md など)")
-              ) : (
-                <div className={styles.addRow}>
-                  <button
-                    type="button"
-                    className={styles.addButton}
-                    aria-label={`${node.path} の直下にフォルダを作る`}
-                    title="フォルダを作る"
-                    onClick={() => startDraft({ kind: "folder", parent: node.path })}
-                  >
-                    <FolderPlus aria-hidden="true" />+
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.addButton}
-                    aria-label={`${node.path} の直下にファイルを作る`}
-                    title="ファイルを作る"
-                    onClick={() => startDraft({ kind: "file", parent: node.path })}
-                  >
-                    <FilePlus aria-hidden="true" />+
-                  </button>
-                </div>
-              )}
             </div>
           </li>
         );
@@ -208,19 +217,20 @@ export const FileTree = ({
     <div className={styles.tree}>
       {renderNodes(nodes)}
 
-      {isCreatingAtTop ? (
+      {isReadOnly ? null : isCreatingAtTop ? (
         renderForm("フォルダの名前")
       ) : (
         <div className={styles.addRow}>
           <button
             type="button"
-            className={styles.addButton}
+            className={`${styles.smallButton} ${styles.addColor}`}
             aria-label="いちばん上にフォルダを作る"
-            title="フォルダを作る"
+            title="いちばん上に、フォルダを作る"
             onClick={() => startDraft({ kind: "folder", parent: "" })}
           >
-            <FolderPlus aria-hidden="true" />+
+            <FolderPlus aria-hidden="true" />
           </button>
+          <span className={styles.hintName}>いちばん上にフォルダを作る</span>
         </div>
       )}
 

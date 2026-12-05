@@ -7,8 +7,10 @@ import {
   addFolderMark,
   buildFileTree,
   deletePathFromFiles,
+  isFixedFolder,
   isValidName,
   renamePathInFiles,
+  fixedFolderHints,
 } from "./fileTree";
 
 const files = (paths: string[]) =>
@@ -92,5 +94,56 @@ describe("新規作成した zip", () => {
     expect(isDisplayMarkdown("Settings/default.md")).toBe(false);
     expect(settingNameOfPath("Settings/default.md")).toBe("default");
     expect(settingNameOfPath("Markdowns/index.md")).toBeNull();
+  });
+});
+
+describe("固定のフォルダ", () => {
+  it("zip になくても、一覧に、空のフォルダとして出る", () => {
+    const tree = buildFileTree(["Images/a.png"], fixedFolderHints());
+    const names = tree.map((node) => node.name);
+
+    expect(names).toEqual(expect.arrayContaining(["Markdowns", "Settings", "Theme", "Images"]));
+    const theme = tree.find((node) => node.name === "Theme");
+    expect(theme?.children.map((node) => node.name)).toEqual(["ColorPalettes", "FontPalettes", "FontSizePalettes"]);
+  });
+
+  it("部品(アトミックデザイン)の置き場も、グレーのヒントで出る", () => {
+    const tree = buildFileTree([], fixedFolderHints());
+    const components = tree.find((node) => node.name === "Components");
+
+    expect(components?.isHint).toBe(true);
+    expect(components?.children.map((node) => node.name)).toEqual(["1-Atoms", "2-Molecules", "3-Organisms", "4-Layouts"]);
+    expect(isFixedFolder("Components")).toBe(false);
+  });
+
+  it("いちばん上のフォルダは、決まった順に並ぶ", () => {
+    const tree = buildFileTree(["Zzz/a.md", "Aaa/b.md"], fixedFolderHints());
+
+    expect(tree.map((node) => node.name)).toEqual(["Markdowns", "Settings", "Images", "Theme", "Components", "Aaa", "Zzz"]);
+  });
+
+  it("あるフォルダは、重ならない", () => {
+    const tree = buildFileTree(["Markdowns/index.md"], fixedFolderHints());
+
+    expect(tree.filter((node) => node.name === "Markdowns")).toHaveLength(1);
+    expect(tree.find((node) => node.name === "Markdowns")?.children.map((node) => node.path)).toEqual(["Markdowns/index.md"]);
+  });
+
+  it("zip にないフォルダだけが、ヒント(グレー)になる", () => {
+    const tree = buildFileTree(["Markdowns/index.md", "Images/a.png"], fixedFolderHints());
+    const hint = (name: string) => tree.find((node) => node.name === name)?.isHint === true;
+
+    expect(hint("Markdowns")).toBe(false);
+    expect(hint("Images")).toBe(false);
+    expect(hint("Settings")).toBe(true);
+    expect(hint("Theme")).toBe(true);
+  });
+
+  it("本体が名前で探すフォルダだけが、固定", () => {
+    expect(isFixedFolder("Markdowns")).toBe(true);
+    expect(isFixedFolder("Theme/ColorPalettes")).toBe(true);
+    expect(isFixedFolder("Images")).toBe(true);
+    expect(isFixedFolder("Images/sub")).toBe(false);
+    expect(isFixedFolder("Markdowns/sub")).toBe(false);
   });
 });

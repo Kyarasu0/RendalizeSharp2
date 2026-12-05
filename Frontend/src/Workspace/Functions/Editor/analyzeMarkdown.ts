@@ -37,6 +37,8 @@ export interface AnalyzeOptions {
 const PAGE_BREAK = /^===+\s*$/;
 const REGION_BREAK = /^---+\s*$/;
 const FENCE = /^\s*```/;
+// Setting では、「```,```: CodeBlock(...)」のような、wrap の行を、コードブロックの始まりにしない(3つのバッククォートだけ、または言語名だけの行が、コードブロック)
+const PLAIN_FENCE = /^\s*```[A-Za-z0-9_+-]*\s*$/;
 const HEADING = /^(#{1,6})\s/;
 const LIST_MARKER = /^(\s*)([-*+>]|\d+\.)\s/;
 const META_KEY = /^([A-Za-z][A-Za-z0-9_-]*)\s*:/;
@@ -98,7 +100,7 @@ export const analyzeMarkdown = (text: string, options: AnalyzeOptions): LineInfo
   let isInFence = false;
 
   for (const line of lines) {
-    if (FENCE.test(line)) {
+    if ((options.shouldSplitPages ? FENCE : PLAIN_FENCE).test(line)) {
       isInFence = !isInFence;
       infos.push({ kind: "fence", page, tokens: [{ from: 0, to: line.length, type: "code" }] });
       continue;

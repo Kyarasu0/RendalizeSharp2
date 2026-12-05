@@ -68,6 +68,22 @@ describe("analyzeMarkdown", () => {
     expect(infos.map((info) => info.kind)).toEqual(["normal", "normal"]);
   });
 
+  it("Setting では、wrap の「```,```: CodeBlock」の行が、コードブロックの始まりにならない", () => {
+    const infos = analyzeMarkdown("```,```: CodeBlock(block)\n[[,]]: ProjectsList(block)\ntime|,|: Timeline(block)", {
+      shouldSplitPages: false,
+    });
+
+    expect(infos.map((info) => info.kind)).toEqual(["normal", "normal", "normal"]);
+    expect(infos[1].tokens).toContainEqual({ from: 0, to: 6, type: "metaKey" });
+    expect(infos[2].tokens).toContainEqual({ from: 0, to: 8, type: "metaKey" });
+  });
+
+  it("md では、3つのバッククォートだけの行が、コードブロックの区切り", () => {
+    const infos = analyzeMarkdown("```js\n---\n```\n---", { shouldSplitPages: true });
+
+    expect(infos.map((info) => info.kind)).toEqual(["fence", "normal", "fence", "regionBreak"]);
+  });
+
   it("Setting では、「項目: 値」の項目と、部品の名前と引数に色を付ける", () => {
     const infos = analyzeMarkdown("cursor: TapRipple, Laser\n-: CheckList(group, icon=Star)\n==,==: Marker(color=yellow)", {
       shouldSplitPages: false,

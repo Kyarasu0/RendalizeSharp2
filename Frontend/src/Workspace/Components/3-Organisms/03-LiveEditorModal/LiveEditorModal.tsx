@@ -10,6 +10,7 @@ import {
   isValidName,
   joinPath,
   parentPathOf,
+  fixedFolderHints,
 } from "../../../Functions/Editor/fileTree";
 import { isDisplayMarkdown, settingNameOfPath } from "../../../Functions/Zip/classifyZip";
 import type { ZipFiles } from "../../../Functions/Zip/readZip";
@@ -33,7 +34,7 @@ interface Props {
   settingName: string;
   settingLabel: string;
   setting: LiveText;
-  // zip のファイル(path → 中身。「Name/」は空のフォルダ)。zip がないときは null(ファイル構造一覧は出さない)
+  // zip のファイル(path → 中身。「Name/」は空のフォルダ)。zip がないときは null(見るだけの tree を出す)
   zipFiles: ZipFiles | null;
   // いま表示している md の、zip の中の path(zip の md でなければ null)
   currentMarkdownPath: string | null;
@@ -59,7 +60,7 @@ type TabId = "markdown" | "setting";
 
 // md、Setting、zip の部品(TSX)を編集するモーダル。
 // zip があるときは、「ファイル構造一覧モード」(tree)で始まり、ペンで「編集モード」に入る。
-// zip がないときは、いま表示している md と Setting を、そのまま編集する。目のアイコンを押している間は、透明になる
+// zip がないときも、いま表示している md と Setting の、見るだけの tree から、編集モードに入る。目のアイコンを押している間は、透明になる
 export const LiveEditorModal = ({
   markdownLabel,
   markdown,
@@ -90,9 +91,24 @@ export const LiveEditorModal = ({
   const editorRef = useRef<CodeEditorHandle>(null);
   const builtInPaths = useBuiltInImages();
 
+  // zip がないときの、ファイル構造一覧モードか、編集モードか
+  const [isNoZipListMode, setIsNoZipListMode] = useState(true);
+
   const hasZip = zipFiles !== null;
-  const isListMode = hasZip && editPath === null;
-  const tree = useMemo(() => buildFileTree(Object.keys(zipFiles ?? {})), [zipFiles]);
+  const isListMode = hasZip ? editPath === null : isNoZipListMode;
+
+  // zip がないときは、いま表示している md と Setting だけの、見るだけの tree にする
+  const noZipPaths = useMemo(
+    () => [
+      `Markdowns/${/\.md$/i.test(markdownLabel) ? markdownLabel : `${markdownLabel}.md`}`,
+      `Settings/${settingName}.md`,
+    ],
+    [markdownLabel, settingName],
+  );
+  const tree = useMemo(
+    () => hasZip ? buildFileTree(Object.keys(zipFiles), fixedFolderHints()) : buildFileTree(noZipPaths),
+    [hasZip, zipFiles, noZipPaths],
+  );
 
   const builtInImages: PickerImage[] = builtInPaths.map((path) => ({
     path,
@@ -151,6 +167,14 @@ export const LiveEditorModal = ({
   const stopPeeking = () => setIsPeeking(false);
 
   const openFile = (path: string) => {
+    if (!hasZip) {
+      // zip がないときは、md か Setting のどちらかを、編集モードで開く
+      setTabId(path.startsWith("Settings/") ? "setting" : "markdown");
+      setIsNoZipListMode(false);
+      setIsPickerOpen(false);
+      return;
+    }
+
     setEditPath(path);
     setNameDraft(null);
     setNameError(null);
@@ -255,20 +279,33 @@ export const LiveEditorModal = ({
         data-print="hide"
       >
         <header className={styles.header}>
-          {!hasZip ? (
-            <div className={styles.tabs} role="tablist">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab.id === tabId}
-                  className={tab.id === tabId ? styles.activeTab : styles.tab}
-                  onClick={() => setTabId(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              ))}
+          {!hasZip && !isListMode ? (
+            <div className={styles.fileHeader}>
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label="ファイル構造一覧に戻る"
+                onClick={() => {
+                  setIsNoZipListMode(true);
+                  setIsPickerOpen(false);
+                }}
+              >
+                <ArrowLeft aria-hidden="true" />
+              </button>
+              <div className={styles.tabs} role="tablist">
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab.id === tabId}
+                    className={tab.id === tabId ? styles.activeTab : styles.tab}
+                    onClick={() => setTabId(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
             </div>
           ) : isListMode ? (
             <p className={styles.title}>ファイル</p>
@@ -347,6 +384,7 @@ export const LiveEditorModal = ({
               onCreateFolder={handleCreateFolder}
               onCreateFile={handleCreateFile}
               onRenameFolder={handleRenameFolder}
+              isReadOnly={!hasZip}
             />
           </div>
         ) : (

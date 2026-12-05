@@ -34,12 +34,18 @@ const buildDecorations = (view: EditorView, options: Options): DecorationSet => 
     const classes: string[] = [];
 
     if (options.shouldSplitPages && hasPageBreak) {
-      if (info.kind === "pageBreak") classes.push("cm-rz-pageBreak");
+      // === の行は、そのあとに続くページの色(左の棒と、同じ色)にする
+      if (info.kind === "pageBreak") classes.push("cm-rz-pageBreak", info.page % 2 === 1 ? "cm-rz-pageOdd" : "cm-rz-pageEven");
       else if (info.page === 0) classes.push("cm-rz-metaBlock");
       else classes.push(info.page % 2 === 1 ? "cm-rz-pageOdd" : "cm-rz-pageEven");
     }
 
     if (info.kind === "regionBreak") classes.push("cm-rz-regionBreak");
+
+    // ページの中の行は、領域の四角の中(右の枠線をつける)
+    if (options.shouldSplitPages && hasPageBreak && info.page > 0 && info.kind !== "pageBreak" && info.kind !== "regionBreak") {
+      classes.push("cm-rz-inRegion");
+    }
 
     if (classes.length > 0) {
       builder.add(
@@ -83,18 +89,13 @@ const highlightTheme = EditorView.baseTheme({
   ".cm-rz-metaBlock": {
     backgroundColor: "var(--color-surface-muted)",
   },
-  ".cm-rz-pageOdd": {
-    backgroundColor: "color-mix(in srgb, var(--color-primary) 5%, transparent)",
-    boxShadow: "inset 4px 0 0 color-mix(in srgb, var(--color-primary) 55%, transparent)",
-  },
-  ".cm-rz-pageEven": {
-    backgroundColor: "color-mix(in srgb, var(--color-accent) 6%, transparent)",
-    boxShadow: "inset 4px 0 0 color-mix(in srgb, var(--color-accent) 55%, transparent)",
-  },
+  // ページの色は、背景ではなく、左の棒の色だけ(奇数ページと偶数ページで、色を変える)
+  ".cm-rz-pageOdd": { "--rz-color": "var(--color-primary)", "--rz-bar": "color-mix(in srgb, var(--color-primary) 80%, transparent)" },
+  ".cm-rz-pageEven": { "--rz-color": "var(--color-accent)", "--rz-bar": "color-mix(in srgb, var(--color-accent) 80%, transparent)" },
   ".cm-rz-pageBreak": {
-    color: "var(--color-primary)",
+    color: "var(--rz-color)",
     fontWeight: "700",
-    backgroundColor: "color-mix(in srgb, var(--color-primary) 18%, transparent)",
+    backgroundColor: "color-mix(in srgb, var(--rz-color) 18%, transparent)",
     borderTop: "1px solid var(--color-border)",
     paddingTop: "0.3em",
     paddingBottom: "0.3em",
@@ -103,9 +104,23 @@ const highlightTheme = EditorView.baseTheme({
     content: '"ページ " attr(data-page) "  "',
     fontFamily: "var(--font-body)",
   },
+  // 領域の区切り(---): 線は左の棒1本だけ。棒の色で、どのページかがわかり(=== で色が変わる)、
+  // --- の行で棒が途切れることで、領域の区切りがわかる。背景の色はつけない(文字がぼやけるため)
   ".cm-rz-regionBreak": {
-    color: "var(--color-text-muted)",
-    borderTop: "1px dashed var(--color-border)",
+    color: "var(--color-text)",
+    fontWeight: "700",
+    letterSpacing: "0.15em",
+    fontSize: "0.85em",
+    opacity: "0.75",
+    paddingTop: "0.5em",
+    paddingBottom: "0.5em",
+  },
+  ".cm-rz-inRegion": {
+    paddingLeft: "16px",
+    backgroundRepeat: "no-repeat",
+    backgroundImage: "linear-gradient(var(--rz-bar), var(--rz-bar))",
+    backgroundSize: "4px 100%",
+    backgroundPosition: "4px 0",
   },
 });
 
