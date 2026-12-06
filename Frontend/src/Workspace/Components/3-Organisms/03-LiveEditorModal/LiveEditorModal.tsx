@@ -3,6 +3,7 @@ import type { PointerEvent } from "react";
 import { ArrowLeft, Check, Download, Eye, ImagePlus, RotateCcw, X } from "lucide-react";
 import { strFromU8 } from "fflate";
 import type { LiveText } from "../../../Functions/Interaction/useLiveText";
+import { syntaxFromSetting } from "../../../Functions/Editor/syntaxFromSetting";
 import { formatImageReference } from "../../../Functions/Editor/imagePaths";
 import { builtInSourcePaths, loadBuiltInSource } from "../../../Functions/Editor/builtInSources";
 import {
@@ -259,6 +260,7 @@ export const LiveEditorModal = ({
           label="md"
           language="markdown"
           initialValue={markdown.text}
+          syntax={syntaxFromSetting(setting.text)}
           onChange={markdown.setText}
           onPasteImage={pasteImage}
         />
@@ -292,6 +294,7 @@ export const LiveEditorModal = ({
         label={editPath}
         language={editorKind}
         initialValue={strFromU8(file)}
+        syntax={editorKind === "markdown" ? syntaxFromSetting(setting.text) : null}
         onChange={(text) => onWriteFile(editPath, text)}
         onPasteImage={pasteImage}
       />

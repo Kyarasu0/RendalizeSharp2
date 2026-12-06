@@ -3,6 +3,7 @@ import type { Ref } from "react";
 import { javascript } from "@codemirror/lang-javascript";
 import { EditorState } from "@codemirror/state";
 import { basicSetup, EditorView } from "codemirror";
+import type { HighlightSyntax } from "../../../Functions/Editor/analyzeMarkdown";
 import { rendalizeHighlight } from "../../../Functions/Editor/rendalizeHighlight";
 import { tsxHighlight } from "../../../Functions/Editor/tsxHighlight";
 import styles from "./CodeEditor.module.css";
@@ -18,6 +19,8 @@ interface Props {
   onPasteImage?: (file: File) => Promise<string | null>;
   // 見るだけ(直せない)
   isReadOnly?: boolean;
+  // md の色をつける記号(Setting で決めたもの。エディタを作るときの値を使う)
+  syntax?: HighlightSyntax | null;
   ref?: Ref<CodeEditorHandle>;
 }
 
@@ -60,18 +63,20 @@ const editorTheme = EditorView.theme({
 });
 
 // CodeMirror で、md や TSX を編集する
-export const CodeEditor = ({ initialValue, language, onChange, label, onPasteImage, isReadOnly = false, ref }: Props) => {
+export const CodeEditor = ({ initialValue, language, onChange, label, onPasteImage, isReadOnly = false, syntax, ref }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   const onPasteImageRef = useRef(onPasteImage);
   const [startValue] = useState(initialValue);
+  const syntaxRef = useRef(syntax);
 
   // 最新の onChange を、エディタから呼べるようにする
   useEffect(() => {
     onChangeRef.current = onChange;
     onPasteImageRef.current = onPasteImage;
-  }, [onChange, onPasteImage]);
+    syntaxRef.current = syntax;
+  }, [onChange, onPasteImage, syntax]);
 
   useImperativeHandle(ref, () => ({
     insertText: (text) => {
@@ -98,7 +103,7 @@ export const CodeEditor = ({ initialValue, language, onChange, label, onPasteIma
           editorTheme,
           language === "tsx"
             ? [javascript({ jsx: true, typescript: true }), tsxHighlight]
-            : rendalizeHighlight({ shouldSplitPages: language === "markdown" }),
+            : rendalizeHighlight({ shouldSplitPages: language === "markdown", syntax: syntaxRef.current ?? undefined }),
           // 赤い波線(スペルチェック)や、勝手な変換は、止める
           EditorView.contentAttributes.of({
             "aria-label": label,

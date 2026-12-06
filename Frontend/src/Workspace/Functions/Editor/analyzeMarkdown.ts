@@ -6,7 +6,7 @@ export type TokenType =
   | "call" // \NormalCard、\Layout
   | "args" // (columns, 30%, 70%)
   | "brace" // { }
-  | "listMarker" // - * + > 1.
+  | "listMarker" // - * + > | 1.
   | "wrap" // == !! << >> :Icon:
   | "code" // `コード` と、コードブロックの中
   | "escape" // \# のような、記号をそのまま出す書き方
@@ -29,9 +29,23 @@ export interface LineInfo {
   tokens: Token[];
 }
 
+// Setting で意味を持たせた記号(行頭の記号と、挟む記号)。色をつける対象になる
+export interface HighlightSyntax {
+  lineMarkers: string[];
+  wrapDelimiters: string[];
+}
+
+// Setting が読めないとき、または渡されないときに使う、標準の記号
+const DEFAULT_SYNTAX: HighlightSyntax = {
+  lineMarkers: ["-", "*", "+", ">", "|"],
+  wrapDelimiters: ["==", "!!", "<<", ">>"],
+};
+
 export interface AnalyzeOptions {
   // === で、ページに区切るか(Setting では、使わない)
   shouldSplitPages: boolean;
+  // 色をつける記号(なければ、標準の記号)
+  syntax?: HighlightSyntax;
 }
 
 const PAGE_BREAK = /^===+\s*$/;
@@ -40,17 +54,53 @@ const FENCE = /^\s*```/;
 // Setting では、「```,```: CodeBlock(...)」のような、wrap の行を、コードブロックの始まりにしない(3つのバッククォートだけ、または言語名だけの行が、コードブロック)
 const PLAIN_FENCE = /^\s*```[A-Za-z0-9_+-]*\s*$/;
 const HEADING = /^(#{1,6})\s/;
-const LIST_MARKER = /^(\s*)([-*+>]|\d+\.)\s/;
 const META_KEY = /^([A-Za-z][A-Za-z0-9_-]*)\s*:/;
 
-// 1つずつ、先頭から順に当てる(上にあるものが優先)
-const INLINE_PATTERN =
-  /(`[^`]*`)|(\\[^A-Za-z0-9\s])|(\\[A-Za-z][A-Za-z0-9]*)(\([^)]*\))?|(!\[[^\]]*\]\([^)]*\))|([{}])|(==|!!|<<|>>)|(:[A-Za-z][A-Za-z0-9]*:)|(\|)/g;
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const scanInline = (line: string): Token[] => {
+// 長い記号を先に当てる(「==」を「=」より先に)
+const alternation = (symbols: string[]): string =>
+  [...new Set(symbols)]
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRegExp)
+    .join("|");
+
+interface Patterns {
+  listMarker: RegExp;
+  inline: RegExp;
+}
+
+const patternCache = new Map<string, Patterns>();
+
+// 記号の組み合わせごとに、正規表現を作る(同じ組み合わせは、作り直さない)
+const patternsOf = (syntax: HighlightSyntax): Patterns => {
+  const key = JSON.stringify(syntax);
+  const cached = patternCache.get(key);
+  if (cached) return cached;
+
+  // 表の | は、後ろに空白がなくても(|---|---|)、記号として扱う。# は見出しで、別に読む
+  const markers = syntax.lineMarkers.filter((marker) => marker !== "" && !marker.startsWith("#"));
+  const delimiters = syntax.wrapDelimiters.filter((delimiter) => delimiter !== "" && delimiter !== ":");
+
+  const patterns: Patterns = {
+    listMarker: new RegExp(`^(\\s*)(${[...(markers.length > 0 ? [alternation(markers)] : []), "\\d+\\."].join("|")})(?:\\s|(?<=\\|))`),
+    // 1つずつ、先頭から順に当てる(上にあるものが優先)
+    inline: new RegExp(
+      "(`[^`]*`)|(\\\\[^A-Za-z0-9\\s])|(\\\\[A-Za-z][A-Za-z0-9]*)(\\([^)]*\\))?|(!\\[[^\\]]*\\]\\([^)]*\\))|([{}])|(" +
+        (delimiters.length > 0 ? alternation(delimiters) : "(?!)") +
+        ")|(:[A-Za-z][A-Za-z0-9]*:)|(\\|)",
+      "g",
+    ),
+  };
+
+  patternCache.set(key, patterns);
+  return patterns;
+};
+
+const scanInline = (line: string, inlinePattern: RegExp): Token[] => {
   const tokens: Token[] = [];
 
-  for (const match of line.matchAll(INLINE_PATTERN)) {
+  for (const match of line.matchAll(inlinePattern)) {
     const from = match.index;
     const [whole, code, escape, callName, callArgs, image, brace, wrap, icon, pipe] = match;
 
@@ -96,6 +146,7 @@ const scanEntry = (line: string): Token[] => {
 export const analyzeMarkdown = (text: string, options: AnalyzeOptions): LineInfo[] => {
   const lines = text.split("\n");
   const infos: LineInfo[] = [];
+  const patterns = patternsOf(options.syntax ?? DEFAULT_SYNTAX);
   let page = 0;
   let isInFence = false;
 
@@ -125,7 +176,7 @@ export const analyzeMarkdown = (text: string, options: AnalyzeOptions): LineInfo
     const tokens: Token[] = [];
 
     const headingMatch = line.match(HEADING);
-    const markerMatch = line.match(LIST_MARKER);
+    const markerMatch = line.match(patterns.listMarker);
     const metaMatch = options.shouldSplitPages && page === 0 ? line.match(META_KEY) : null;
 
     if (headingMatch) {
@@ -140,7 +191,7 @@ export const analyzeMarkdown = (text: string, options: AnalyzeOptions): LineInfo
     // Setting とパレットでは、「項目: 値」の行を、項目と部品に色分けする
     if (!options.shouldSplitPages && !headingMatch && !markerMatch) tokens.push(...scanEntry(line));
 
-    tokens.push(...scanInline(line));
+    tokens.push(...scanInline(line, patterns.inline));
     infos.push({ kind: "normal", page, tokens });
   }
 

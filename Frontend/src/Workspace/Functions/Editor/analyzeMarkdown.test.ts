@@ -43,6 +43,11 @@ describe("analyzeMarkdown", () => {
     expect(typesOf(":Rocket: です", 0)).toEqual(["wrap"]);
   });
 
+  it("表の行頭の | も、記号の色になる(区切りの |---| も)", () => {
+    expect(typesOf("| 名前 | 年齢 |", 0)[0]).toBe("listMarker");
+    expect(typesOf("|---|---|", 0)[0]).toBe("listMarker");
+  });
+
   it("バックスラッシュで、記号をそのまま出す書き方は、escape", () => {
     expect(typesOf("\\# 見出しではない", 0)).toEqual(["escape"]);
   });

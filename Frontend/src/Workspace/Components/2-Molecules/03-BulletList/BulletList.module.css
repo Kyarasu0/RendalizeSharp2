@@ -7,6 +7,16 @@
     line-height: 1.7;
 }
 
+.item {
+    /* 動き設定 */
+    transition: transform 0.3s ease;
+}
+
+.item:hover {
+    /* 動き設定 */
+    transform: translateX(0.6rem);
+}
+
 .item::marker {
     /* 文字設定 */
     color: var(--marker-color);
