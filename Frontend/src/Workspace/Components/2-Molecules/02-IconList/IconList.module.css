@@ -24,6 +24,14 @@
 
     /* 文字設定 */
     line-height: 1.7;
+
+    /* 動き設定 */
+    transition: transform 0.3s ease;
+}
+
+.item:hover {
+    /* 動き設定 */
+    transform: translateX(0.6rem);
 }
 
 .icon {

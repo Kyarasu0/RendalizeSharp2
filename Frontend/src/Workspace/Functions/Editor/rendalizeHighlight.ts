@@ -3,10 +3,13 @@ import type { Extension } from "@codemirror/state";
 import { Decoration, EditorView, ViewPlugin } from "@codemirror/view";
 import type { DecorationSet, ViewUpdate } from "@codemirror/view";
 import { analyzeMarkdown } from "./analyzeMarkdown";
+import type { HighlightSyntax } from "./analyzeMarkdown";
 
 interface Options {
   // === で、ページごとのブロックに分けて見せるか(md では true、Setting では false)
   shouldSplitPages: boolean;
+  // 色をつける記号(Setting で決めたもの。なければ、標準の記号)
+  syntax?: HighlightSyntax;
 }
 
 const tokenDecorations = {
@@ -82,7 +85,7 @@ const highlightTheme = EditorView.baseTheme({
   },
   ".cm-rz-escape": { color: "var(--color-text-muted)" },
   ".cm-rz-image": { color: "var(--color-accent)" },
-  ".cm-rz-pipe": { color: "var(--color-text-muted)" },
+  ".cm-rz-pipe": { color: "var(--color-accent)", fontWeight: "700" },
   ".cm-rz-metaKey": { color: "var(--color-primary)", fontWeight: "600" },
 
   // ページごとのブロック(1ページずつ、帯の色を変える)
