@@ -111,7 +111,11 @@ const parseInline = (text: string, rules: PipelineRules): ContentNode[] => {
       }
 
       nodes.push(
-        createComponentNode(wrap.rule.component, { ...wrap.rule.props }, parseInline(wrap.inner, rules)),
+        createComponentNode(
+          wrap.rule.component,
+          { ...wrap.rule.props },
+          wrap.rule.isRaw ? [createTextNode(wrap.inner)] : parseInline(wrap.inner, rules),
+        ),
       );
       index += wrap.length;
       continue;
