@@ -41,6 +41,8 @@ serviceName: Rendalize
 <<,>>: Marker(color=blue)
 :,:: Icon(color=text)
 ```,```: CodeBlock(block, color=text, font=mono, fontSize=small, align=left)
+$$,$$: Math(block, mode=display, color=text, fontSize=large)
+$$,$$: Math(raw, mode=inline, color=text)
 time|,|: Timeline(block, rows=5, color=text, font=body, fontSize=body, align=left)
 [[,]]: ProjectsList(block, columns=2, color=text, font=body, fontSize=body, align=left)
 

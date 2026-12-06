@@ -85,7 +85,7 @@ const entriesToLineRules = (entries: EntryLine[] = []): LineRule[] =>
     };
   });
 
-// 「==,==: Marker(color=yellow)」「```,```: CodeBlock(block)」の行を、挟み型の記号にする(開始と終了は、カンマで分ける。1つだけなら、同じ記号で挟む)
+// 「==,==: Marker(color=yellow)」「```,```: CodeBlock(block)」「$$,$$: Math(raw)」の行を、挟み型の記号にする(開始と終了は、カンマで分ける。1つだけなら、同じ記号で挟む)
 const entriesToWrapRules = (entries: EntryLine[] = []): WrapRule[] =>
   entries.map((entry) => {
     const parsed = splitEntry(entry.text);
@@ -101,12 +101,19 @@ const entriesToWrapRules = (entries: EntryLine[] = []): WrapRule[] =>
       throw new SettingParseError(entry.line, `「${parsed.value}」は、コンポーネントの名前(と引数)として読めません`);
     }
 
-    const unknownFlag = spec.flags.find((flag) => flag !== "block");
+    const unknownFlag = spec.flags.find((flag) => flag !== "block" && flag !== "raw");
     if (unknownFlag) {
-      throw new SettingParseError(entry.line, `「${unknownFlag}」は分かりません。名前だけで書けるのは block です(引数は columns=2 のように書きます)`);
+      throw new SettingParseError(entry.line, `「${unknownFlag}」は分かりません。名前だけで書けるのは block と raw です(引数は columns=2 のように書きます)`);
     }
 
-    return { open, close, component: spec.name, props: spec.props, block: spec.flags.includes("block") };
+    return {
+      open,
+      close,
+      component: spec.name,
+      props: spec.props,
+      block: spec.flags.includes("block"),
+      ...(spec.flags.includes("raw") ? { isRaw: true } : {}),
+    };
   });
 
 const toWrapRules = (rows: TableRow[] = []): WrapRule[] =>
@@ -125,6 +132,7 @@ const toWrapRules = (rows: TableRow[] = []): WrapRule[] =>
       component: row.cells[2],
       props: args.named,
       block: args.positional.includes("block"),
+      ...(args.positional.includes("raw") ? { isRaw: true } : {}),
     };
   });
 

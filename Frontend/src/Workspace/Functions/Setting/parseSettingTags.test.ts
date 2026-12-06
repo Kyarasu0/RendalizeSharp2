@@ -47,6 +47,7 @@ describe("parseSetting(タグと block)", () => {
     });
     expect(setting.wrapRules.filter((rule) => rule.block).map((rule) => rule.component)).toEqual([
       "CodeBlock",
+      "Math",
       "Timeline",
       "ProjectsList",
     ]);

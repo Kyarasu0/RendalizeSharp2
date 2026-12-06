@@ -301,3 +301,39 @@ describe("表(|)", () => {
     expect(run("| a |\n\n| b |", { lineRules: tableRules, wrapRules: [] })).toHaveLength(2);
   });
 });
+
+describe("数式($$)", () => {
+  const mathRules: WrapRule[] = [
+    { open: "$$", close: "$$", component: "Math", props: { mode: "display" }, block: true },
+    { open: "$$", close: "$$", component: "Math", props: { mode: "inline" }, block: false, isRaw: true },
+  ];
+  const mathRun = (content: string) => runPipelines(content, { lineRules: [], wrapRules: mathRules });
+  const textOf = (node: unknown) =>
+    (node as { children: { text: string }[] }).children.map((child) => child.text).join("");
+
+  it("行だけで書くと、中の文字を変換せずに、表示用の数式にする", () => {
+    const [node] = mathRun("$$x_1 \\nabla *a*$$");
+
+    expect(node).toMatchObject({ kind: "component", name: "Math", props: { mode: "display" } });
+    expect(textOf(node)).toBe("x_1 \\nabla *a*");
+  });
+
+  it("複数行も、1つの数式にする", () => {
+    const [node] = mathRun("$$\n\\frac{a}{b}\n$$");
+
+    expect(node).toMatchObject({ name: "Math", props: { mode: "display" } });
+    expect(textOf(node).trim()).toBe("\\frac{a}{b}");
+  });
+
+  it("文章の途中に書くと、文字と同じ行の数式にする(\\n や * も、そのまま)", () => {
+    const [paragraph] = mathRun("式 $$a_1 \\nabla *b*$$ です");
+    const children = (paragraph as { children: unknown[] }).children;
+
+    expect(children).toMatchObject([
+      { kind: "text", text: "式 " },
+      { name: "Math", props: { mode: "inline" } },
+      { kind: "text", text: " です" },
+    ]);
+    expect(textOf(children[1])).toBe("a_1 \\nabla *b*");
+  });
+});

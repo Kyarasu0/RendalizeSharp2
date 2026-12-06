@@ -70,6 +70,8 @@ export interface WrapRule {
   props: Props;
   // 行の先頭から始まって、複数行にまたがる挟み型(コードブロック、年表、一覧)。中の文字は、変換せずに渡す
   block: boolean;
+  // 文章の途中の挟み型でも、中の文字を変換せずに渡す(数式など。block は、いつも変換しない)
+  isRaw?: boolean;
 }
 
 export interface Setting {

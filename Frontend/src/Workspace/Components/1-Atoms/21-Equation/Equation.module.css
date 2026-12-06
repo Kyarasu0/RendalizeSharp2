@@ -1,0 +1,16 @@
+.inline {
+    /* 文字設定 */
+    white-space: nowrap;
+}
+
+.display {
+    /* 要素配置設定 */
+    display: block;
+
+    /* 余白設定 */
+    margin: 0 0 var(--space-small);
+
+    /* 文字設定 */
+    text-align: center;
+    overflow-x: auto;
+}
