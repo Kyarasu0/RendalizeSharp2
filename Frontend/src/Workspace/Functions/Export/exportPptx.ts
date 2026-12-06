@@ -13,26 +13,53 @@ const blobToDataUrl = (blob: Blob): Promise<string> =>
     reader.readAsDataURL(blob);
   });
 
-// zip の画像(blob: の URL)は、そのままでは画像にできず、書き出しが失敗する。
+const BLOB_URL = /blob:[^"')\s]+/g;
+
+// zip の画像(blob: の URL)は、そのままでは画像にできず、書き出しが失敗したり、背景が落ちたりする。
 // 画像にする間だけ、埋め込み形式(data URL)に差し替えて、あとで元に戻す。
+// 対象は、<img> と、style に書かれた blob: の URL(背景の画像など)。
 const inlineBlobImages = async (element: HTMLElement): Promise<() => void> => {
   const restores: Array<() => void> = [];
+  const dataUrls = new Map<string, Promise<string>>();
+
+  const toDataUrl = (url: string): Promise<string> => {
+    const cached = dataUrls.get(url);
+    if (cached) return cached;
+
+    const created = fetch(url)
+      .then((response) => response.blob())
+      .then(blobToDataUrl);
+    dataUrls.set(url, created);
+    return created;
+  };
 
   const images = [...element.querySelectorAll<HTMLImageElement>("img")].filter((image) =>
     image.src.startsWith("blob:"),
   );
+  const styled = [element, ...element.querySelectorAll<HTMLElement>("[style*='blob:']")].filter((node) =>
+    node.getAttribute("style")?.includes("blob:"),
+  );
 
-  await Promise.all(
-    images.map(async (image) => {
+  await Promise.all([
+    ...images.map(async (image) => {
       const originalSrc = image.src;
-      const dataUrl = await blobToDataUrl(await (await fetch(originalSrc)).blob());
-      image.src = dataUrl;
+      image.src = await toDataUrl(originalSrc);
       await image.decode().catch(() => undefined);
       restores.push(() => {
         image.src = originalSrc;
       });
     }),
-  );
+    ...styled.map(async (node) => {
+      const originalStyle = node.getAttribute("style") ?? "";
+      const urls = [...new Set(originalStyle.match(BLOB_URL) ?? [])];
+      const replaced = await Promise.all(urls.map(async (url) => [url, await toDataUrl(url)] as const));
+      node.setAttribute(
+        "style",
+        replaced.reduce((style, [url, dataUrl]) => style.split(url).join(dataUrl), originalStyle),
+      );
+      restores.push(() => node.setAttribute("style", originalStyle));
+    }),
+  ]);
 
   return () => restores.forEach((restore) => restore());
 };
